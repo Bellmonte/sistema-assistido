@@ -28,7 +28,7 @@ se algum dia o arquivo se perder.
 | Default location for new notes | uma pasta escolhida, **nunca a raiz** | senão nota nova cai solta no topo do repositório |
 | Detect all file extensions | ligado | deixa enxergar `.html` e `.py` do caderno |
 | Excluded files | `local`, `.claude`, `.git` | ver a seção de segurança |
-| Use [[Wikilinks]] | ligado | é o formato que o caderno já usa |
+| `Use [[Wikilinks]]` | ligado | é o formato que o caderno já usa |
 
 **Appearance e plugins.** O único plugin da comunidade é o Dataview, com JavaScript Queries
 ligado, porque a Home (`sistema/dashboards/inicio.md`) depende dele; o racional está em

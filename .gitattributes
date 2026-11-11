@@ -1,0 +1,2 @@
+# Os .cmd do Windows precisam de fim de linha CRLF: com LF o cmd perde rotulo e bloco.
+*.cmd text eol=crlf

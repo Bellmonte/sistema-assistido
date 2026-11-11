@@ -11,5 +11,5 @@ nomes, datas e números são inventados.
 
 Na vida real a pasta fica em `demandas/TSK_tasks-sprint/`. Aqui ela fica fora de `demandas/`
 para não aparecer como demanda aberta no painel. Depois do fechamento, o `fechar-demanda` também
-acrescentaria uma linha em `gerencial/objetos/painel-de-vendas.md`, e o `capturar-conhecimento`
+acrescentaria uma linha no prontuário do painel, em `gerencial/objetos/<objeto>.md`, e o `capturar-conhecimento`
 levaria para o baú o aprendizado sobre filtro em dimensão compartilhada.
