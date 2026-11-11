@@ -1,0 +1,48 @@
+{
+  "_leia_me": "Parâmetros do sistema, lidos pelos hooks e pelos scripts no lugar de valor fixo no código. Cada seção explica a si mesma no próprio _leia_me. O que muda de uma máquina para outra (caminho de pasta, por exemplo) vai em sistema/config.local.json, que fica fora do git e sobrepõe este arquivo chave a chave: copie o sistema/config.local.exemplo.json e mantenha só o que difere. Texto aceita ~ e variável de ambiente, como %USERPROFILE%. Faltando uma chave, vale o padrão do código, então apagar uma linha nunca quebra nada. Depois de mexer aqui, rode o verificar.cmd (ou python .claude/scripts/manutencao/verificar.py) para conferir o formato.",
+
+  "abertura": {
+    "_leia_me": "O que o hook abrir_dia.py faz quando a sessão abre. git_pull liga o git pull --ff-only antes de montar o painel, e o tempo limite evita que rede lenta segure a abertura. gravar_painel liga a escrita do PAINEL.md na raiz. dias_para_esquecida é a partir de quantos dias sem toque uma demanda aberta vai para o bloco de esquecidas, e o teto limita quantas aparecem. janela_sem_narrativa_dias é quantos dias para trás a abertura procura dia com trabalho registrado e sem diário.",
+    "git_pull": true,
+    "git_pull_tempo_limite_seg": 20,
+    "gravar_painel": true,
+    "dias_para_esquecida": 21,
+    "teto_esquecidas_no_painel": 8,
+    "janela_sem_narrativa_dias": 7
+  },
+
+  "gavetas": {
+    "_leia_me": "Prefixo do código da demanda e o nome da frente que aparece no painel. Gaveta nova em demandas/ ganha uma linha aqui; prefixo que não estiver na lista aparece pelo próprio prefixo.",
+    "TSK": "Tasks de sprint",
+    "INC": "Incidentes",
+    "BI": "Projetos de BI",
+    "APP": "Aplicação"
+  },
+
+  "registro": {
+    "_leia_me": "O que o log automático (log_acao.py) registra. repo_trabalho é o caminho do repositório de código onde o trabalho técnico acontece (dashboards, aplicação), quando ele mora fora do caderno; como o caminho é da máquina, o lugar dele é o config.local.json. Vazio, o log cobre só o caderno, e a variável de ambiente CADERNO_REPO_TRABALHO continua aceita. extensoes são os tipos de arquivo que valem registro quando a escrita vem de um comando de shell (o Write e o Edit registram qualquer arquivo). janela_confirmacao_seg é quanto tempo depois de um comando de shell o arquivo citado nele ainda conta como escrito por ele.",
+    "repo_trabalho": "",
+    "extensoes": [".md", ".py", ".html", ".json", ".tmdl", ".dax", ".sql", ".yml", ".yaml"],
+    "janela_confirmacao_seg": 90
+  },
+
+  "cobranca_diario": {
+    "_leia_me": "O lembrete do cobrar_diario.py ao encerrar a sessão. Ele só cobra quando a sessão gravou pelo menos minimo_de_escritas arquivos nas áreas listadas e o diário do dia ainda não foi escrito, e cobra uma vez por sessão. ligada em false desliga o lembrete.",
+    "ligada": true,
+    "minimo_de_escritas": 3,
+    "areas": ["demandas", "conhecimento", "gerencial", ".claude"]
+  },
+
+  "frentes": {
+    "_leia_me": "Frentes opcionais. Em false, os hooks daquela frente param de conferir (na frente powerbi, o valida_pbir.py e o valida_formatacao.py). Para tirar a frente de vez, com skills e padrões, siga a seção Frentes opcionais do README.",
+    "powerbi": true,
+    "aplicacao": true
+  },
+
+  "atualizacao": {
+    "_leia_me": "De onde o atualizar.cmd busca a versão nova da ferramenta. Se existir um remoto git com o nome de remoto_git, ele é usado; senão, o zip da branch é baixado do GitHub em repositorio_github. Quem mantém um fork próprio troca o repositório aqui.",
+    "repositorio_github": "Bellmonte/sistema-assistido",
+    "branch": "main",
+    "remoto_git": "upstream"
+  }
+}

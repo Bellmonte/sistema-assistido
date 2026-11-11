@@ -35,10 +35,17 @@ RECENTE_SEG = 120
 MAX_LINHAS = 30
 RE_CAMINHO = re.compile(r"[^\s\"'|;&<>]+\.(?:tmdl|dax|pq|m)\b", re.I)
 
-# repositorio de dashboards: o nome da pasta apontada por CADERNO_REPO_TRABALHO serve de
-# marcador num comando de script, como no log_acao.py. Sem a variavel, vale so o .SemanticModel.
-MARCADOR_DASHBOARDS = os.path.basename(
-    os.path.normpath(os.environ.get("CADERNO_REPO_TRABALHO", ""))) if os.environ.get("CADERNO_REPO_TRABALHO") else ""
+# repositorio de dashboards: o nome da pasta apontada em registro.repo_trabalho do config (ou
+# em CADERNO_REPO_TRABALHO) serve de marcador num comando de script, como no log_acao.py. Sem
+# ela, vale so o .SemanticModel. A frente inteira se desliga em frentes.powerbi do config.
+sys.path.insert(0, AQUI)
+import _config  # noqa: E402
+
+_RAIZ = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+_CFG = _config.carregar(_RAIZ)
+_REPO = _config.repo_trabalho(_CFG)
+MARCADOR_DASHBOARDS = os.path.basename(os.path.normpath(_REPO)) if _REPO else ""
+FRENTE_LIGADA = bool((_CFG.get("frentes") or {}).get("powerbi", True))
 
 
 def ignorado(caminho):
@@ -205,6 +212,8 @@ def main():
         payload = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
     except Exception:
         return 0
+    if not FRENTE_LIGADA:
+        return 0  # frente Power BI desligada em sistema/config.json
     evento = payload.get("hook_event_name", "")
     tool = payload.get("tool_name", "")
     try:

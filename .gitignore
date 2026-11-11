@@ -88,3 +88,11 @@ demandas/**/material/
 # de um instante numa maquina, como o log bruto; o que atravessa maquinas e o registro
 # destilado. Versionar so geraria conflito e ruido de commit a cada sessao.
 /PAINEL.md
+
+# Configuracao desta maquina (caminhos, preferencias). Sobrepoe o sistema/config.json,
+# que viaja; este nao viaja. Modelo em sistema/config.local.exemplo.json.
+sistema/config.local.json
+
+# Versao nova de arquivo preservado, deixada ao lado pelo atualizar.cmd para comparar
+# (CLAUDE.md.novo, config.json.novo). Some depois que voce decide o que trazer.
+*.novo

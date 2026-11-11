@@ -10,6 +10,8 @@ import os
 import sys
 from datetime import datetime
 
+import _config  # noqa: E402  (mesma pasta; limiar e areas vem de sistema/config.json)
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -21,6 +23,14 @@ def main():
         return 0
 
     raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+    regra = _config.carregar(raiz).get("cobranca_diario") or {}
+    if not regra.get("ligada", True):
+        return 0
+    try:
+        minimo = int(regra.get("minimo_de_escritas", 3))
+    except (TypeError, ValueError):
+        minimo = 3
+    areas = tuple(regra.get("areas") or ("demandas", "conhecimento", "gerencial", ".claude"))
     hoje = datetime.now().strftime("%Y-%m-%d")
     log = os.path.join(raiz, "diario", ".log", hoje + ".jsonl")
     if not os.path.exists(log):
@@ -58,7 +68,7 @@ def main():
                 if arq == "diario/%s.md" % hoje:
                     diario_escrito = True
                     continue
-                if ev.get("area") in ("demandas", "conhecimento", "gerencial", ".claude"):
+                if ev.get("area") in areas:
                     acoes += 1
                     if ev.get("demanda"):
                         demandas.add(ev["demanda"])
@@ -66,7 +76,7 @@ def main():
         return 0
 
     # pouco trabalho ou narrativa ja escrita: nada a cobrar
-    if diario_escrito or acoes < 3:
+    if diario_escrito or acoes < minimo:
         return 0
 
     try:

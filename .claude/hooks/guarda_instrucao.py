@@ -77,8 +77,13 @@ def raizes(payload):
     saida = []
     projeto = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
     saida.append(projeto)
-    # o repositorio de codigo (CADERNO_REPO_TRABALHO), que e a segunda pasta de trabalho
-    dash = os.environ.get("CADERNO_REPO_TRABALHO", "")
+    # o repositorio de codigo (registro.repo_trabalho no config, ou CADERNO_REPO_TRABALHO),
+    # que e a segunda pasta de trabalho
+    try:
+        import _config
+        dash = _config.repo_trabalho(_config.carregar(projeto))
+    except Exception:
+        dash = os.environ.get("CADERNO_REPO_TRABALHO", "")
     if dash and os.path.isdir(dash):
         saida.append(dash)
     return saida

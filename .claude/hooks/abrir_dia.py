@@ -20,20 +20,20 @@ import subprocess
 import sys
 from datetime import datetime, timedelta
 
+import _config  # noqa: E402  (mesma pasta; o Claude Code chama o hook pelo caminho)
+
+# Os tres valores abaixo sao o padrao, e o main() os troca pelo que estiver em
+# sistema/config.json (secoes "gavetas" e "abertura"). Mexa la, e nao aqui.
+
 # prefixo do codigo -> nome da frente no painel. Prefixo novo que nao estiver
-# aqui aparece pelo proprio prefixo; acrescente a linha quando criar a gaveta.
-GAVETAS = {
-    "TSK": "Tasks de sprint",
-    "INC": "Incidentes",
-    "BI": "Projetos de BI",
-    "APP": "Aplicacao",
-}
+# na lista aparece pelo proprio prefixo.
+GAVETAS = _config.secao(_config.PADRAO, "gavetas")
 
 # uma demanda sem toque ha mais tempo que isso entra no bloco de esquecidas
-LIMITE_ESQUECIDA = 21
+LIMITE_ESQUECIDA = _config.PADRAO["abertura"]["dias_para_esquecida"]
 
 # quantas esquecidas o painel mostra antes de mandar para o detalhe recolhido
-TETO_ESQUECIDAS = 8
+TETO_ESQUECIDAS = _config.PADRAO["abertura"]["teto_esquecidas_no_painel"]
 
 
 # marcador nao e trabalho na demanda: se contasse, arquivar ou marcar espera
@@ -497,6 +497,7 @@ def sincronizar(raiz, tempo_limite=20):
 
 
 def main():
+    global GAVETAS, LIMITE_ESQUECIDA, TETO_ESQUECIDAS
     try:
         payload = json.load(sys.stdin)
     except Exception:
@@ -505,18 +506,31 @@ def main():
     raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
     hoje = datetime.now()
 
+    cfg = _config.carregar(raiz)
+    abertura = cfg.get("abertura") or {}
+    GAVETAS = _config.secao(cfg, "gavetas") or GAVETAS
+    try:
+        LIMITE_ESQUECIDA = int(abertura.get("dias_para_esquecida", LIMITE_ESQUECIDA))
+        TETO_ESQUECIDAS = int(abertura.get("teto_esquecidas_no_painel", TETO_ESQUECIDAS))
+        janela = int(abertura.get("janela_sem_narrativa_dias", 7))
+        tempo_pull = int(abertura.get("git_pull_tempo_limite_seg", 20))
+    except (TypeError, ValueError):
+        janela, tempo_pull = 7, 20
+
     # primeiro o remoto, depois a leitura: o painel tem de nascer do estado mais novo
-    aviso_git = sincronizar(raiz)
+    aviso_git = sincronizar(raiz, tempo_pull) if abertura.get("git_pull", True) else ""
 
     abertas, arquivadas = demandas_abertas(raiz, hoje)
-    sem_narrativa = dias_sem_narrativa(raiz, hoje, janela=7)
+    sem_narrativa = dias_sem_narrativa(raiz, hoje, janela=janela)
 
     # o painel e efeito colateral; se falhar, a sessao abre normalmente
-    try:
-        escreve_painel(raiz, hoje, abertas, dias_sem_narrativa(raiz, hoje, janela=14),
-                       arquivadas)
-    except Exception:
-        pass
+    gravar = abertura.get("gravar_painel", True)
+    if gravar:
+        try:
+            escreve_painel(raiz, hoje, abertas,
+                           dias_sem_narrativa(raiz, hoje, janela=max(14, janela)), arquivadas)
+        except Exception:
+            pass
 
     linhas = []
     if aviso_git:
@@ -533,7 +547,7 @@ def main():
         linhas.append("Arquivadas, fora da cobranca (%d): marcador ARQUIVADO.md" % len(arquivadas))
     if sem_narrativa:
         linhas.append("Dias com trabalho logado e sem narrativa: %s" % ", ".join(sem_narrativa))
-    if abertas or sem_narrativa or arquivadas:
+    if gravar and (abertas or sem_narrativa or arquivadas):
         linhas.append("Quadro completo e navegavel em PAINEL.md (derivado, regravado agora).")
 
     if not linhas:

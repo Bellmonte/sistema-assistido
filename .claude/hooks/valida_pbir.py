@@ -191,6 +191,14 @@ def main():
     except Exception:
         return 0
 
+    try:
+        import _config
+        projeto = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+        if not (_config.carregar(projeto).get("frentes") or {}).get("powerbi", True):
+            return 0  # frente Power BI desligada em sistema/config.json
+    except Exception:
+        pass
+
     raiz = raiz_do_relatorio(caminho_tocado(payload))
     if not raiz or not os.path.isdir(os.path.join(raiz, "definition")):
         return 0

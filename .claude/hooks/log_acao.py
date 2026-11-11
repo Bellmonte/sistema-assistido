@@ -5,9 +5,9 @@ E a camada determinista do registro. Nao depende de ninguem lembrar de nada:
 toda vez que um arquivo e escrito, uma linha entra no log do dia. A daily, a
 semanal e o fechamento leem esse log em vez de reconstruir de memoria.
 
-Cobre DOIS repositorios: o caderno (registro) e o de codigo apontado pela
-variavel CADERNO_REPO_TRABALHO (o trabalho tecnico em si, por exemplo os
-dashboards). Sem o segundo o log mostra so a documentacao do trabalho.
+Cobre DOIS repositorios: o caderno (registro) e o de codigo apontado em
+registro.repo_trabalho do sistema/config.local.json, ou pela variavel
+CADERNO_REPO_TRABALHO (o trabalho tecnico em si, por exemplo os dashboards). Sem o segundo o log mostra so a documentacao do trabalho.
 
 Cada linha carrega, alem do arquivo, o que da para inferir sem abrir nada:
 a etapa da esteira, a camada do dashboard tocada, e - em fechamento - a data
@@ -21,14 +21,17 @@ import sys
 import time
 from datetime import datetime
 
-# extensoes que valem registro; binario e temporario ficam de fora
-EXTENSOES = (".md", ".py", ".html", ".json", ".tmdl", ".dax", ".sql", ".yml", ".yaml")
+import _config  # noqa: E402  (mesma pasta; parametros em sistema/config.json, secao "registro")
 
-# repositorio de codigo (dashboards): caminho em CADERNO_REPO_TRABALHO; o nome
-# da pasta serve de marcador, porque o caminho absoluto muda de maquina para
-# maquina e o nome da pasta nao. Sem a variavel, o log cobre so o caderno.
-MARCADOR_DASHBOARDS = os.path.basename(
-    os.path.normpath(os.environ.get("CADERNO_REPO_TRABALHO", ""))) if os.environ.get("CADERNO_REPO_TRABALHO") else ""
+# extensoes que valem registro; binario e temporario ficam de fora. O main() troca
+# pelo que estiver no config.
+EXTENSOES = tuple(_config.PADRAO["registro"]["extensoes"])
+
+# repositorio de codigo (dashboards): caminho em registro.repo_trabalho do config
+# (ou na variavel CADERNO_REPO_TRABALHO); o nome da pasta serve de marcador,
+# porque o caminho absoluto muda de maquina para maquina e o nome da pasta nao.
+# Vazio, o log cobre so o caderno. O main() preenche.
+MARCADOR_DASHBOARDS = ""
 
 PADROES_SHELL = (
     r">>?\s*['\"]?([^\s'\"|;&>]+)",          # redirecao: > arquivo  e  >> arquivo
@@ -78,7 +81,7 @@ def alvos_de_shell(comando):
     return achados
 
 
-JANELA_MTIME = 90  # segundos
+JANELA_MTIME = _config.PADRAO["registro"]["janela_confirmacao_seg"]  # segundos
 
 
 def mexeu_agora(absoluto):
@@ -191,6 +194,7 @@ def entrega_declarada(caminho):
 
 
 def main():
+    global EXTENSOES, MARCADOR_DASHBOARDS, JANELA_MTIME
     try:
         payload = json.load(sys.stdin)
     except Exception:
@@ -198,6 +202,16 @@ def main():
 
     tool = payload.get("tool_name", "")
     raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+    cfg = _config.carregar(raiz)
+    registro = cfg.get("registro") or {}
+    if registro.get("extensoes"):
+        EXTENSOES = tuple(str(e).lower() for e in registro["extensoes"])
+    try:
+        JANELA_MTIME = int(registro.get("janela_confirmacao_seg", JANELA_MTIME))
+    except (TypeError, ValueError):
+        pass
+    repo = _config.repo_trabalho(cfg)
+    MARCADOR_DASHBOARDS = os.path.basename(os.path.normpath(repo)) if repo else ""
     cwd = payload.get("cwd") or raiz
     entrada = payload.get("tool_input") or {}
     texto_novo = ""
