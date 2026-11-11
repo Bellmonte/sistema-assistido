@@ -9,7 +9,7 @@ esses feitos pelas ferramentas de escrita.
 A primeira explicação que me ocorreu, e que estava errada, é que o hook não escuta `Bash`. Escuta:
 `log_acao.py` trata `Bash` e `PowerShell`, extrai candidatos do texto do comando e confirma cada um
 por `mtime` numa janela de 90 segundos. Inclusive reconhece o repositório de código pelo nome da
-pasta apontada em `CADERNO_REPO_TRABALHO`, e classifica objeto e camada.
+pasta apontada em `registro.repo_trabalho` do config (ou em `CADERNO_REPO_TRABALHO`), e classifica objeto e camada.
 
 A causa real está no padrão que captura script embutido:
 

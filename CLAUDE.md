@@ -17,7 +17,7 @@
 | `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git; pode ser lido para trabalhar, e nunca sai |
 | `espelho/` | cópia de **leitura** dos ambientes, fiel, com segredo como ele está lá. Fora do git, mas legível |
 | `.claude/` | skills, agentes, hooks, settings, versionados |
-| `sistema/` | a camada de leitura no Obsidian: o painel `Início` e o CSS dele. Não é registro, é interface |
+| `sistema/` | a camada de máquina: `config.json` (parâmetros, com `config.local.json` por máquina, fora do git), `ferramenta.json` (a fronteira entre ferramenta e conteúdo) e o painel `Início` do Obsidian. Não guarda registro |
 
 **Regra dura de material local.** Extração, planilha do solicitante, export de ambiente,
 credencial, PDF recebido, print, `.zip` de transporte: tudo isso vive em `local/` e só lá.
@@ -139,8 +139,9 @@ roteamento fica em [[ROTEAMENTO_FRENTES]].
 Hooks em `.claude/hooks/`, ligados no `.claude/settings.json`:
 
 - **`log_acao.py`** (PostToolUse) grava toda escrita de arquivo em `diario/.log/AAAA-MM-DD.jsonl`.
-  É determinístico: acontece mesmo que a sessão morra no meio. Cobre o caderno e, se a variável
-  `CADERNO_REPO_TRABALHO` apontar para ele, o repositório de código onde o trabalho acontece.
+  É determinístico: acontece mesmo que a sessão morra no meio. Cobre o caderno e, se
+  `registro.repo_trabalho` do `sistema/config.local.json` (ou a variável `CADERNO_REPO_TRABALHO`)
+  apontar para ele, o repositório de código onde o trabalho acontece.
   Cada linha carrega `etapa` da esteira e `demanda`. Escrita em `fechamento.md` ou
   `documentacao.md` lê do próprio documento a data em que o trabalho terminou e grava
   `entrega_declarada`, marcando `retroativo` quando ela não é a de hoje. Cada trilho nomeia essa
@@ -150,6 +151,11 @@ Hooks em `.claude/hooks/`, ligados no `.claude/settings.json`:
 - **`abrir_dia.py`** (SessionStart) traz o remoto com `git pull --ff-only` e põe na mesa o que
   está aberto e que dia ficou sem narrativa. Pull que não passa vira aviso curto, sem travar.
 - **`guarda_instrucao.py`** (Stop) segura a resposta que repete um pedido já atendido.
+
+Os parâmetros dos hooks (limites, gavetas, pull na abertura, frentes ligadas) ficam em
+`sistema/config.json`, e não no código. A bateria `.claude/scripts/testes_hooks/conferir.py`
+prova, com casos pelo stdin, que cada hook bloqueia e libera o que deve; o `verificar.cmd` a roda.
+Hook alterado só sobe com a bateria verde, e caso novo entra junto com o comportamento novo.
 
 Por causa disso, **a daily e a semanal são derivadas**. Elas leem o log bruto mais o diário e
 saem completas mesmo depois de uma semana sem ninguém acionar nada.
@@ -239,3 +245,21 @@ usuário dispara.
 - `local/` e `espelho/` podem estar velhos ou ausentes. Estado de ambiente não se deduz de
   arquivo ausente: peça a saída.
 - Caderno e ambiente divergindo, diga qual dos dois está velho e por quê.
+
+## Instalar, conferir e atualizar
+
+O uso do dia a dia, por situação, está no [GUIA.md](GUIA.md). A manutenção do próprio sistema
+tem três portas na raiz, por duplo clique no Windows, e o mesmo em Python para qualquer sistema
+em `.claude/scripts/manutencao/`:
+
+- `instalar.cmd` prepara a máquina; `verificar.cmd` só lê e devolve OK, FALTA ou AVISO com o
+  comando de correção; `atualizar.cmd` troca a ferramenta pela versão nova do modelo, com backup
+  em `local/backup-ferramenta/`, sem tocar no conteúdo.
+- Quando o usuário disser que um deles "falhou no passo N", leia o `.cmd` e o script Python do
+  passo, rode o `verificar.py` e resolva com ele a partir do diagnóstico, sem reinstalar às cegas.
+- **A fronteira entre ferramenta e conteúdo é o `sistema/ferramenta.json`.** Skill, agente, hook
+  ou script novo do modelo entra na lista na mesma mudança que o cria; o verificar acusa o que
+  ficar de fora. O que o usuário cria para si fica fora da lista e nunca é tocado.
+- Mudança que mexe em caminho corrige, na mesma passada, as referências em skill, regra e
+  documento. `python .claude/scripts/checar_caminhos.py` acha caminho citado que não existe e
+  wikilink sem destino (`--tudo` inclui as notas).

@@ -64,9 +64,9 @@ O desenho é a esteira em setas, cada etapa com o comando embaixo.
 Fora da esteira: `/registrar-incidente`, `/ata-reuniao`, `/reconciliar-bases`.
 
 Dica de canto: quando o trabalho envolver o repositório de código, abrir com
-`claude --add-dir <caminho do repositório>` ou usar `/add-dir` no meio da sessão. Com a variável
-`CADERNO_REPO_TRABALHO` apontando para ele, o `log_acao.py` registra os dois repositórios do
-mesmo jeito.
+`claude --add-dir <caminho do repositório>` ou usar `/add-dir` no meio da sessão. Com
+`registro.repo_trabalho` do `sistema/config.local.json` apontando para ele, o `log_acao.py`
+registra os dois repositórios do mesmo jeito.
 
 ### Bloco 5 · Atalhos que valem decorar
 

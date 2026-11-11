@@ -1,5 +1,9 @@
 # Instalar em uma máquina nova
 
+> No Windows, o atalho é o `instalar.cmd` da raiz: ele faz os passos abaixo por duplo clique e
+> termina com o `verificar.cmd`. Este runbook continua valendo para Linux e Mac e para entender
+> o que o instalador faz.
+
 As ferramentas do caderno moram em `.claude/`, dentro do próprio repositório: skills, agentes,
 hooks, scripts e permissões. Elas chegam pelo `git clone` e viajam no `git pull`, então não há
 nada para espelhar nem manter em paralelo.
@@ -31,9 +35,11 @@ Faça o seguinte, nesta ordem, e me mostre o resultado de cada passo:
 3. Teste os hooks a partir da raiz do repositório, com CLAUDE_PROJECT_DIR apontando para ela
    em caminho Windows (C:\...), não em caminho MSYS (/c/...), senão o teste falha
    silenciosamente. Rode o log_acao.py com um payload simulado e confirme que a linha entrou
-   em diario/.log/, e rode o abrir_dia.py e confirme que ele devolve JSON. Se o log também
-   deve cobrir um repositório de código, defina a variável CADERNO_REPO_TRABALHO com o
-   caminho dele. Apague o que o teste criou (diario/.log/ e PAINEL.md).
+   em diario/.log/, e rode o abrir_dia.py e confirme que ele devolve JSON. O jeito mais
+   rápido é a bateria: python .claude/scripts/testes_hooks/conferir.py, que roda tudo numa
+   pasta temporária e não deixa nada para apagar. Se o log também deve cobrir um repositório
+   de código, copie sistema/config.local.exemplo.json para sistema/config.local.json e ponha
+   o caminho dele em registro.repo_trabalho.
 
 4. Confira o ~/.claude desta máquina. Se houver pasta de skill ou de agente lá com o mesmo
    nome de alguma que vem no .claude/ do repositório, ela duplica e deve sair. Me mostre a
@@ -66,8 +72,9 @@ não rodam, o que significa perder o log automático.
 **3. Quase nada mais a instalar.** Skills, agentes, scripts e permissões já estão em
 `.claude/`, e o plugin próprio da barra de atalhos vem em `.obsidian/plugins/caderno-nav/`.
 Ative a trava de segredo do commit com `git config core.hooksPath .githooks`, e, se o log deve
-cobrir também o repositório de código, defina a variável de ambiente `CADERNO_REPO_TRABALHO`
-com o caminho dele.
+cobrir também o repositório de código, ponha o caminho dele em `registro.repo_trabalho` do
+`sistema/config.local.json` (copiado de `sistema/config.local.exemplo.json`, fora do git). Para
+conferir tudo de uma vez, rode `python .claude/scripts/manutencao/verificar.py`.
 
 O que **não** vem no clone é o **Dataview**, porque plugin de terceiro não se versiona: é 1,3 MB
 de código compilado que o Obsidian instala e atualiza sozinho, e congelar a versão no
