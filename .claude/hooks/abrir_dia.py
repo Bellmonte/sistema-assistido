@@ -16,6 +16,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timedelta
 
@@ -453,6 +454,48 @@ def escreve_painel(raiz, agora, abertas, sem_narrativa, arquivadas=None):
         fh.write("\n".join(p).rstrip() + "\n")
 
 
+def _git(raiz, *args, timeout=8):
+    # sem prompt de credencial: um pedido de senha escondido travaria a abertura da sessao
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    return subprocess.run(["git", "-C", raiz] + list(args), capture_output=True, text=True,
+                          timeout=timeout, env=env, stdin=subprocess.DEVNULL)
+
+
+def sincronizar(raiz, tempo_limite=20):
+    """Traz o remoto com git pull --ff-only antes de ler o estado.
+
+    E a promessa do CLAUDE.md virando mecanismo: a maquina comeca do estado mais novo, e o
+    painel nao conta como aberta uma demanda que outra maquina ja fechou. Falha em silencio
+    quando nao ha o que fazer (sem git, sem remoto, branch sem upstream) e devolve um aviso
+    curto quando o pull nao passa, porque ai pode haver trabalho local que nao subiu. Nunca
+    resolve conflito, nunca faz merge, nunca forca nada.
+    """
+    if not os.path.exists(os.path.join(raiz, ".git")):
+        return ""
+    try:
+        if not _git(raiz, "remote").stdout.strip():
+            return ""
+        if _git(raiz, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}").returncode != 0:
+            return ""  # branch sem upstream: nada a puxar
+        antes = _git(raiz, "rev-parse", "HEAD").stdout.strip()
+        r = _git(raiz, "pull", "--ff-only", "--quiet", timeout=tempo_limite)
+        if r.returncode != 0:
+            erro = [l for l in (r.stderr or r.stdout or "").splitlines() if l.strip()]
+            return ("git pull --ff-only não passou (%s). Antes de mexer em arquivo, mostre isso "
+                    "ao usuário: pode ser trabalho desta máquina que ainda não subiu, ou falta de "
+                    "rede. Nunca resolva por cima." % (erro[0].strip()[:160] if erro else "sem mensagem"))
+        depois = _git(raiz, "rev-parse", "HEAD").stdout.strip()
+        if antes and depois and antes != depois:
+            n = _git(raiz, "rev-list", "--count", "%s..%s" % (antes, depois)).stdout.strip()
+            return "git: %s commit(s) novo(s) trazido(s) do remoto." % (n or "alguns")
+        return ""
+    except subprocess.TimeoutExpired:
+        return ("git pull --ff-only demorou mais de %ds e foi interrompido (rede lenta ou fora). "
+                "O estado abaixo pode estar atrás do remoto." % tempo_limite)
+    except Exception:
+        return ""  # git ausente ou qualquer outra coisa: a sessao abre normalmente
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -461,6 +504,9 @@ def main():
 
     raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
     hoje = datetime.now()
+
+    # primeiro o remoto, depois a leitura: o painel tem de nascer do estado mais novo
+    aviso_git = sincronizar(raiz)
 
     abertas, arquivadas = demandas_abertas(raiz, hoje)
     sem_narrativa = dias_sem_narrativa(raiz, hoje, janela=7)
@@ -473,6 +519,8 @@ def main():
         pass
 
     linhas = []
+    if aviso_git:
+        linhas.append(aviso_git)
     if abertas:
         nomes = sorted(d["nome"] for d in abertas)
         linhas.append("Demandas sem fechamento (%d): %s" % (len(nomes), ", ".join(nomes[:12])))
@@ -497,7 +545,7 @@ def main():
             "additionalContext": "Estado do caderno em %s:\n%s" % (
                 hoje.strftime("%d-%m-%Y"), "\n".join("- " + x for x in linhas)),
         }
-    }, ensure_ascii=False))
+    }, ensure_ascii=True))
     return 0
 
 

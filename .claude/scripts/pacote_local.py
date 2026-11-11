@@ -6,10 +6,10 @@ A `local/` guarda material BRUTO recebido (planilha do solicitante, extracao, pr
 fica fora do git de proposito. Quando o trabalho troca de maquina, ela precisa ir junto, e
 precisa chegar inteira: arquivo que falta em silencio vira analise feita sobre base incompleta.
 
-Esta ferramenta existe porque o Claude NAO pode conferir isso por conta propria. A regra
-`Read(local/**)` do `.claude/settings.json` nega o acesso dele aquela pasta, inclusive por
-Bash, e a regra nao se afrouxa para uma conveniencia. Entao quem roda e o usuario, e o que
-atravessa e o VEREDITO, nunca o conteudo.
+Conferir a olho uma pasta inteira e lento e falha em silencio. Esta ferramenta compara por
+hash, e o que atravessa para a conversa e o VEREDITO, nunca o conteudo. Quem roda pode ser o
+usuario ou o Claude: a leitura de `local/` e permitida, e a trava fica na saida (ver
+conhecimento/decisoes/processo_leitura_de_local_liberada.md).
 
 O manifesto guarda caminho, tamanho e sha256. Nenhuma linha dele carrega conteudo de arquivo.
 

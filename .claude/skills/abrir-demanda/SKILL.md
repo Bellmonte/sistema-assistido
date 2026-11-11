@@ -92,7 +92,7 @@ Crie `demandas/<TIPO>/DEM_<COD>_<slug>/solicitacao.md`:
 **Objeto alvo:** <nome do objeto, ou N/A>
 
 ## Solicitação (bruta)
-<o material como chegou, transcrito e organizado, sem interpretar>
+<o material como chegou, copiado e organizado, sem interpretar>
 ```
 
 Variante sem chamado: troque `Chamado vinculado` e `Chamado aberto em` por

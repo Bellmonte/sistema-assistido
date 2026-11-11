@@ -3,7 +3,7 @@ name: desenvolver-app
 description: Executa o desenvolvimento de uma demanda da frente APP (o hub de aplicações e seu assistente de ações) no plano JÁ APROVADO — mexe em front (HTML/CSS/JS), back (Node/Express), API, agentes e ações do assistente. Cobre bug, divergência de resultado, recurso novo e alteração. Frente APP. NÃO use para view/procedure de banco (motor sql) nem para o fluxo de automação em si (motor automacao); NÃO use para PBI.
 ---
 
-> DESTINO: todo arquivo de REGISTRO (demandas/, diario/, conhecimento/, reunioes/, entregas/) é criado na RAIZ DO CADERNO (o caderno adicionado à sessão), NUNCA no repo de trabalho. O CÓDIGO/artefato da entrega vai no REPO DE TRABALHO (o da aplicação). Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
+> DESTINO: o registro (`demandas/`, `diario/`, `conhecimento/`, `gerencial/`) fica no caderno. O código da entrega vai no repositório da aplicação. Ver CLAUDE.md, seção "Onde cada coisa mora".
 
 # Skill: desenvolver-app (motor APP — executor)
 

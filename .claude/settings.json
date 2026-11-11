@@ -4,8 +4,18 @@
       "Read(**/.env)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
+      "Read(**/*.pfx)",
       "Read(**/credentials*.json)",
-      "Read(local/**)"
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push * +*)"
     ]
   },
   "hooks": {
@@ -65,7 +75,7 @@
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/abrir_dia.py\"",
-            "timeout": 15
+            "timeout": 40
           }
         ]
       }

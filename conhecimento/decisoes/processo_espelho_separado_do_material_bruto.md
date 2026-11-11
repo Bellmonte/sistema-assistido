@@ -1,5 +1,9 @@
 # Espelho de ambiente é pasta própria, e não um canto de `local/`
 
+> Revisão de 11-11-2026: a leitura de `local/` foi liberada, e a trava ficou na saída. O motivo
+> está em [[processo_leitura_de_local_liberada]]. A separação entre as duas pastas continua valendo,
+> porque elas guardam coisas de natureza diferente.
+
 **Problema.** O espelho dos ambientes morava em `local/espelho-ambiente/`, e o runbook prometia
 que o Claude leria dali para propor ajuste. Só que o `.claude/settings.json` nega
 `Read(local/**)`, então **o desenho nunca pôde funcionar**: quem deveria ler o espelho estava

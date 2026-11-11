@@ -3,8 +3,6 @@ name: reporte-semana
 description: Monta a one-page gerencial da semana — consolida tudo que foi feito (entregas, resultados, andamento, riscos/incidentes, foco da próxima semana) a partir do caderno e gera um PDF com a identidade visual da casa. Junto do PDF, monta SEMPRE o e-mail de encaminhamento pro gestor (assunto + corpo curto) com o PDF em anexo. No fim, encadeia a planejar-semana pra já montar o calendário concreto da próxima semana (que a reporte-dia depois consome). Voltada a GERENTE (lê pouco, quer resultado). Por padrão roda na sexta, última hora, pegando a semana que fecha. Irmã da reporte-dia. Transversal.
 ---
 
-> DESTINO: todo arquivo de registro (demandas/, diario/, conhecimento/, gerencial/) é criado na RAIZ DO CADERNO (o repositório do caderno adicionado à sessão), NUNCA no repo de trabalho. Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
-
 # Skill: reporte-semana (one-page gerencial → PDF)
 
 ## Papel

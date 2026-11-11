@@ -10,7 +10,11 @@ sensível:
 Regra mental: "é dado bruto? vai para `local/`". O registro da demanda referencia o caminho
 (`local/<demanda>/`), nunca o conteúdo.
 
-O Claude não lê esta pasta: a regra `Read(local/**)` do `.claude/settings.json` garante isso.
+O Claude pode ler esta pasta para trabalhar com o material, e o que trava é a saída: nada daqui
+entra no git, e resposta, documento e commit citam o caminho, nunca o conteúdo. O porquê está em
+`conhecimento/decisoes/processo_leitura_de_local_liberada.md`. Quem prefere a pasta fechada na
+própria máquina acrescenta `"Read(local/**)"` no `deny` do `.claude/settings.local.json`.
+
 Para levar a pasta entre máquinas e conferir que chegou inteira, use
 `python .claude/scripts/pacote_local.py` (empacotar, conferir, extrair). Cópia de leitura de
 ambiente é outra coisa e mora em `espelho/`.

@@ -3,8 +3,6 @@ name: registrar-incidente
 description: Registra um incidente operacional — uma quebra/instabilidade não-planejada que afetou o ambiente ou as demandas (carga que falhou, base que explodiu, dashboard fora, alteração de origem que derrubou o lakehouse). Start próprio (não passa pelo analisar-especificacao). A entrada pode ser variada (e-mail exportado, print, log, relato verbal, mensagem). Use quando algo QUEBROU e precisa virar registro rastreável + aprendizado, não desenvolvimento. Transversal.
 ---
 
-> DESTINO: todo arquivo de registro (demandas/, diario/, conhecimento/, gerencial/) é criado na RAIZ DO CADERNO (o repositório do caderno adicionado à sessão), NUNCA no repo de trabalho. Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
-
 # Skill: registrar-incidente (reação a quebra — start próprio)
 
 Transforma um incidente operacional em registro formal rastreável e em aprendizado para o baú.
@@ -40,7 +38,7 @@ O material bruto pode chegar em qualquer forma: **e-mail exportado (.eml)**, pri
 **Status:** ABERTO
 
 ## Relato (bruto)
-<o material transcrito e organizado — SEM diagnóstico ainda>
+<o material copiado e organizado, SEM diagnóstico ainda>
 ```
 
 ## Saída 2 — contexto.md (o diagnóstico)

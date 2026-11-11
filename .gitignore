@@ -22,8 +22,8 @@ credentials*.json
 # com escopo estreito, uma demanda e um padrão de nome, e o motivo registrado aqui. Exemplo:
 # !demandas/BI_projetos/DEM_BI-001_exemplo/**/depara_*.csv
 
-# Transcrições cruas de reunião (a ata destilada fica; o raw não)
-# cada reunião tem sua pasta gerencial/reunioes/AAAA-MM-DD-<assunto>/ ; a crua é raw.<ext> dentro
+# Anotacoes brutas de reuniao (a ata destilada fica; o bruto nao)
+# cada reuniao tem sua pasta gerencial/reunioes/AAAA-MM-DD-<assunto>/ ; o bruto e raw.<ext> dentro
 gerencial/reunioes/**/raw.*
 gerencial/reunioes/**/*-raw.*
 
@@ -34,8 +34,8 @@ gerencial/reunioes/**/*.docx
 # Área local sensível: ignora tudo, mantém só o LEIA-ME.
 # `local/` e `espelho/` sao coisas diferentes e por isso tem regras diferentes:
 # local/ e material BRUTO recebido (planilha do solicitante, extracao, print, PDF),
-# que o Claude nao le nem deve ler; espelho/ e copia de LEITURA do ambiente, fiel
-# ao que esta la, feita justamente para ele consultar (e por isso fora do git).
+# original e nao regeneravel; espelho/ e copia de LEITURA do ambiente, fiel ao que
+# esta la e regeneravel. As duas podem ser lidas; nenhuma das duas sai da maquina.
 local/*
 !local/LEIA-ME.md
 

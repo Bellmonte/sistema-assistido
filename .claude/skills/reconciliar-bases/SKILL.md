@@ -3,8 +3,6 @@ name: reconciliar-bases
 description: Reconcilia duas bases/extrações que deveriam apresentar o mesmo número e isola as linhas divergentes. Investigação técnica, start próprio (não passa pelo analisar-especificacao). Use para área x área, sistema x sistema (ex.: BI x ERP) ou qualquer caso "deveria bater e não bate". Transversal.
 ---
 
-> DESTINO: todo arquivo de registro (demandas/, diario/, conhecimento/, gerencial/) é criado na RAIZ DO CADERNO (o repositório do caderno adicionado à sessão), NUNCA no repo de trabalho. Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
-
 # Skill: reconciliar-bases (investigação técnica — start próprio)
 
 Compara duas bases que, em tese, representam o mesmo número, e ISOLA onde está a diferença.

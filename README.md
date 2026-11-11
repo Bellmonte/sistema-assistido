@@ -46,7 +46,7 @@ depois de dias sem ninguém rodar nada.
 |---|---|---|
 | `log_acao.py` | a cada escrita de arquivo | grava em `diario/.log/AAAA-MM-DD.jsonl`, com etapa e demanda |
 | `cobrar_diario.py` | ao encerrar a sessão | não deixa terminar com trabalho feito e diário vazio |
-| `abrir_dia.py` | ao abrir a sessão | mostra demandas abertas, esperas e dias sem narrativa |
+| `abrir_dia.py` | ao abrir a sessão | traz o remoto (`git pull --ff-only`) e mostra demandas abertas, esperas e dias sem narrativa |
 | `guarda_instrucao.py` | ao encerrar cada resposta | segura a resposta que repete um pedido já atendido |
 
 **Aprende e mede.** Todo fechamento passa o aprendizado reaproveitável para o baú
@@ -112,10 +112,10 @@ e o guia de uso pelo terminal em
 | `fechar-demanda` | fechamento no peso do trilho, prontuário do objeto, captura de conhecimento e valor |
 | `capturar-conhecimento` | destilar o aprendizado para o baú |
 | `capturar-valor` | registrar o valor entregue e atualizar o consolidado |
-| `publicar` | commit e push revisados, com a lista de arquivos antes |
+| `publicar` | commit e push revisados: lista, sinaliza o suspeito e espera o OK. Só por comando |
 | `registrar-incidente` | transformar uma quebra em registro rastreável e aprendizado |
 | `reconciliar-bases` | isolar as linhas que fazem duas bases não baterem |
-| `ata-reuniao` | ata a partir de transcrição, com o conhecimento extraído |
+| `ata-reuniao` | ata a partir das anotações da reunião, com o conhecimento espalhado pelo caderno |
 | `gerar-mockup-validacao` | mockup HTML para validar uma solução visual ou estrutural |
 | `reporte-dia` | a daily, derivada do log e do diário |
 | `reporte-semana` | a one-page da semana em PDF, com o e-mail para o gestor |
@@ -148,7 +148,7 @@ conhecimento/     o segundo cérebro
   referencias/      apoio
 gerencial/        dia/ · semana/ · objetos/ · valor/ · reunioes/ · desempenho/
 contexto/         empresa, glossário, stack, método
-local/            material bruto recebido. Fora do git, e o Claude não lê
+local/            material bruto recebido. Fora do git: pode ser lido, nunca sai
 espelho/          cópia de leitura dos ambientes. Fora do git
 sistema/          o painel do Obsidian
 exemplos/         uma demanda completa, para ver o sistema funcionando
@@ -163,8 +163,10 @@ JavaScript Queries ligado. Nenhuma skill depende do Obsidian.
 ## Segurança
 
 Segredo, chave e dado bruto nunca entram em arquivo versionado. Extração, planilha recebida,
-export de ambiente e credencial vivem em `local/`, que o `.gitignore` cobre e que o Claude é
-proibido de ler. A trava em `.githooks/pre-commit` barra commit com cara de segredo. Detalhe em
+export de ambiente vivem em `local/`, que o `.gitignore` cobre. A régua é sobre o que sai: o
+Claude pode ler o material para trabalhar, e a saída é que fica travada. A trava em
+`.githooks/pre-commit` barra commit com cara de segredo, a `publicar` lista e sinaliza antes de
+adicionar, e as permissões negam leitura de `.env` e chave e negam `git push --force`. Detalhe em
 [SECURITY.md](SECURITY.md) e no [CLAUDE.md](CLAUDE.md).
 
 ## Projetos relacionados

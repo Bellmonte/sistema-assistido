@@ -14,7 +14,7 @@
 | `conhecimento/` | o segundo cérebro: `padroes/` (a lei) · `modelos/` (formatos) · `runbooks/` (como fazer) · `decisoes/` (por quê) · `referencias/` (apoio) |
 | `gerencial/` | `dia/` · `semana/` · `objetos/` (prontuário por objeto) · `valor/` · `reunioes/` · `desempenho/` |
 | `contexto/` | empresa, glossário, stack, método |
-| `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git, e o Claude não lê |
+| `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git; pode ser lido para trabalhar, e nunca sai |
 | `espelho/` | cópia de **leitura** dos ambientes, fiel, com segredo como ele está lá. Fora do git, mas legível |
 | `.claude/` | skills, agentes, hooks, settings, versionados |
 | `sistema/` | a camada de leitura no Obsidian: o painel `Início` e o CSS dele. Não é registro, é interface |
@@ -114,7 +114,8 @@ vai obrigatoriamente para o baú.
 5. Validação no ambiente real. **[GATE 2]** Na frente APP, `validar-tela` percorre no navegador
    o fluxo alterado e deixa a evidência no `entrega.md`.
 6. `fechar-demanda` escreve o fechamento e encadeia `capturar-conhecimento` e `capturar-valor`.
-7. `publicar` commita, dá push e fecha o galho.
+7. `publicar` commita, dá push e fecha o galho. Ela tem efeito colateral e só roda quando o
+   usuário dispara; no fim da esteira, as outras skills oferecem e esperam.
 
 Fluxo curto, sem GATE 1: `reconciliar-bases`, `ata-reuniao`, `registrar-incidente`. O trilho
 DIRETO vai de `abrir-demanda` direto para `fechar-demanda` e `publicar`.
@@ -146,7 +147,8 @@ Hooks em `.claude/hooks/`, ligados no `.claude/settings.json`:
   data do seu jeito: `Entrega` no chamado, `Encerramento` no incidente e `Data` na frente APP.
 - **`cobrar_diario.py`** (Stop) não deixa a sessão terminar com trabalho feito e diário vazio.
   Cobra uma vez por sessão.
-- **`abrir_dia.py`** (SessionStart) põe na mesa o que está aberto e que dia ficou sem narrativa.
+- **`abrir_dia.py`** (SessionStart) traz o remoto com `git pull --ff-only` e põe na mesa o que
+  está aberto e que dia ficou sem narrativa. Pull que não passa vira aviso curto, sem travar.
 - **`guarda_instrucao.py`** (Stop) segura a resposta que repete um pedido já atendido.
 
 Por causa disso, **a daily e a semanal são derivadas**. Elas leem o log bruto mais o diário e
@@ -214,14 +216,22 @@ Dentro da máquina, ler o que existe é condição para trabalhar. Fora dela, se
 
 **Pode ler:** `espelho/` sai fiel do ambiente, com segredo, para permitir apontar credencial
 hardcoded. É local, fora do git e regenerável. Ao citar algo de lá, mascare sempre
-(`Client-Token: <SECRET>`). `local/` é negada por permissão; racional em
-[[processo_espelho_separado_do_material_bruto]]. A exceção é `local/performance/`, lida e escrita
-pelos scripts de `.claude/scripts/performance/`, que devolvem ao chat só agregados.
+(`Client-Token: <SECRET>`). `local/` também pode ser lida, porque é ali que mora o material da
+demanda; o registro cita o caminho, nunca o conteúdo. Racional em
+[[processo_leitura_de_local_liberada]]. Quem prefere a pasta fechada na própria máquina nega
+`Read(local/**)` no `.claude/settings.local.json`.
+
+**Permissões** (`.claude/settings.json`): leitura negada de `.env`, chave, certificado e arquivo
+de credencial; `git push --force` e variantes negados. **Skill com efeito colateral** (commit,
+push, publicar, mover, apagar, instalar) leva `disable-model-invocation: true` e só roda quando o
+usuário dispara.
 
 ## O caderno é a fonte, e ele se lê antes de concluir
 
-- Com remoto configurado, a sessão abre com `git pull --ff-only`. Conflito quer dizer trabalho
-  não commitado nesta máquina: parar e mostrar, nunca resolver por cima.
+- Com remoto configurado, o hook `abrir_dia.py` faz `git pull --ff-only` antes de montar o
+  painel. Se o pull não passar, ele não trava a sessão: devolve um aviso curto no contexto. Aviso
+  de pull que falhou quer dizer trabalho não commitado nesta máquina ou falta de rede: parar e
+  mostrar ao usuário antes de mexer em arquivo, nunca resolver por cima.
 - Nenhuma afirmação sobre uma demanda sai antes de ler o registro dela (`entrega.md`, lista
   mestra de passos, prompt de abertura).
 - **Decisão escrita no caderno vale.** Artefato que contraria decisão registrada é defeito, e

@@ -3,8 +3,6 @@ name: analisar-especificacao
 description: Ponto de entrada da esteira de desenvolvimento. Lê a solicitação bruta de um chamado, confronta com a realidade técnica (modelo/.pbip existente ou, se for novo, trata a solicitação como spec de desenvolvimento), classifica tipo e frente, e produz UMA de três saídas — plano de solução viável, documentação de impedimento, ou pergunta por informação faltante. Transversal a todas as frentes. Use ao iniciar uma demanda.
 ---
 
-> DESTINO: todo arquivo de registro (demandas/, diario/, conhecimento/, gerencial/) é criado na RAIZ DO CADERNO (o repositório do caderno adicionado à sessão), NUNCA no repo de trabalho. Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
-
 # Skill: analisar-especificacao (START da esteira)
 
 NÃO é um validador de formulário. É a ponte entre o que foi PEDIDO e o que é tecnicamente POSSÍVEL.

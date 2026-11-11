@@ -13,8 +13,8 @@ MB e divergiria entre máquinas se fosse versionado.
 Elas parecem parecidas e são opostas.
 
 `local/` guarda material **bruto recebido**: planilha do solicitante, extração de ambiente,
-print, PDF do chamado, arquivo de transporte. Aquilo é dado corporativo cru, e o Claude não
-lê nem deve ler. A regra `Read(local/**)` no `.claude/settings.json` garante isso.
+print, PDF do chamado, arquivo de transporte. Aquilo é dado corporativo cru e original, que não se
+regenera, e por isso nunca sai da máquina.
 
 `espelho/` guarda **cópia de leitura do ambiente**, exportada por script. Ela existe exatamente
 para ser lida, e sem isso o desenho de handoff por arquivo não funciona: ninguém propõe ajuste

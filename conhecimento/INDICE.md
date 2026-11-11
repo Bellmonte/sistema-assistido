@@ -50,6 +50,7 @@
 - [Decisão: o log só enxerga script quando o caminho é literal no `open()`](decisoes/log_automatico_nao_ve_escrita_por_script.md)
 - [Decisão: registro de desempenho derivado das demandas](decisoes/processo_registro_de_desempenho.md)
 - [Espelho de ambiente é pasta própria, e não um canto de `local/`](decisoes/processo_espelho_separado_do_material_bruto.md)
+- [A leitura de `local/` é liberada, e a trava fica na saída](decisoes/processo_leitura_de_local_liberada.md)
 - [O painel do caderno é efeito do hook, não comando que se aciona](decisoes/processo_painel_derivado_do_estado.md)
 - [Opção de desenvolvimento não é divergência do documento](decisoes/processo_opcao_de_desenvolvimento_nao_e_divergencia.md)
 

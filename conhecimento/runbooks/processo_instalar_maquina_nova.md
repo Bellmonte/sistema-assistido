@@ -171,11 +171,9 @@ Dois arquivos menores no mesmo caso: o `.claude/settings.local.json`, que é con
 ### Levar a `local/`, e conferir que ela chegou inteira
 
 Ela vai zipada, e o zip é dado bruto em trânsito. O que faz isso merecer ferramenta em vez de um
-unzip é que **o Claude não pode conferir essa transferência**. A regra `Read(local/**)` do
-`.claude/settings.json` nega o acesso dele àquela pasta, inclusive por Bash, e ela não se afrouxa
-por conveniência. Se a conferência dependesse dele, ou a regra caía ou a conferência não acontecia.
-Por isso ela é uma ferramenta que você roda, e o que atravessa para a conversa é o veredito, nunca o
-conteúdo. O manifesto guarda caminho, tamanho e sha256, e nenhuma linha dele carrega conteúdo de
+unzip é que conferir a olho uma pasta inteira falha em silêncio: o arquivo que faltou só aparece
+quando a análise já foi feita sobre base incompleta. A ferramenta compara por hash, e o que
+atravessa para a conversa é o veredito, nunca o conteúdo. O manifesto guarda caminho, tamanho e sha256, e nenhuma linha dele carrega conteúdo de
 arquivo.
 
 Na máquina de **origem**:

@@ -57,7 +57,7 @@
 | Caso de uso | Age |
 |---|---|
 | Conferir e isolar divergência genérica entre bases (CSV, origem, sistema x BI) | `reconciliar-bases` |
-| Transcrição de reunião → ata (e destila demandas do alinhamento) | `ata-reuniao` → `abrir-demanda` |
+| Anotações de reunião → ata (e destila demandas do alinhamento) | `ata-reuniao` → `abrir-demanda` |
 | Quebra ou instabilidade não planejada que afetou o ambiente ou as demandas (carga falhou, base explodiu, alteração de origem derrubou a camada de dados) | `registrar-incidente` (namespace `DEM_INC-NNN`; entrada variada, de e-mail a print, log ou relato; fecha só quando ESTABILIZADO) |
 
 ### Chassi transversal (apoio de gate, sem ser frente)

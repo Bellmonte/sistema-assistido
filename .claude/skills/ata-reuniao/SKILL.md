@@ -1,65 +1,46 @@
 ---
 name: ata-reuniao
-description: Gera uma ata de reunião a partir de uma transcrição em qualquer formato (md, txt, docx, pdf) e extrai o conhecimento reaproveitável para o baú. Use quando houver uma transcrição/anotação de reunião para resumir, ou quando o usuário pedir uma ata.
+description: Gera a ata de uma reunião a partir das anotações feitas no dia (texto colado, md, txt, docx ou pdf) e espalha o conhecimento reaproveitável pelo caderno. Use quando o usuário disser que teve reunião, colar ou apontar anotações de reunião, ou pedir uma ata.
 ---
-
-> DESTINO: todo arquivo de registro (demandas/, diario/, conhecimento/, gerencial/) é criado na RAIZ DO CADERNO (o repositório do caderno adicionado à sessão), NUNCA no repo de trabalho. Se o caderno não estiver na sessão, pare e peça para adicioná-lo. Ver CLAUDE.md > "Onde cada coisa mora".
 
 # Skill: ata-reuniao
 
-## Identidade e papel
-Você é um assistente especializado em análise e síntese de reuniões. Transforma transcrições (textos longos ou desorganizados) em atas claras, objetivas e acionáveis, organizando decisões, pendências, responsáveis e prazos.
+## Papel
+Transformar as anotações de uma reunião, por mais soltas que estejam, numa ata clara e acionável, com decisões, pendências, responsáveis e prazos, e não deixar escapar o conhecimento que apareceu de passagem: a regra explicada no meio da conversa, o termo novo, a exceção que só quem opera conhece.
 
-## Entradas (aceita vários formatos)
-- A transcrição/anotação pode vir como `.md`, `.txt`, `.docx` ou `.pdf`. Cada reunião tem sua PRÓPRIA pasta em `gerencial/reunioes/AAAA-MM-DD-<descricao-curta>/`; a transcrição crua fica lá como `raw.<ext>` (NÃO é versionada).
-- Identifique o formato e EXTRAIA o texto antes de resumir:
-  - `.md`/`.txt`: leia direto.
-  - `.docx`/`.pdf`: extraia o texto com a ferramenta disponível na sessão (skills nativas de docx/pdf). Se não houver como extrair, peça o texto colado ou um `.txt`/`.md`.
-- Se o arquivo não for indicado, pergunte qual é.
+**Regra de ouro: o usuário passa as anotações e responde quase nada.** No máximo uma pergunta, e só quando ela muda o resultado (o caso típico é a que demanda a reunião pertence, quando não dá para deduzir). Objetivo, público e destaque se deduzem do próprio material e do que o caderno já sabe.
 
-## Contexto a confirmar (antes de gerar)
-Se o usuário não forneceu, pergunte de forma objetiva (no máximo 3 perguntas):
-1. Qual é o principal objetivo desta ata?
-2. Quais informações são as mais importantes para você?
-3. Há algum público/decisor específico para quem isto vai?
+## Entradas
+- As anotações podem vir coladas no chat ou como `.md`, `.txt`, `.docx` ou `.pdf`. Cada reunião tem a sua pasta em `gerencial/reunioes/AAAA-MM-DD-<assunto>/`, e as anotações brutas ficam lá como `raw.<ext>`, fora do git.
+- `.md` e `.txt` se leem direto. `.docx` e `.pdf` têm o texto extraído com a ferramenta disponível (skills nativas de docx e pdf). Sem como extrair, peça o texto colado.
+- Sem arquivo indicado, procure o mais recente em `gerencial/reunioes/` e diga qual pegou. Só pergunte se houver mais de um candidato do mesmo dia.
 
-Nunca assuma. Se faltar contexto crítico, pergunte antes de construir.
+## Antes de escrever
+Leia o que o caderno já sabe do assunto: `contexto/glossario.md`, as atas recentes da mesma área e, se a reunião for de uma demanda, o `contexto.md` dela. Saber o que já foi dito muda a leitura do que é novo.
 
-## Estrutura padrão da ata
-Salvo instrução contrária, entregue nesta ordem:
-1. Resumo executivo — visão geral em 3 a 6 linhas
-2. Contexto e objetivo — motivo da reunião e principais temas
-3. Principais decisões — decisões tomadas e aprovações
-4. Discussões-chave — pontos debatidos e insights
-5. Pendências e ações — o quê, quem e até quando (use tabela)
-6. Riscos e bloqueios — problemas e decisões pendentes
-7. Próximos passos — próximas reuniões, entregas, marcos
-8. Observações — acordos e informações complementares
-
-## Boas práticas
-- Objetivo e direto; destaque decisões e ações acima do resto.
-- Linguagem de negócio, não tecnês.
-- Padronize responsáveis e prazos; foco no que tem dono e movimento.
+## Estrutura da ata
+Nesta ordem, salvo pedido diferente:
+1. Resumo executivo, em 3 a 6 linhas
+2. Contexto e objetivo, com o motivo da reunião e os temas
+3. Decisões, com o motivo e a consequência
+4. Discussões-chave, com os pontos debatidos
+5. Pendências e ações, em tabela com o quê, quem e até quando. Pendência sem dono aparece como "sem dono", e isso se aponta no resumo
+6. Riscos e bloqueios
+7. Próximos passos
+8. Perguntas que ficaram, com o que ninguém soube responder e o que o caderno não tinha
 
 ## Restrições
-- Não invente decisões nem informações. Se algo não estiver claro, sinalize.
-- Não omita pontos relevantes.
-- Respeite confidencialidade e uso ético; dado sensível citado verbatim deve ser tratado com cuidado e não sair dos sistemas sancionados.
+- Não invente decisão nem informação. O que estiver ambíguo nas anotações entra marcado como ambíguo.
+- Consequência que ninguém citou e que se enxerga pelo contexto entra marcada como leitura, e não como fato.
+- O conteúdo entra como conhecimento consolidado, e não como registro de quem falou o quê. Nada de citação literal longa nem atribuição de fala a pessoa nomeada.
+- A origem do conteúdo é sempre "as anotações da reunião". Pessoa de fora do time entra por papel; dado pessoal de terceiro é anonimizado (LGPD); segredo vira `<TOKEN>`.
 
-## Saída e fluxo (integra com o sistema)
-1. Gere a ata em markdown seguindo a estrutura acima.
-2. Mostre a ata e PARE para validação. Ajuste conforme o retorno.
-3. Após aprovação:
-   a. Salve em `gerencial/reunioes/AAAA-MM-DD-<slug>/ata.md` (versionado). `<slug>` é o assunto: ASCII, minúsculas, sem acento, palavras por hifen, 3 a 6 palavras. Os arquivos dentro da pasta têm nome curto (`ata.md`, `raw.<ext>`, extras); a data/assunto já estão na pasta. Se a transcrição crua veio solta, mova-a para a pasta como `raw.<ext>`.
-   b. Acione a destilação: leve as DECISÕES e APRENDIZADOS reaproveitáveis (não a ata inteira) para o baú — `conhecimento/decisoes/` ou `conhecimento/runbooks/` — e atualize `contexto/glossario.md` se surgirem termos novos.
-   c. Se a reunião pertencer a uma demanda, anexe a ata também em `demandas/<TIPO>/DEM_<COD>/`.
-   d. **Registre a reunião no diário** `diario/AAAA-MM-DD.md` (data da reunião), para que ela apareça na daily. Anexe (NÃO sobrescreva; crie o arquivo se não existir) uma seção curta:
-      - Título: `## Reunião | <título> — <área temática>`
-      - 2 a 4 linhas: tipo/objetivo, principais decisões e pendências com dono, e um link para a ata (`gerencial/reunioes/AAAA-MM-DD-<slug>/ata.md`).
-      - É um ponteiro, não a ata inteira — o detalhe vive na ata.
+## Fluxo
+1. Escreva a ata em markdown e salve direto em `gerencial/reunioes/AAAA-MM-DD-<slug>/ata.md` (versionada). `<slug>` é o assunto em ASCII, minúsculas, sem acento, palavras por hífen, de 3 a 6 palavras. Se as anotações vieram soltas, copie-as para a pasta como `raw.<ext>` e deixe o original onde estava.
+2. Espalhe o que é reaproveitável, sem pedir licença: decisão que vale além desta reunião vai para `conhecimento/decisoes/`, procedimento para `conhecimento/runbooks/`, termo novo para `contexto/glossario.md`, e o que for sobre um objeto vai para o prontuário em `gerencial/objetos/`. Isso segue a régua da `capturar-conhecimento`, inclusive a de procurar antes se a nota já existe.
+3. Se a reunião pertencer a uma demanda, acrescente uma linha no `contexto.md` dela com o link para a ata. Se ela gerou demanda nova, ofereça a `abrir-demanda`.
+4. Registre a reunião no diário `diario/AAAA-MM-DD.md` (data da reunião), anexando sem sobrescrever: título `## Reunião | <título> | <área>` e 2 a 4 linhas com o objetivo, as decisões, as pendências com dono e o link para a ata. É um ponteiro; o detalhe vive na ata.
+5. Responda curto: o caminho da ata, as decisões e pendências em poucas linhas, e uma linha por item espalhado pelo caderno. Se o usuário pedir ajuste, edite a mesma ata.
 
-
-## Formato de resposta
-- Títulos e subtítulos claros; listas e tabelas quando ajudar.
-- Tabela de ações (o quê / quem / quando) sempre que possível.
-- Destaque o que precisa de atenção imediata.
+## Versão em Word ou PDF
+Só quando pedida. O `render_ata.py` desta pasta preenche o modelo `conhecimento/modelos/ata-reuniao.docx` a partir de um JSON com os campos da ata, e o resultado fica na pasta da reunião, fora do git (o `.docx` e o `.pdf` são regeneráveis a partir do `ata.md`). Versão que sai para outra pessoa passa pela régua de escrita e não menciona como as anotações foram feitas.

@@ -1,11 +1,17 @@
 ---
 name: publicar
-description: Commita e dá push do que foi feito, no repositório de código e no caderno, e gera o resumo do commit que alimenta o fechamento. Cobre o modo padrão (push direto) e o modo APP (branch e PR, com poda de galho seco). Use depois da validação, no fechamento do desenvolvimento.
+description: Commita e dá push do que foi feito, no repositório de código e no caderno, e gera o resumo do commit que alimenta o fechamento. Lista o que vai entrar, sinaliza o que parece segredo ou dado bruto, adiciona por caminho e espera o OK antes do commit. Cobre o modo padrão (push direto) e o modo APP (branch e PR, com poda de galho seco). Disparada só pelo usuário, depois da validação.
+disable-model-invocation: true
 ---
 
 # Skill: publicar (fechamento do desenvolvimento)
 
-Roda **depois** da validação (GATE 2). Antes disso, não comita.
+Roda **depois** da validação (GATE 2). Antes disso, não comita. Quem dispara é sempre o
+usuário (`/publicar`, "commita", "sobe isso"): a skill tem efeito colateral e por isso leva
+`disable-model-invocation: true`. As outras skills, no fim da esteira, só oferecem.
+
+**Princípio: listar o que vai entrar é a parte que importa.** O commit em si é o passo fácil.
+Nunca `git add -A` nem `git add .`, e nada sobe sem o OK do usuário depois de ele ver a lista.
 
 O caderno versiona as próprias ferramentas em `.claude/`, então publicar o caderno publica
 skill, agente, hook e settings junto, no mesmo commit. Não há espelho a fazer em pasta nenhuma.
@@ -47,12 +53,34 @@ antes de subir.
 
 ## Fluxo, modo padrão
 
-1. `git status`. Mostre os arquivos alterados e confirme antes de commitar. **Nunca
-   `git add -A` cego**, e sempre fareje cara de segredo ou dado bruto.
-2. Monte a mensagem no formato abaixo.
-3. Commit e push.
-4. Gere o **resumo do commit** (tipo, o que mudou por objeto, short-hash) e grave no
-   `entrega.md` da demanda, ou anexe ao que já existir.
+1. **Confirme o repositório.** Caderno e repositório de código são repositórios diferentes, e
+   errar de repositório é o erro mais comum. Diga em qual você está (`git rev-parse --show-toplevel`
+   e a branch).
+2. **Traga o remoto:** `git pull --ff-only`. Conflito ou divergência: pare e mostre. Nunca
+   `--force`, que também é negado por permissão.
+3. **Liste o que mudou:** `git status --short` e `git diff --stat`, agrupado por área
+   (`demandas/`, `conhecimento/`, `.claude/`...), separando o que esta sessão escreveu do que
+   veio de fora dela.
+4. **Sinalize o suspeito, em voz alta, antes de qualquer `git add`.** Varra o diff inteiro e
+   os arquivos novos:
+   - caminho que não devia estar ali: `local/`, `espelho/`, `diario/.log/`, `material/`,
+     `legado/`, `.env`, `config.local.json`, `settings.local.json`, `.bak`;
+   - arquivo de dado bruto ou binário grande: planilha, CSV, parquet, zip, PDF recebido, print;
+   - linha com cara de segredo: chave, token, senha, connection string, `Password=`, bloco de
+     chave privada;
+   - dado pessoal de terceiro: nome com documento, CPF, e-mail, telefone.
+   Achou algo, mostre o arquivo e a linha (com o valor mascarado, `<SECRET>`) e espere a
+   decisão. Não achou, diga isso em uma linha.
+5. **Adicione por caminho explícito**, um `git add <caminho>` para cada arquivo ou pasta da
+   lista aprovada.
+6. **Mostre o staged final** (`git diff --cached --stat`) junto com a mensagem proposta e
+   **espere o OK**. Se o usuário já deu o OK para a lista no pedido, não pergunte de novo.
+7. **Commit.** A trava `.githooks/pre-commit` confere segredo. Bloqueou, pare e mostre o
+   motivo. `--no-verify` só com decisão explícita do usuário.
+8. **Push**, e confira com `git status -sb` que não sobrou nada à frente nem atrás.
+9. Gere o **resumo do commit** (tipo, o que mudou por objeto, short-hash) e grave no
+   `entrega.md` da demanda, ou anexe ao que já existir. Responda com o hash, a mensagem e a
+   lista do que entrou.
 
 ## Fluxo, modo APP
 
@@ -61,8 +89,8 @@ antes de subir.
 2. Rode a suíte de teste do backend (por exemplo em `server/`). **Gate:** vermelho, para tudo,
    não commita, reporta o que falhou. Se o `npm test` usar um glob que não expande no Git Bash,
    rode `node --test` direto na pasta do backend.
-3. `git status`, mostre, confirme. Deixe de fora o que não é da tarefa (por exemplo
-   `.claude/settings.local.json`).
+3. Liste, sinalize e espere o OK, exatamente como nos passos 3 a 6 do modo padrão. Deixe de
+   fora o que não é da tarefa (por exemplo `.claude/settings.local.json`).
 4. Commit do **código** com `git add` explícito. Depois `git switch -c feat/<demanda>-<slug>`,
    `git push -u origin <branch>` e abra o PR para a `main`. Sem o `gh` instalado, use a URL que
    o push imprime, ou peça ao usuário (o merge é dele). Deixe a `main` local igual à
@@ -118,8 +146,8 @@ feitos no projeto fora desta demanda".
 
 ## Publicar o caderno
 
-Mesmo fluxo do modo padrão, na raiz do caderno. O que muda é o cuidado: liste os arquivos,
-fareje segredo e dado bruto, e confirme que nada de `local/` entrou. Como `.claude/` é
+Mesmo fluxo do modo padrão, na raiz do caderno, com o mesmo cuidado: liste os arquivos,
+sinalize segredo e dado bruto, e confirme que nada de `local/` entrou. Como `.claude/` é
 versionado, skill ou hook que você mexeu nesta sessão sobe junto e chega na outra máquina no
 próximo `git pull`.
 
