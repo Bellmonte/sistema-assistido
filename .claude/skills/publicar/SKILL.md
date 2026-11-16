@@ -62,8 +62,9 @@ antes de subir.
    (`demandas/`, `conhecimento/`, `.claude/`...), separando o que esta sessão escreveu do que
    veio de fora dela.
 4. **Sinalize o suspeito, em voz alta, antes de qualquer `git add`.** Varra o diff inteiro e
-   os arquivos novos:
-   - caminho que não devia estar ali: `local/`, `espelho/`, `diario/.log/`, `material/`,
+   os arquivos novos (`python .claude/scripts/mascarar.py --conferir <arquivo>` aponta segredo e
+   dado pessoal sem mostrar o valor):
+   - caminho que não devia estar ali: `local/`, `espelho/`, o log bruto, `material/`,
      `legado/`, `.env`, `config.local.json`, `settings.local.json`, `.bak`;
    - arquivo de dado bruto ou binário grande: planilha, CSV, parquet, zip, PDF recebido, print;
    - linha com cara de segredo: chave, token, senha, connection string, `Password=`, bloco de
@@ -75,11 +76,13 @@ antes de subir.
    lista aprovada.
 6. **Mostre o staged final** (`git diff --cached --stat`) junto com a mensagem proposta e
    **espere o OK**. Se o usuário já deu o OK para a lista no pedido, não pergunte de novo.
-7. **Commit.** A trava `.githooks/pre-commit` confere segredo. Bloqueou, pare e mostre o
+7. **Commit.** A trava `.githooks/pre-commit` confere segredo, dado pessoal, tipo sensível e
+   área local no staging. Bloqueou, pare e mostre o
    motivo. `--no-verify` só com decisão explícita do usuário.
 8. **Push**, e confira com `git status -sb` que não sobrou nada à frente nem atrás.
 9. Gere o **resumo do commit** (tipo, o que mudou por objeto, short-hash) e grave no
-   `entrega.md` da demanda, ou anexe ao que já existir. Responda com o hash, a mensagem e a
+   `entrega.md` da demanda, ou anexe ao que já existir. Texto que vai sair por outro canal
+   (mensagem, e-mail) passa antes por `python .claude/scripts/mascarar.py`. Responda com o hash, a mensagem e a
    lista do que entrou.
 
 ## Fluxo, modo APP

@@ -59,7 +59,7 @@ que aqui é aceitável justamente porque ele não versiona e existe para ser lid
 
 ## Fica fora do git, e isso importa
 
-O painel é retrato de um instante numa máquina, como o log bruto em `diario/.log/`. Versionar
+O painel é retrato de um instante numa máquina, como o log bruto em `local/.log/`. Versionar
 geraria conflito entre máquinas e ruído de commit a cada sessão, para um arquivo que se
 regenera sozinho em segundos. O que atravessa máquinas continua sendo o registro destilado.
 

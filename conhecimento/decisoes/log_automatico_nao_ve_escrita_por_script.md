@@ -49,3 +49,18 @@ A régua de leitura do log ganha uma ressalva: **ausência de registro não prov
 trabalho**, e o caso mais provável de falha é edição por script com caminho em variável. O que diz
 o que foi entregue continua sendo o campo de entrega do fechamento, e não o log. Ver
 [[log_cobre_write_edit_e_nao_ve_mcp_nem_script]] e [[hook_posttooluse_nao_ve_escrita_por_shell]].
+
+## Atualização: o que mudou com a biblioteca comum dos hooks
+
+O log passou a morar em `local/.log/` e a detecção de escrita por shell foi para uma biblioteca só
+(`.claude/hooks/_comum.py`), a mesma da barreira de escrita. O caso que originou esta decisão, com o
+caminho atribuído a uma variável no topo do script e usado depois no `open()`, agora é resolvido,
+porque a biblioteca lê a atribuição dentro do programa. Por cima disso, depois de cada comando de
+shell o `log_acao.py` percorre as pastas de `registro.areas_varridas` atrás de arquivo modificado
+desde que o comando começou, e o que aparecer entra no log com `origem: varredura`, mesmo que o
+caminho tenha sido montado de um jeito que nenhum padrão reconhece.
+
+O limite que sobra é a varredura cobrir só o caderno. No repositório de código apontado em
+`registro.repo_trabalho`, a escrita com caminho montado (`os.path.join`, f-string) continua
+invisível, e o `git diff` daquele repositório segue como a fonte do que foi tocado. A régua de
+escrita que acompanha isso está em `.claude/rules/seguranca.md`.

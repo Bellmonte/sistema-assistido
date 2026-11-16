@@ -10,12 +10,12 @@ trilho decidido lá na abertura, não de julgamento novo aqui.
 
 ## Antes de escrever: leia o log
 
-O log bruto do dia (`diario/.log/AAAA-MM-DD.jsonl`) registrou toda escrita de arquivo desta
+O log bruto do dia (`local/.log/AAAA-MM-DD.jsonl`) registrou toda escrita de arquivo desta
 demanda, com hora. Use-o para o início real, a entrega e o esforço, **antes de perguntar
 qualquer data**. Perguntar o que o log já sabe é desperdício.
 
 ```bash
-grep '"demanda": "DEM_XXX' diario/.log/*.jsonl
+grep '"demanda": "DEM_XXX' local/.log/????-??-??.jsonl
 ```
 
 ## Entradas (leia dos arquivos, não peça prints)

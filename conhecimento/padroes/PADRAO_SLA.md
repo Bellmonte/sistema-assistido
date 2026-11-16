@@ -36,7 +36,7 @@ marque "aprox.".
   Atenção: quando o início real vem do primeiro commit e o hábito é comitar só no fim, o
   esforço sai subestimado. Prefira a data real.
 
-Com o log automático ligado (`diario/.log/`), o início real e a entrega saem do próprio log:
+Com o log automático ligado (`local/.log/`), o início real e a entrega saem do próprio log:
 o primeiro e o último dia com ação registrada naquela demanda. Use o log antes de perguntar.
 
 ## SLA (entrega contra prazo, em dias úteis)

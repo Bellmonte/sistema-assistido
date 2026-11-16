@@ -12,7 +12,7 @@ de hoje. Salva em `gerencial/dia/<D>.md`, e é esse arquivo que alimenta a retro
 próxima.
 
 **Ela é derivada, não reconstruída.** A fonte primária é o log automático
-(`diario/.log/*.jsonl`), que registrou toda escrita de arquivo com hora e demanda, aconteça o
+(`local/.log/AAAA-MM-DD.jsonl`, fora do git), que registrou toda escrita de arquivo com hora e demanda, aconteça o
 que acontecer com a sessão. Pergunte apenas o que o log **não** pode saber: se algo concluiu de
 verdade, o que foi conversa e não virou arquivo, e o que vem hoje.
 
@@ -29,9 +29,12 @@ feito em casa e chegou por push. Sem daily anterior, siga sem retrospectiva.
 
 ## Fontes, nesta ordem
 
-1. **`diario/.log/<data>.jsonl`** para toda data da janela. Diz o que foi tocado, quando e de
+1. **`local/.log/<data>.jsonl`** para toda data da janela (os dias antigos podem estar em
+   `diario/.log/`, o lugar de antes, que continua sendo lido). Diz o que foi tocado, quando e de
    qual demanda. É a espinha, e não depende de ninguém ter lembrado de nada.
-2. **`diario/<data>.md`** para toda data da janela. A narrativa, quando existe.
+2. **`diario/<data>.md`** para toda data da janela. A narrativa, quando existe, e o fechamento
+   do dia (seção `## Fechamento`, gravada pela `fechar-dia`). A seção "Registro automático" é o
+   log resumido e não conta como narrativa.
 3. `gerencial/dia/<L>.md`, de onde sai o que tinha sido planejado.
 4. `gerencial/semana/<ID>/plano-semana.md` (ID = `date -d <D> +%G-W%V`), de onde sai o
    candidato de hoje.
@@ -41,7 +44,7 @@ feito em casa e chegou por push. Sem daily anterior, siga sem retrospectiva.
 Um comando resolve a leitura do log:
 
 ```bash
-cat diario/.log/*.jsonl | python -c "import sys,json,collections; d=collections.defaultdict(set); [d[j.get('demanda') or j['area']].add(j['arquivo']) for j in map(json.loads,sys.stdin)]; [print(k, len(v)) for k,v in sorted(d.items())]"
+cat local/.log/????-??-??.jsonl | python -c "import sys,json,collections; d=collections.defaultdict(set); [d[j.get('demanda') or j['area']].add(j['arquivo']) for j in map(json.loads,sys.stdin)]; [print(k, len(v)) for k,v in sorted(d.items())]"
 ```
 
 ## Fluxo

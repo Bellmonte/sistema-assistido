@@ -84,9 +84,10 @@ para o gestor, e encadeia a `planejar-semana`, que monta a grade da semana segui
 
 ## O sistema não registrou alguma coisa
 
-O log automático (`diario/.log/`) registra escrita feita pelas ferramentas de edição e por
-comando de shell com caminho literal. Escrita feita de dentro de um script Python, ou por uma
-ferramenta externa, pode passar sem registro. Isso é um limite conhecido, descrito em
+O log automático (`local/.log/`) registra escrita feita pelas ferramentas de edição, por comando
+de shell e, depois de cada comando, o que um script gravou nas pastas do caderno, achado pela data
+de modificação. Fica de fora o que acontece no repositório de código com caminho montado dentro do
+script, e o que uma ferramenta externa grava sem passar pelo Claude. O limite está descrito em
 `conhecimento/decisoes/log_automatico_nao_ve_escrita_por_script.md`. Quando acontecer, diga
 "registra no diário o que eu fiz em X" e o Claude escreve a narrativa à mão.
 
@@ -99,10 +100,16 @@ hooks, que prova com casos de exemplo que cada um bloqueia e libera o que deve.
 
 ## Um hook bloqueou o que eu queria fazer
 
-Leia a mensagem: ela diz o arquivo e o motivo. A trava de commit barra linha com cara de segredo.
-Troque o valor por `<TOKEN>`, ou mova o arquivo para `local/`. Se for exemplo de documentação,
-marque a linha com `allowlist-secret`. O `--no-verify` existe, mas é decisão sua e nunca do
-Claude.
+Leia a mensagem: ela diz o arquivo e o motivo, e nunca mostra o valor. A barreira de escrita e a
+trava de commit barram segredo e dado pessoal de terceiro (CPF, e-mail, telefone) indo para o git.
+Troque o valor por `<TOKEN>` ou por exemplo fictício, passe o texto por
+`python .claude/scripts/mascarar.py`, ou grave em `local/`, que fica fora do git. Se for exemplo de
+documentação, marque a linha com `allowlist-secret` ou `allowlist-pessoal`. O `--no-verify` existe,
+mas é decisão sua e nunca do Claude.
+
+A barreira também recusa mexer no que já entrou em `entrada/`, na pasta de onde você está migrando
+(`barreira.fontes_imutaveis`) e no diário de um dia já fechado. A regra inteira está em
+`.claude/rules/seguranca.md`.
 
 ## Quero atualizar a ferramenta
 
@@ -136,11 +143,14 @@ o que falta".
 | Quando | O que acontece | Quem faz |
 |---|---|---|
 | ao abrir a sessão | pull do remoto, demandas abertas e esperas na mesa, `PAINEL.md` regravado | `abrir_dia.py` |
-| a cada escrita de arquivo | uma linha no log do dia, com demanda e etapa da esteira | `log_acao.py` |
+| a cada pedido | a hora e um trecho curto já mascarado no log de pedidos | `log_pedido.py` |
+| antes de cada escrita | barra segredo e dado pessoal indo para o git, e protege `entrada/` e o dia fechado | `guarda_escrita.py` |
+| a cada escrita de arquivo | uma linha no log do dia, com demanda e etapa da esteira, inclusive o que um script gravou | `log_acao.py` |
+| ao fim de cada resposta | refaz a seção "Registro automático" do diário do dia | `registrar_dia.py` |
 | ao fim de cada resposta | segura a tabela de passos que pede algo que já está no disco | `guarda_instrucao.py` |
-| ao encerrar a sessão | cobra a narrativa do dia, uma vez, se houve trabalho e o diário está vazio | `cobrar_diario.py` |
+| ao encerrar a sessão | cobra a narrativa do dia, uma vez, se houve trabalho e só existe a seção gerada | `cobrar_diario.py` |
 | ao escrever DAX, M ou relatório do Power BI | confere formatação e estrutura antes de seguir | `valida_formatacao.py`, `valida_pbir.py` |
-| a cada commit | barra linha com cara de segredo | `.githooks/pre-commit` |
+| a cada commit | barra segredo, dado pessoal, tipo de arquivo sensível e área local no staging | `.githooks/pre-commit` |
 
 ### O que roda sob comando
 
@@ -152,6 +162,7 @@ o que falta".
 | "faz a ata" | `ata-reuniao` |
 | "anota que..." | `capturar-conhecimento` |
 | "monta a daily" | `reporte-dia` |
+| "fecha o dia" | `fechar-dia`, só por comando |
 | "monta o reporte da semana" | `reporte-semana`, com `planejar-semana` |
 | "publica" | `publicar`, só por comando |
 | duplo clique | `instalar.cmd`, `verificar.cmd`, `atualizar.cmd` |
@@ -167,15 +178,17 @@ o que falta".
 5. Depois de uma reunião, cola as anotações e a ata sai pronta, com o conhecimento espalhado.
 6. Valida no ambiente, fecha a demanda e o aprendizado vai para o baú sem você pedir.
 7. Pede para publicar, confere a lista do que vai entrar e dá o OK.
-8. Ao encerrar, se o diário ficou vazio, o hook lembra uma vez e o Claude escreve a narrativa a
-   partir do log.
+8. Ao longo do dia, o diário ganha sozinho a seção "Registro automático". Ao encerrar, se a
+   narrativa ficou vazia, o hook lembra uma vez e o Claude escreve a partir do log.
+9. Você diz "fecha o dia": o fechamento compara a daily com o que o log mostra, escreve a diferença
+   e o próximo passo, e sela o dia, que não muda mais.
 
 ## Onde as coisas ficam
 
 | Pasta | O que guarda |
 |---|---|
 | `demandas/` | o trabalho, uma pasta por demanda |
-| `diario/` | a narrativa de cada dia; `diario/.log/` é o log automático, fora do git |
+| `diario/` | a narrativa de cada dia, com a seção "Registro automático" escrita sozinha; o log bruto mora em `local/.log/`, fora do git |
 | `conhecimento/` | o baú: padrões, modelos, runbooks, decisões e referências |
 | `gerencial/` | daily, semana, prontuário dos objetos, valor e reuniões |
 | `contexto/` | empresa, glossário, stack e método |

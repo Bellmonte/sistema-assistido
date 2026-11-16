@@ -10,10 +10,11 @@
 | Pasta | O que guarda |
 |---|---|
 | `demandas/<TIPO>/DEM_<COD>_<slug>/` | o trabalho, uma pasta por demanda |
-| `diario/` | a narrativa do dia; `diario/.log/` é o log bruto automático (fora do git) |
+| `diario/` | a narrativa do dia, com a seção "Registro automático" escrita sozinha; o log bruto fica em `local/.log/` (fora do git) |
 | `conhecimento/` | o segundo cérebro: `padroes/` (a lei) · `modelos/` (formatos) · `runbooks/` (como fazer) · `decisoes/` (por quê) · `referencias/` (apoio) |
 | `gerencial/` | `dia/` · `semana/` · `objetos/` (prontuário por objeto) · `valor/` · `reunioes/` · `desempenho/` |
 | `contexto/` | empresa, glossário, stack, método |
+| `entrada/` | o que chega de fora e vale guardar como chegou, com nome datado. Arquivo novo entra; o que entrou não é editado, apagado nem movido |
 | `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git; pode ser lido para trabalhar, e nunca sai |
 | `espelho/` | cópia de **leitura** dos ambientes, fiel, com segredo como ele está lá. Fora do git, mas legível |
 | `.claude/` | skills, agentes, hooks, settings, versionados |
@@ -138,7 +139,8 @@ roteamento fica em [[ROTEAMENTO_FRENTES]].
 
 Hooks em `.claude/hooks/`, ligados no `.claude/settings.json`:
 
-- **`log_acao.py`** (PostToolUse) grava toda escrita de arquivo em `diario/.log/AAAA-MM-DD.jsonl`.
+- **`log_acao.py`** (PostToolUse) grava toda escrita de arquivo em `local/.log/AAAA-MM-DD.jsonl`,
+  inclusive a que um script fez sem dizer o caminho, achada pela data de modificação.
   É determinístico: acontece mesmo que a sessão morra no meio. Cobre o caderno e, se
   `registro.repo_trabalho` do `sistema/config.local.json` (ou a variável `CADERNO_REPO_TRABALHO`)
   apontar para ele, o repositório de código onde o trabalho acontece.
@@ -146,11 +148,21 @@ Hooks em `.claude/hooks/`, ligados no `.claude/settings.json`:
   `documentacao.md` lê do próprio documento a data em que o trabalho terminou e grava
   `entrega_declarada`, marcando `retroativo` quando ela não é a de hoje. Cada trilho nomeia essa
   data do seu jeito: `Entrega` no chamado, `Encerramento` no incidente e `Data` na frente APP.
-- **`cobrar_diario.py`** (Stop) não deixa a sessão terminar com trabalho feito e diário vazio.
+- **`log_pedido.py`** (UserPromptSubmit) anota a hora de cada pedido e um trecho curto, já
+  mascarado, em `local/.log/AAAA-MM-DD-pedidos.jsonl`.
+- **`registrar_dia.py`** (Stop) escreve sozinho a seção "Registro automático" do diário do dia, a
+  partir do log, sem tocar no que foi escrito à mão.
+- **`cobrar_diario.py`** (Stop) não deixa a sessão terminar com trabalho feito e sem narrativa.
   Cobra uma vez por sessão.
+- **`guarda_escrita.py`** (PreToolUse) é a barreira de escrita: segura segredo e dado pessoal indo
+  para caminho versionado, e protege `entrada/`, a fonte de migração e o dia fechado.
+  Regra completa em `.claude/rules/seguranca.md`.
 - **`abrir_dia.py`** (SessionStart) traz o remoto com `git pull --ff-only` e põe na mesa o que
   está aberto e que dia ficou sem narrativa. Pull que não passa vira aviso curto, sem travar.
 - **`guarda_instrucao.py`** (Stop) segura a resposta que repete um pedido já atendido.
+
+O dia termina com a `fechar-dia`, que compara o plano com o que o log mostra, escreve o
+fechamento no diário e o sela com `fechado: true`. Dia selado não é mais reescrito.
 
 Os parâmetros dos hooks (limites, gavetas, pull na abertura, frentes ligadas) ficam em
 `sistema/config.json`, e não no código. A bateria `.claude/scripts/testes_hooks/conferir.py`
@@ -209,6 +221,8 @@ não conta como toque na demanda.
 
 A régua é sobre o que **sai**: arquivo versionado, push, documento, resposta, mensagem de commit.
 Dentro da máquina, ler o que existe é condição para trabalhar. Fora dela, segredo nunca passa.
+As camadas que garantem isso e o jeito de escrever para a barreira enxergar estão em
+`.claude/rules/seguranca.md`, que vale como parte deste arquivo.
 
 **Nunca sai daqui:**
 

@@ -44,8 +44,11 @@ depois de dias sem ninguém rodar nada.
 
 | Hook | Quando | O que faz |
 |---|---|---|
-| `log_acao.py` | a cada escrita de arquivo | grava em `diario/.log/AAAA-MM-DD.jsonl`, com etapa e demanda |
-| `cobrar_diario.py` | ao encerrar a sessão | não deixa terminar com trabalho feito e diário vazio |
+| `log_acao.py` | a cada escrita de arquivo | grava em `local/.log/AAAA-MM-DD.jsonl`, com etapa e demanda, inclusive o que um script gravou sem dizer o caminho |
+| `log_pedido.py` | a cada pedido | anota a hora e um trecho curto já mascarado, para o dia saber o que foi conversa |
+| `registrar_dia.py` | ao encerrar cada resposta | escreve sozinho a seção "Registro automático" do diário, sem tocar no texto escrito à mão |
+| `cobrar_diario.py` | ao encerrar a sessão | não deixa terminar com trabalho feito e sem narrativa |
+| `guarda_escrita.py` | antes de cada escrita | segura segredo e dado pessoal indo para o git, e protege `entrada/`, a fonte de migração e o dia fechado |
 | `abrir_dia.py` | ao abrir a sessão | traz o remoto (`git pull --ff-only`) e mostra demandas abertas, esperas e dias sem narrativa |
 | `guarda_instrucao.py` | ao encerrar cada resposta | segura a resposta que repete um pedido já atendido |
 
@@ -180,7 +183,7 @@ uma skill por etapa, um auditor somente leitura e um padrão.
 .claude/          skills, agentes, hooks, scripts e settings, versionados
 CLAUDE.md         as regras do sistema: trilhos, esteira, convenções, segurança
 demandas/         o trabalho, uma pasta por demanda, agrupada por gaveta de tipo
-diario/           a narrativa do dia; .log/ é o registro bruto automático, fora do git
+diario/           a narrativa do dia, com a seção de registro escrita sozinha a partir do log
 conhecimento/     o segundo cérebro
   padroes/          a lei: SLA, DAX, visual, aplicação, prompt de agente
   modelos/          os formatos: fechamento, prontuário, reporte, template de demanda
@@ -189,7 +192,8 @@ conhecimento/     o segundo cérebro
   referencias/      apoio
 gerencial/        dia/ · semana/ · objetos/ · valor/ · reunioes/ · desempenho/
 contexto/         empresa, glossário, stack, método
-local/            material bruto recebido. Fora do git: pode ser lido, nunca sai
+entrada/          o que chega de fora e é guardado como chegou: entra uma vez e não muda
+local/            material bruto recebido e o log bruto (.log/). Fora do git: pode ser lido, nunca sai
 espelho/          cópia de leitura dos ambientes. Fora do git
 sistema/          config.json, a fronteira da ferramenta (ferramenta.json) e o painel do Obsidian
 GUIA.md           o que fazer em cada situação, com as rotinas do dia

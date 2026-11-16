@@ -35,7 +35,7 @@ Faça o seguinte, nesta ordem, e me mostre o resultado de cada passo:
 3. Teste os hooks a partir da raiz do repositório, com CLAUDE_PROJECT_DIR apontando para ela
    em caminho Windows (C:\...), não em caminho MSYS (/c/...), senão o teste falha
    silenciosamente. Rode o log_acao.py com um payload simulado e confirme que a linha entrou
-   em diario/.log/, e rode o abrir_dia.py e confirme que ele devolve JSON. O jeito mais
+   em local/.log/, e rode o abrir_dia.py e confirme que ele devolve JSON. O jeito mais
    rápido é a bateria: python .claude/scripts/testes_hooks/conferir.py, que roda tudo numa
    pasta temporária e não deixa nada para apagar. Se o log também deve cobrir um repositório
    de código, copie sistema/config.local.exemplo.json para sistema/config.local.json e ponha
@@ -138,7 +138,7 @@ Copie de lá para `~/.claude/CLAUDE.md`.
 **Ao abrir a sessão**, o `abrir_dia.py` injeta o estado: demandas sem fechamento e dias que
 tiveram trabalho mas ficaram sem narrativa. Você já começa sabendo onde parou.
 
-**Durante o trabalho**, cada arquivo escrito entra no log em `diario/.log/`. Isso é
+**Durante o trabalho**, cada arquivo escrito entra no log em `local/.log/`. Isso é
 determinístico e não depende de ninguém lembrar. O log fica fora do git de propósito: é rastro
 de máquina, e o que atravessa máquinas é a narrativa destilada.
 
@@ -170,7 +170,7 @@ uma máquina chega na outra no mesmo pull.
 |---|---|---|
 | `espelho/` | cópia de leitura do ambiente, pesada e regenerável. A fonte da verdade é sempre o ambiente | regerar com os seus scripts de exportação (seção "Repovoar o espelho") |
 | `local/` | material bruto recebido, dado corporativo cru, e a única das três que não se regenera | levar pelo `pacote_local.py`, abaixo |
-| `diario/.log/` | rastro de máquina, gravado pelo hook a cada escrita | nada. A narrativa destilada do `diario/` é que atravessa |
+| `local/.log/` | rastro de máquina, gravado pelo hook a cada escrita | nada. A narrativa destilada do `diario/` é que atravessa |
 
 Dois arquivos menores no mesmo caso: o `.claude/settings.local.json`, que é config por máquina, e o
 `PAINEL.md`, que o hook de abertura regrava sozinho. O `CLAUDE.md` global tem seção própria acima.
