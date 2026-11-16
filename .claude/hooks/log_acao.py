@@ -1,47 +1,39 @@
 #!/usr/bin/env python3
 """Hook PostToolUse: registra em log bruto toda escrita de arquivo do trabalho.
 
-E a camada determinista do registro. Nao depende de ninguem lembrar de nada:
-toda vez que um arquivo e escrito, uma linha entra no log do dia. A daily, a
-semanal e o fechamento leem esse log em vez de reconstruir de memoria.
+E a camada determinista do registro. Nao depende de ninguem lembrar de nada: toda vez que um
+arquivo e escrito, uma linha entra no log do dia, em local/.log/AAAA-MM-DD.jsonl, fora do git. A
+daily, a semanal, o diario automatico e o fechamento leem esse log em vez de reconstruir de
+memoria.
 
-Cobre DOIS repositorios: o caderno (registro) e o de codigo apontado em
-registro.repo_trabalho do sistema/config.local.json, ou pela variavel
-CADERNO_REPO_TRABALHO (o trabalho tecnico em si, por exemplo os dashboards). Sem o segundo o log mostra so a documentacao do trabalho.
+A escrita chega por tres caminhos, e cada linha diz por qual veio no campo `origem`:
 
-Cada linha carrega, alem do arquivo, o que da para inferir sem abrir nada:
-a etapa da esteira, a camada do dashboard tocada, e - em fechamento - a data
-de entrega DECLARADA no proprio documento, que e o que separa entrega do dia
-de versionamento tardio de trabalho antigo.
+- `ferramenta`: Write, Edit, MultiEdit e NotebookEdit, que dizem o arquivo;
+- `comando`: destino escrito no proprio comando de shell (redirecionamento, tee, cp, Out-File,
+  open() de script embutido), detectado pela mesma biblioteca da barreira (_comum.py) e
+  confirmado pela data de modificacao, para comando que so CITA um caminho nao virar escrita;
+- `varredura`: o que um script gravou sem dizer o caminho. Depois de cada comando de shell, as
+  pastas de registro.areas_varridas sao percorridas atras de arquivo modificado desde que o
+  comando comecou (a hora e anotada pela barreira, no PreToolUse), com teto de tempo em
+  registro.teto_varredura_seg para nunca segurar a sessao.
+
+Cobre DOIS repositorios: o caderno e o de codigo apontado em registro.repo_trabalho do
+sistema/config.local.json (ou na variavel CADERNO_REPO_TRABALHO), onde o trabalho tecnico mora.
+A varredura cobre so o caderno.
+
+Cada linha carrega, alem do arquivo, o que da para inferir sem abrir nada: a etapa da esteira, a
+camada do dashboard tocada e, em fechamento, a data de entrega DECLARADA no proprio documento,
+que e o que separa entrega do dia de versionamento tardio de trabalho antigo.
 """
-import json
 import os
 import re
 import sys
 import time
 from datetime import datetime
 
-import _config  # noqa: E402  (mesma pasta; parametros em sistema/config.json, secao "registro")
-
-# extensoes que valem registro; binario e temporario ficam de fora. O main() troca
-# pelo que estiver no config.
-EXTENSOES = tuple(_config.PADRAO["registro"]["extensoes"])
-
-# repositorio de codigo (dashboards): caminho em registro.repo_trabalho do config
-# (ou na variavel CADERNO_REPO_TRABALHO); o nome da pasta serve de marcador,
-# porque o caminho absoluto muda de maquina para maquina e o nome da pasta nao.
-# Vazio, o log cobre so o caderno. O main() preenche.
-MARCADOR_DASHBOARDS = ""
-
-PADROES_SHELL = (
-    r">>?\s*['\"]?([^\s'\"|;&>]+)",          # redirecao: > arquivo  e  >> arquivo
-    r"\bsed\s+-i[^\s]*\s+(?:-e\s+[^\s]+\s+)*['\"]?([^\s'\"|;&]+)",
-    r"\btee\s+(?:-a\s+)?['\"]?([^\s'\"|;&]+)",
-    r"\b(?:cp|mv)\s+(?:-\w+\s+)*[^\s]+\s+['\"]?([^\s'\"|;&]+)",
-    # script python inline: io.open("x","w") / open("x","w"). Sem isso, todo
-    # arquivo escrito por script embutido some do log.
-    r"\b(?:io\.)?open\(\s*['\"]([^'\"]+)['\"]\s*,\s*['\"][wa]",
-)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _comum  # noqa: E402
+import _config  # noqa: E402  (parametros em sistema/config.json, secao "registro")
 
 # nome do arquivo -> etapa da esteira
 ETAPA_POR_ARQUIVO = {
@@ -60,58 +52,24 @@ ETAPA_POR_ARQUIVO = {
 # arquivos cuja escrita declara uma entrega
 ARQUIVOS_DE_FECHAMENTO = ("fechamento.md", "documentacao.md")
 
+# pastas que a varredura nunca percorre
+PULAR_NA_VARREDURA = {".git", "__pycache__", "node_modules", ".log", ".obsidian", ".trash",
+                      "material", "legado"}
 
-def alvos_de_shell(comando):
-    """Extrai, de forma conservadora, os arquivos que um comando escreve.
-
-    Heuristica de proposito estreita: so caminhos com extensao conhecida. Prefere
-    perder uma escrita a poluir o log com falso positivo. O texto do comando so
-    levanta CANDIDATOS; quem confirma e o mtime (ver mexeu_agora), senao comando
-    que apenas MENCIONA um caminho vira registro de escrita que nunca houve.
-    """
-    if not comando:
-        return []
-    achados = []
-    for padrao in PADROES_SHELL:
-        for alvo in re.findall(padrao, comando):
-            if alvo.startswith(("/dev/", "/tmp/")) or "$" in alvo:
-                continue
-            if alvo.lower().endswith(EXTENSOES):
-                achados.append(alvo)
-    return achados
+# campos que declaram o fim do trabalho, por trilho, na ordem em que valem: chamado fecha com
+# Entrega, incidente com Encerramento (depois da janela de observacao), entrega da frente APP
+# com Data.
+CAMPOS_DE_FIM = ("Entrega", "Encerramento", "Data")
 
 
-JANELA_MTIME = _config.PADRAO["registro"]["janela_confirmacao_seg"]  # segundos
-
-
-def mexeu_agora(absoluto):
-    """O arquivo foi mesmo escrito por este comando?
-
-    Vale so para alvo extraido de texto de shell. Sem isso, mencionar o caminho
-    num heredoc, num script de exemplo ou num teste ja gera linha no log.
-    """
-    try:
-        return (time.time() - os.path.getmtime(absoluto)) <= JANELA_MTIME
-    except OSError:
-        return False
-
-
-def caminho_absoluto(alvo, raiz, cwd):
-    p = alvo.replace("\\", "/")
-    if not os.path.isabs(p):
-        p = os.path.join(cwd or raiz, p)
-    return os.path.normpath(p).replace("\\", "/")
-
-
-def localizar(absoluto, raiz):
-    """Diz de que repositorio o arquivo e, e o caminho relativo dentro dele."""
-    r = absoluto.replace("\\", "/")
-    base = os.path.normpath(raiz).replace("\\", "/").rstrip("/")
-    if r.lower().startswith(base.lower() + "/"):
-        return "caderno", r[len(base) + 1:]
-    if not MARCADOR_DASHBOARDS:
+def localizar(absoluto, raiz, marcador_dashboards):
+    """De que repositorio o arquivo e, e o caminho relativo dentro dele."""
+    rel = _comum.relativo(absoluto, raiz)
+    if rel:
+        return "caderno", rel
+    if not marcador_dashboards:
         return None, None
-    m = re.search(r"/%s/(.+)$" % re.escape(MARCADOR_DASHBOARDS), r, re.I)
+    m = re.search(r"/%s/(.+)$" % re.escape(marcador_dashboards), absoluto.replace("\\", "/"), re.I)
     if m:
         return "dashboards", m.group(1)
     return None, None
@@ -120,9 +78,9 @@ def localizar(absoluto, raiz):
 def classificar_dashboard(rel, texto_novo):
     """Objeto e camada tocados no repositorio de dashboards.
 
-    A camada sai do caminho. A unica excecao e origem x modelo: os dois moram no
-    mesmo arquivo de tabela (a consulta M e uma particao dela), entao so o texto
-    da edicao distingue. Sem texto, fica 'modelo', que e o mais conservador.
+    A camada sai do caminho. A unica excecao e origem x modelo: os dois moram no mesmo arquivo
+    de tabela (a consulta M e uma particao dela), entao so o texto da edicao distingue. Sem
+    texto, fica 'modelo', que e o mais conservador.
     """
     partes = rel.split("/")
     objeto = ""
@@ -167,19 +125,11 @@ def etapa_de(rel, nome):
     return ""
 
 
-# campos que declaram o fim do trabalho, por trilho, na ordem em que valem:
-# chamado fecha com Entrega, incidente com Encerramento (depois da janela de
-# observacao), entrega da frente APP com Data.
-CAMPOS_DE_FIM = ("Entrega", "Encerramento", "Data")
-
-
 def entrega_declarada(caminho):
     """Le do proprio documento a data em que aquele trabalho terminou.
 
-    E o campo que impede confundir 'escrevi o fechamento hoje' com 'entreguei
-    hoje': demanda encerrada semanas atras e versionada agora fica marcada.
-    Cada trilho nomeia essa data do seu jeito, e o vocabulario de cada um e
-    respeitado em vez de forcado a um campo unico.
+    E o campo que impede confundir 'escrevi o fechamento hoje' com 'entreguei hoje': demanda
+    encerrada semanas atras e versionada agora fica marcada.
     """
     try:
         with open(caminho, "r", encoding="utf-8", errors="replace") as fh:
@@ -193,105 +143,152 @@ def entrega_declarada(caminho):
     return ""
 
 
-def main():
-    global EXTENSOES, MARCADOR_DASHBOARDS, JANELA_MTIME
-    try:
-        payload = json.load(sys.stdin)
-    except Exception:
-        return 0
+def varrer(raiz, areas, extensoes, desde, teto_seg):
+    """Arquivos das areas modificados desde `desde`, sem passar do teto de tempo."""
+    limite = time.time() + max(0.2, float(teto_seg))
+    achados = []
+    for area in areas:
+        base = os.path.join(raiz, *str(area).strip("/").split("/"))
+        if not os.path.isdir(base):
+            continue
+        for pasta, subpastas, arquivos in os.walk(base):
+            subpastas[:] = [d for d in subpastas if d not in PULAR_NA_VARREDURA]
+            if time.time() > limite:
+                return achados
+            for nome in arquivos:
+                if not nome.lower().endswith(extensoes):
+                    continue
+                cheio = os.path.join(pasta, nome)
+                try:
+                    if os.path.getmtime(cheio) >= desde:
+                        achados.append(cheio)
+                except OSError:
+                    continue
+    return achados
 
-    tool = payload.get("tool_name", "")
-    raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+
+def linha_de_log(rel, repo, absoluto, acao, origem, texto_novo, hoje, sessao, agora):
+    nome = os.path.basename(rel).lower()
+    linha = {
+        "hora": agora.strftime("%H:%M"),
+        "acao": acao,
+        "origem": origem,
+        "repo": repo,
+        "arquivo": rel,
+        "area": _comum.area(rel),
+    }
+    if repo == "caderno":
+        demanda = ""
+        for parte in rel.split("/"):
+            if parte.startswith("DEM_"):
+                demanda = parte
+        if demanda:
+            linha["demanda"] = demanda
+        etapa = etapa_de(rel, nome)
+        if etapa:
+            linha["etapa"] = etapa
+        if nome in ARQUIVOS_DE_FECHAMENTO:
+            entrega = entrega_declarada(absoluto)
+            if entrega:
+                linha["entrega_declarada"] = entrega
+                if entrega != hoje:
+                    linha["retroativo"] = True
+    else:
+        objeto, camada = classificar_dashboard(rel, texto_novo)
+        if objeto:
+            linha["objeto"] = objeto
+        linha["camada"] = camada
+        linha["etapa"] = "desenvolvimento"
+    linha["sessao"] = sessao
+    return linha
+
+
+def _numero(valor, padrao, tipo=int):
+    try:
+        return tipo(valor)
+    except (TypeError, ValueError):
+        return padrao
+
+
+def main():
+    entrada = _comum.ler_entrada()
+    ferramenta = entrada.get("tool_name", "")
+    raiz = _comum.raiz_do_projeto(entrada)
     cfg = _config.carregar(raiz)
     registro = cfg.get("registro") or {}
-    if registro.get("extensoes"):
-        EXTENSOES = tuple(str(e).lower() for e in registro["extensoes"])
-    try:
-        JANELA_MTIME = int(registro.get("janela_confirmacao_seg", JANELA_MTIME))
-    except (TypeError, ValueError):
-        pass
-    repo = _config.repo_trabalho(cfg)
-    MARCADOR_DASHBOARDS = os.path.basename(os.path.normpath(repo)) if repo else ""
-    cwd = payload.get("cwd") or raiz
-    entrada = payload.get("tool_input") or {}
-    texto_novo = ""
 
-    por_texto = False
-    if tool in ("Write", "Edit", "NotebookEdit", "MultiEdit"):
-        alvos = [(entrada.get("file_path", ""), "criou" if tool == "Write" else "editou")]
-        texto_novo = entrada.get("content") or entrada.get("new_string") or ""
-    elif tool in ("Bash", "PowerShell"):
-        # Escrita por shell tambem conta. Sem isso o log perde tudo que passa por
-        # cat >>, sed -i, tee, cp, mv e script python embutido. Cada candidato
-        # ainda passa pelo teste de mtime la embaixo.
-        alvos = [(a, "editou") for a in alvos_de_shell(entrada.get("command", ""))]
-        por_texto = True
-        texto_novo = entrada.get("command", "")
+    padrao = _config.PADRAO["registro"]
+    extensoes = tuple(str(e).lower() for e in (registro.get("extensoes") or padrao["extensoes"]))
+    janela = _numero(registro.get("janela_confirmacao_seg"), padrao["janela_confirmacao_seg"])
+    teto = _numero(registro.get("teto_varredura_seg"), padrao["teto_varredura_seg"], float)
+    repo_trab = _config.repo_trabalho(cfg)
+    marcador = os.path.basename(os.path.normpath(repo_trab)) if repo_trab else ""
+
+    entrada_ferr = entrada.get("tool_input") or {}
+    if not isinstance(entrada_ferr, dict):
+        return 0
+    shell = ferramenta in ("Bash", "PowerShell")
+    if ferramenta in ("Write", "Edit", "NotebookEdit", "MultiEdit"):
+        acao = "criou" if ferramenta == "Write" else "editou"
+        texto_novo = entrada_ferr.get("content") or entrada_ferr.get("new_string") or ""
+    elif shell:
+        acao = "editou"
+        texto_novo = entrada_ferr.get("command") or ""
     else:
         return 0
 
     agora = datetime.now()
     hoje = agora.strftime("%d-%m-%Y")
-    destino = os.path.join(raiz, "diario", ".log", agora.strftime("%Y-%m-%d") + ".jsonl")
-    vistos = set()
+    sessao = (entrada.get("session_id") or "")[:8]
+    inicio = _comum.inicio_do_comando(entrada, raiz) if shell else None
+    bases = _comum.bases_de_resolucao(entrada, raiz) if shell else [entrada.get("cwd") or raiz]
+    if shell:
+        _comum.registrar_cwd(entrada, raiz)
+    vistos, linhas = set(), []
 
-    for alvo, acao in alvos:
-        if not alvo:
-            continue
-        absoluto = caminho_absoluto(alvo, raiz, cwd)
-        repo, rel = localizar(absoluto, raiz)
+    def considerar(absoluto, origem):
+        repo, rel = localizar(absoluto, raiz, marcador)
         if not repo or rel in vistos:
-            continue
-
-        # ruido que nao vale log
-        if "/.log/" in rel or rel.startswith((".git/", "../")):
-            continue
-        if not os.path.exists(absoluto):
-            continue  # so registra o que de fato existe
-        if por_texto and not mexeu_agora(absoluto):
-            continue  # o comando citou o caminho, mas nao escreveu nele
+            return
+        if repo == "caderno" and (_comum.dentro_do_log(rel) or rel.startswith(".git/")):
+            return
+        if not os.path.isfile(absoluto):
+            return  # so registra o que de fato existe
+        if origem != "ferramenta":
+            if not rel.lower().endswith(extensoes):
+                return
+            try:
+                mtime = os.path.getmtime(absoluto)
+            except OSError:
+                return
+            # o comando citou o caminho, mas escreveu nele? A hora de inicio do comando e a
+            # prova melhor; sem ela, vale a janela curta.
+            if inicio is not None:
+                if mtime < inicio - 1:
+                    return
+            elif time.time() - mtime > janela:
+                return
         vistos.add(rel)
+        linhas.append(linha_de_log(rel, repo, absoluto, acao, origem, texto_novo, hoje, sessao, agora))
 
-        nome = os.path.basename(rel).lower()
-        linha = {
-            "hora": agora.strftime("%H:%M"),
-            "acao": acao,
-            "repo": repo,
-            "arquivo": rel,
-            "area": rel.split("/")[0] if "/" in rel else "raiz",
-        }
+    for bruto in _comum.alvos_de_escrita(entrada):
+        if _comum.tem_variavel_nao_resolvida(bruto):
+            continue
+        for base in bases:
+            abso = _comum.absoluto(bruto, base)
+            if abso:
+                considerar(abso, "comando" if shell else "ferramenta")
+            if not shell:
+                break
 
-        if repo == "caderno":
-            # de que demanda e este arquivo (inferido do caminho, nao do modelo)
-            demanda = ""
-            for parte in rel.split("/"):
-                if parte.startswith("DEM_"):
-                    demanda = parte
-            if demanda:
-                linha["demanda"] = demanda
-            etapa = etapa_de(rel, nome)
-            if etapa:
-                linha["etapa"] = etapa
-            if nome in ARQUIVOS_DE_FECHAMENTO:
-                entrega = entrega_declarada(absoluto)
-                if entrega:
-                    linha["entrega_declarada"] = entrega
-                    if entrega != hoje:
-                        linha["retroativo"] = True
-        else:
-            objeto, camada = classificar_dashboard(rel, texto_novo)
-            if objeto:
-                linha["objeto"] = objeto
-            linha["camada"] = camada
-            linha["etapa"] = "desenvolvimento"
+    if shell and inicio is not None and registro.get("varrer_apos_comando", True):
+        areas = registro.get("areas_varridas") or padrao["areas_varridas"]
+        for abso in varrer(raiz, areas, extensoes, inicio - 1, teto):
+            considerar(abso, "varredura")
 
-        linha["sessao"] = (payload.get("session_id") or "")[:8]
-
-        os.makedirs(os.path.dirname(destino), exist_ok=True)
-        with open(destino, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(linha, ensure_ascii=False) + "\n")
+    _comum.gravar_no_log(raiz, linhas)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _comum.executar(main)

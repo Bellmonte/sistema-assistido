@@ -20,10 +20,17 @@
   },
 
   "registro": {
-    "_leia_me": "O que o log automático (log_acao.py) registra. repo_trabalho é o caminho do repositório de código onde o trabalho técnico acontece (dashboards, aplicação), quando ele mora fora do caderno; como o caminho é da máquina, o lugar dele é o config.local.json. Vazio, o log cobre só o caderno, e a variável de ambiente CADERNO_REPO_TRABALHO continua aceita. extensoes são os tipos de arquivo que valem registro quando a escrita vem de um comando de shell (o Write e o Edit registram qualquer arquivo). janela_confirmacao_seg é quanto tempo depois de um comando de shell o arquivo citado nele ainda conta como escrito por ele.",
+    "_leia_me": "O que o log automático registra, em local/.log/, fora do git. O log_acao.py grava cada escrita de arquivo. repo_trabalho é o caminho do repositório de código onde o trabalho técnico acontece (dashboards, aplicação), quando ele mora fora do caderno; como o caminho é da máquina, o lugar dele é o config.local.json. Vazio, o log cobre só o caderno, e a variável de ambiente CADERNO_REPO_TRABALHO continua aceita. extensoes são os tipos de arquivo que valem registro quando a escrita vem de um comando de shell (o Write e o Edit registram qualquer arquivo). janela_confirmacao_seg é quanto tempo depois de um comando de shell o arquivo citado nele ainda conta como escrito por ele, quando falta a hora de início do comando. varrer_apos_comando liga a varredura que, depois de cada comando de shell, procura nas pastas de areas_varridas o arquivo modificado desde que o comando começou, e é ela que enxerga o que um script gravou sem dizer o caminho; teto_varredura_seg limita quanto tempo essa procura pode levar. log_interacao liga o log_pedido.py, que anota a hora de cada pedido e um trecho de no máximo trecho_do_pedido_caracteres caracteres, já mascarado, em local/.log/AAAA-MM-DD-pedidos.jsonl. diario_automatico liga o registrar_dia.py, que escreve sozinho a seção Registro automático do diário do dia, e diario_teto_arquivos limita quantos arquivos aparecem por demanda nessa seção.",
     "repo_trabalho": "",
     "extensoes": [".md", ".py", ".html", ".json", ".tmdl", ".dax", ".sql", ".yml", ".yaml"],
-    "janela_confirmacao_seg": 90
+    "janela_confirmacao_seg": 90,
+    "varrer_apos_comando": true,
+    "areas_varridas": ["demandas", "conhecimento", "gerencial", "diario", "contexto", "entrada", "sistema", ".claude"],
+    "teto_varredura_seg": 2,
+    "log_interacao": true,
+    "trecho_do_pedido_caracteres": 90,
+    "diario_automatico": true,
+    "diario_teto_arquivos": 12
   },
 
   "cobranca_diario": {
@@ -31,6 +38,31 @@
     "ligada": true,
     "minimo_de_escritas": 3,
     "areas": ["demandas", "conhecimento", "gerencial", ".claude"]
+  },
+
+  "barreira": {
+    "_leia_me": "A barreira de escrita (guarda_escrita.py), que segura a gravação antes de ela acontecer. ligada em false desliga tudo. fora_do_git são as pastas onde se trabalha com o material real, e ali segredo e dado pessoal podem ser gravados; usar_gitignore faz o que o .gitignore cobre contar também. areas_imutaveis são pastas em que o que entrou não é editado, apagado nem movido, e arquivo novo pode entrar; o LEIA-ME da pasta fica de fora. fontes_imutaveis são pastas da máquina de onde se está migrando, que ficam só para leitura até a migração ser validada; como o caminho é da máquina, o lugar delas é o config.local.json. dados_pessoais diz o que conta como dado pessoal de terceiro: cpf e cnpj valem só com dígito verificador certo, email ignora os domínios de emails_permitidos, telefone exige DDD entre parênteses ou +55, e saude liga cartão SUS, carteirinha, nome rotulado de paciente ou beneficiário e data de nascimento rotulada. padroes_extras aceita itens como {\"nome\": \"matrícula\", \"regex\": \"MAT-\\d{6}\"}. Linha de exemplo em documentação leva allowlist-secret ou allowlist-pessoal. O mesmo detector roda na trava de commit e no mascarar.py.",
+    "ligada": true,
+    "fora_do_git": ["local/", "espelho/"],
+    "usar_gitignore": true,
+    "areas_imutaveis": ["entrada/"],
+    "fontes_imutaveis": [],
+    "dados_pessoais": {
+      "ligado": true,
+      "cpf": true,
+      "cnpj": false,
+      "email": true,
+      "telefone": true,
+      "saude": false,
+      "emails_permitidos": ["@exemplo.com", "@exemplo.com.br", "@example.com", "@example.org", "@example.net", "@users.noreply.github.com"],
+      "padroes_extras": []
+    }
+  },
+
+  "fechamento": {
+    "_leia_me": "O fechamento do dia (skill fechar-dia e .claude/scripts/fechar_dia.py). plano_do_dia é onde mora o plano que o fechamento compara com o que o log mostra, com {data} no lugar de AAAA-MM-DD; o padrão é a daily do próprio dia, gravada pela reporte-dia. secao_do_plano é o título da seção dentro dele que lista o plano. Depois de fechado, o diário do dia ganha fechado: true no frontmatter e a barreira não deixa reescrevê-lo.",
+    "plano_do_dia": "gerencial/dia/{data}.md",
+    "secao_do_plano": "Hoje"
   },
 
   "frentes": {

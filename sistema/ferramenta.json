@@ -1,18 +1,28 @@
 {
   "_leia_me": "A fronteira entre a ferramenta e o seu conteúdo, lida pelo instalar.cmd, pelo verificar.cmd e pelo atualizar.cmd. A ferramenta é o que vem do modelo e pode ser trocado inteiro por uma versão nova; o conteúdo é o seu trabalho, e a atualização nunca encosta nele. Cada caminho é relativo à raiz do caderno e pode ser pasta ou arquivo. Quem mantém o modelo atualiza esta lista junto com qualquer skill, agente, hook ou script novo, e o verificar acusa item da ferramenta que não está aqui.",
 
-  "versao": "2026-11-11",
+  "versao": "2026-11-16",
 
   "ferramenta": {
     "_leia_me": "Trocado por inteiro na atualização, depois de um backup datado em local/backup-ferramenta/. O que sai do modelo numa versão nova sai daqui também, e fica só no backup. Skill, agente, hook ou script que você mesmo criou e não está nesta lista nunca é tocado. Os grupos powerbi e aplicacao só são verificados e atualizados quando a frente está ligada em sistema/config.json.",
     "nucleo": [
       ".claude/settings.json",
+      ".claude/hooks/_comum.py",
       ".claude/hooks/_config.py",
+      ".claude/hooks/_dados_pessoais.py",
+      ".claude/hooks/_diario.py",
       ".claude/hooks/abrir_dia.py",
       ".claude/hooks/cobrar_diario.py",
+      ".claude/hooks/guarda_escrita.py",
       ".claude/hooks/guarda_instrucao.py",
       ".claude/hooks/log_acao.py",
+      ".claude/hooks/log_pedido.py",
+      ".claude/hooks/registrar_dia.py",
+      ".claude/rules/seguranca.md",
       ".claude/scripts/checar_caminhos.py",
+      ".claude/scripts/checar_staging.py",
+      ".claude/scripts/fechar_dia.py",
+      ".claude/scripts/mascarar.py",
       ".claude/scripts/pacote_local.py",
       ".claude/scripts/registro_desempenho.py",
       ".claude/scripts/rollup_valor.py",
@@ -25,6 +35,7 @@
       ".claude/skills/capturar-conhecimento",
       ".claude/skills/capturar-valor",
       ".claude/skills/fechar-demanda",
+      ".claude/skills/fechar-dia",
       ".claude/skills/gerar-mockup-validacao",
       ".claude/skills/planejar-semana",
       ".claude/skills/publicar",

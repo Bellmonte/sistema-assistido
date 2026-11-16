@@ -215,6 +215,29 @@ def passo_caminhos():
         print("          " + l.strip())
 
 
+def passo_erros_hooks():
+    """Hook com defeito libera a chamada em vez de derrubar a sessao, e anota o erro. Este
+    passo e quem le essa anotacao, para o defeito nao ficar invisivel."""
+    titulo("Erros dos hooks (local/.log/erros-hooks.log)")
+    caminho = os.path.join(RAIZ, "local", ".log", "erros-hooks.log")
+    try:
+        with open(caminho, encoding="utf-8", errors="replace") as fh:
+            linhas = [l.strip() for l in fh if l.strip()]
+    except OSError:
+        linhas = []
+    import datetime as _dt
+    limite = (_dt.date.today() - _dt.timedelta(days=7)).strftime("%Y-%m-%d")
+    recentes = [l for l in linhas if l[:10] >= limite]
+    if not recentes:
+        ok("nenhum erro nos últimos 7 dias")
+        return
+    aviso("%d erro(s) de hook nos últimos 7 dias. O hook liberou a chamada em vez de travar, "
+          "então a proteção dele não valeu nessas vezes." % len(recentes),
+          "Peça ao Claude: \"olha o local/.log/erros-hooks.log e corrige o hook\".")
+    for l in recentes[-5:]:
+        print("          " + l)
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
@@ -243,6 +266,7 @@ def main(argv):
     passo_bateria()
     passo_lint()
     passo_caminhos()
+    passo_erros_hooks()
 
     print("\n  ------------------------------------------------------------")
     if CONTA["FALTA"] == 0:

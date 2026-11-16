@@ -1,7 +1,11 @@
 {
-  "_leia_me": "Modelo da configuração desta máquina. O instalar.cmd copia este arquivo para sistema/config.local.json, que fica fora do git, e não sobrescreve um que já exista. Mantenha nele só o que difere do sistema/config.json: cada chave daqui sobrepõe a de lá. Exemplo de uso: se o trabalho técnico mora num repositório de código fora do caderno, ponha o caminho dele em repo_trabalho, como \"%USERPROFILE%\\\\projetos\\\\meus-dashboards\". Vazio, o log cobre só o caderno.",
+  "_leia_me": "Modelo da configuração desta máquina. O instalar.cmd copia este arquivo para sistema/config.local.json, que fica fora do git, e não sobrescreve um que já exista. Mantenha nele só o que difere do sistema/config.json: cada chave daqui sobrepõe a de lá. Exemplo de uso: se o trabalho técnico mora num repositório de código fora do caderno, ponha o caminho dele em repo_trabalho, como \"%USERPROFILE%\\\\projetos\\\\meus-dashboards\". Vazio, o log cobre só o caderno. Outro exemplo: quem está migrando um caderno antigo põe a pasta dele em barreira.fontes_imutaveis, como \"%USERPROFILE%\\Documents\\caderno-antigo\", e a barreira passa a recusar escrita, remoção e movimento ali até a migração ser validada.",
 
   "registro": {
     "repo_trabalho": ""
+  },
+
+  "barreira": {
+    "fontes_imutaveis": []
   }
 }

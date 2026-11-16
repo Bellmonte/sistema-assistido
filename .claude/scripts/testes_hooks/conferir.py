@@ -75,7 +75,7 @@ def config(raiz, dados, local=False):
 
 
 def log_do_dia(raiz):
-    caminho = os.path.join(raiz, "diario", ".log", HOJE + ".jsonl")
+    caminho = os.path.join(raiz, "local", ".log", HOJE + ".jsonl")
     if not os.path.exists(caminho):
         return []
     with io.open(caminho, encoding="utf-8") as fh:
@@ -137,11 +137,11 @@ def testes_log_acao():
         caso("log_acao: redirecionamento de shell com arquivo recém-escrito entra no log",
              any(l.get("arquivo") == "conhecimento/runbooks/novo.md" for l in log_do_dia(raiz)))
 
-        bruto = escrever(raiz, "diario/.log/rascunho.md", "z\n")
+        bruto = escrever(raiz, "local/.log/rascunho.md", "z\n")
         n = len(log_do_dia(raiz))
         hook("log_acao.py", {"tool_name": "Write", "cwd": raiz,
                              "tool_input": {"file_path": bruto, "content": "z"}}, raiz)
-        caso("log_acao: escrita dentro de diario/.log fica de fora", len(log_do_dia(raiz)) == n)
+        caso("log_acao: escrita dentro do log bruto (local/.log) fica de fora", len(log_do_dia(raiz)) == n)
 
         fech = escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-2_antiga/fechamento.md",
                         "# Fechamento\n\n**Entrega:** 02-01-2026\n")
@@ -172,7 +172,7 @@ def log_com_escritas(raiz, quantas, sessao="sessao01"):
                           "arquivo": "demandas/TSK_tasks-sprint/DEM_TSK-1/x%d.md" % i,
                           "area": "demandas", "demanda": "DEM_TSK-1", "sessao": sessao})
               for i in range(quantas)]
-    escrever(raiz, "diario/.log/%s.jsonl" % HOJE, "\n".join(linhas) + "\n")
+    escrever(raiz, "local/.log/%s.jsonl" % HOJE, "\n".join(linhas) + "\n")
 
 
 def testes_cobrar_diario():
@@ -393,6 +393,25 @@ def testes_pre_commit():
              tentar("config3.py", 'secret = client.get_secret("nome")\n') == 0)
         caso("pre-commit: linha marcada como exemplo passa",
              tentar("doc.md", 'token = "abc123"  # allowlist-secret\n') == 0)
+        caso("pre-commit: CPF válido nas linhas adicionadas bloqueia",
+             tentar("cadastro.md", "CPF " + cpf_de_teste() + "\n") != 0)
+        caso("pre-commit: e-mail de domínio de exemplo passa",
+             tentar("contato.md", "Fale com " + EMAIL_EXEMPLO + "\n") == 0)
+        caso("pre-commit: e-mail de terceiro bloqueia",
+             tentar("contato2.md", "Fale com " + EMAIL_TERCEIRO + "\n") != 0)
+
+        def forcar(nome, texto):
+            escrever(base, nome, texto)
+            git(base, "add", "-f", nome)
+            r = git(base, "commit", "-q", "-m", "teste", check=False)
+            if r.returncode != 0:
+                git(base, "reset", "-q", check=False)
+            return r.returncode
+
+        caso("pre-commit: arquivo de local/ forçado no staging bloqueia",
+             forcar("local/extracao.md", "nada sensível\n") != 0)
+        caso("pre-commit: LEIA-ME de local/ passa", forcar("local/LEIA-ME.md", "explica a pasta\n") == 0)
+        caso("pre-commit: chave .pem no staging bloqueia", forcar("certificado.pem", "x\n") != 0)
     except Exception as erro:
         caso("pre-commit: montagem do teste", False, str(erro))
     finally:
@@ -428,6 +447,18 @@ def testes_settings_e_config():
                         faltando.append(rel)
     caso("settings.json: todo hook ligado existe no disco", not faltando, ", ".join(faltando))
 
+    def ligado(evento, nome, ferramentas=()):
+        for bloco in (settings.get("hooks") or {}).get(evento, []):
+            if any(nome in h.get("command", "") for h in bloco.get("hooks", [])):
+                casa = bloco.get("matcher", "")
+                return all(f in casa.split("|") for f in ferramentas)
+        return False
+    caso("settings.json: barreira de escrita ligada antes de Write, Edit, MultiEdit, NotebookEdit, Bash e PowerShell",
+         ligado("PreToolUse", "guarda_escrita.py",
+                ("Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell")))
+    caso("settings.json: log de pedido no UserPromptSubmit e diário automático no Stop",
+         ligado("UserPromptSubmit", "log_pedido.py") and ligado("Stop", "registrar_dia.py"))
+
     sys.path.insert(0, HOOKS)
     import _config
     raiz = caderno()
@@ -448,9 +479,350 @@ def testes_settings_e_config():
          "; ".join(_config.problemas(RAIZ)))
 
 
+# --- dados de teste montados em tempo de execucao ----------------------------------------------
+# Nenhum segredo, documento ou e-mail de teste aparece literal neste arquivo: tudo e montado
+# aqui, para a propria trava de commit nao precisar de excecao.
+
+def cpf_de_teste(base="123456789", valido=True):
+    d = [int(c) for c in base]
+    for n in (9, 10):
+        soma = sum(d[i] * (n + 1 - i) for i in range(n))
+        d.append((soma * 10) % 11 % 10)
+    if not valido:
+        d[-1] = (d[-1] + 1) % 10
+    t = "".join(map(str, d))
+    return "%s.%s.%s-%s" % (t[:3], t[3:6], t[6:9], t[9:])
+
+
+ASPAS = '"'
+SEGREDO = "senha = " + ASPAS + "abc" + "123def456" + ASPAS
+EMAIL_TERCEIRO = "fulano.silva" + "@" + "dominio-qualquer.com.br"
+EMAIL_EXEMPLO = "maria" + "@" + "exemplo.com"
+
+
+def posix(caminho):
+    """O caminho do jeito que o Git Bash escreve (/c/Users/...)."""
+    caminho = os.path.abspath(caminho).replace("\\", "/")
+    if len(caminho) > 1 and caminho[1] == ":":
+        return "/" + caminho[0].lower() + caminho[2:]
+    return caminho
+
+
+def barreira(raiz, payload):
+    payload.setdefault("cwd", raiz)
+    payload.setdefault("session_id", "barreira1")
+    codigo, _, erro = hook("guarda_escrita.py", payload, raiz)
+    return codigo, erro
+
+
+def write(raiz, rel, conteudo):
+    return {"tool_name": "Write", "tool_input": {"file_path": os.path.join(raiz, rel), "content": conteudo}}
+
+
+def bash(comando, ferramenta="Bash", sessao="barreira1"):
+    return {"tool_name": ferramenta, "session_id": sessao, "tool_input": {"command": comando}}
+
+
+# --- guarda_escrita.py -------------------------------------------------------------------------
+
+def testes_guarda_escrita():
+    raiz = caderno()
+    try:
+        c, e = barreira(raiz, write(raiz, "conhecimento/nota.md", SEGREDO + "\n"))
+        caso("guarda_escrita: segredo literal indo para caminho versionado bloqueia (sai 2)",
+             c == 2 and "segredo" in e, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "local/extracao/nota.md", SEGREDO + "\n"))
+        caso("guarda_escrita: o mesmo segredo em local/ passa", c == 0, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "conhecimento/nota.md", SEGREDO + "  # allowlist-" + "secret\n"))
+        caso("guarda_escrita: linha marcada com allowlist-secret passa", c == 0, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "conhecimento/nota.md", "senha = \"<SECRET>\"\n"))
+        caso("guarda_escrita: placeholder <SECRET> passa", c == 0, "codigo=%s" % c)
+
+        c, e = barreira(raiz, write(raiz, "demandas/x.md", "Solicitante CPF " + cpf_de_teste() + "\n"))
+        caso("guarda_escrita: CPF com dígito válido em versionado bloqueia",
+             c == 2 and "CPF" in e and cpf_de_teste() not in e, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "demandas/x.md", "Código " + cpf_de_teste(valido=False) + "\n"))
+        caso("guarda_escrita: número com cara de CPF e dígito inválido passa", c == 0, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "demandas/x.md", "Contato: " + EMAIL_EXEMPLO + "\n"))
+        caso("guarda_escrita: e-mail de domínio de exemplo passa", c == 0, "codigo=%s" % c)
+        c, e = barreira(raiz, write(raiz, "demandas/x.md", "Contato: " + EMAIL_TERCEIRO + "\n"))
+        caso("guarda_escrita: e-mail de terceiro em versionado bloqueia", c == 2 and "e-mail" in e,
+             "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "demandas/x.md", "Contato: " + EMAIL_TERCEIRO + "  allowlist-pessoal\n"))
+        caso("guarda_escrita: linha marcada com allowlist-pessoal passa", c == 0, "codigo=%s" % c)
+        c, _ = barreira(raiz, write(raiz, "local/contatos.md", "Contato: " + EMAIL_TERCEIRO + "\n"))
+        caso("guarda_escrita: dado pessoal em local/ passa", c == 0, "codigo=%s" % c)
+
+        # shell: Git Bash, heredoc, variavel, PowerShell
+        alvo_posix = posix(os.path.join(raiz, "conhecimento", "nota.md"))
+        c, _ = barreira(raiz, bash("echo '%s' > %s" % (SEGREDO, alvo_posix)))
+        caso("guarda_escrita: caminho estilo Git Bash (/c/...) é reconhecido e bloqueia", c == 2,
+             "codigo=%s alvo=%s" % (c, alvo_posix))
+        c, _ = barreira(raiz, bash("cat > conhecimento/nota.md <<'EOF'\n%s\nEOF" % SEGREDO))
+        caso("guarda_escrita: segredo no corpo de heredoc para versionado bloqueia", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("cat > local/tabela.md <<'EOF'\n| a | b > conhecimento/x.md |\nEOF"))
+        caso("guarda_escrita: '>' dentro do corpo do heredoc não vira destino", c == 0, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("D=conhecimento; echo '%s' > $D/nota.md" % SEGREDO))
+        caso("guarda_escrita: variável atribuída no comando é expandida e bloqueia", c == 2, "codigo=%s" % c)
+        c, e = barreira(raiz, bash("echo oi > $PASTA_DE_FORA/nota.md"))
+        caso("guarda_escrita: destino com variável não resolvida bloqueia", c == 2 and "variável" in e,
+             "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("'%s' | Out-File -Encoding utf8 conhecimento/nota.md" % SEGREDO.replace("'", ""),
+                                   ferramenta="PowerShell"))
+        caso("guarda_escrita: Out-File do PowerShell é destino e bloqueia", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("echo 'nada demais' > conhecimento/nota.md"))
+        caso("guarda_escrita: escrita comum em versionado passa", c == 0, "codigo=%s" % c)
+
+        # area imutavel
+        escrever(raiz, "entrada/2026-03-09-escopo.md", "texto recebido\n")
+        c, _ = barreira(raiz, write(raiz, "entrada/2026-03-10-novo.md", "outro texto\n"))
+        caso("guarda_escrita: arquivo novo em entrada/ passa", c == 0, "codigo=%s" % c)
+        c, e = barreira(raiz, {"tool_name": "Edit", "tool_input": {
+            "file_path": os.path.join(raiz, "entrada", "2026-03-09-escopo.md"),
+            "old_string": "texto", "new_string": "texto mexido"}})
+        caso("guarda_escrita: editar o que já entrou em entrada/ bloqueia", c == 2 and "imutável" in e,
+             "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("rm entrada/2026-03-09-escopo.md"))
+        caso("guarda_escrita: apagar em entrada/ bloqueia", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("mv entrada/2026-03-09-escopo.md demandas/escopo.md"))
+        caso("guarda_escrita: mover para fora de entrada/ bloqueia", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("Remove-Item -Path entrada/2026-03-09-escopo.md", ferramenta="PowerShell"))
+        caso("guarda_escrita: Remove-Item em entrada/ bloqueia", c == 2, "codigo=%s" % c)
+
+        # cd persistente: a chamada anterior parou o shell dentro de entrada/
+        sessao = "cdsessao9"
+        hook("log_acao.py", dict(bash("cd entrada", sessao=sessao), cwd=raiz), raiz)
+        c, _ = barreira(raiz, dict(bash("echo mais >> 2026-03-09-escopo.md", sessao=sessao)))
+        caso("guarda_escrita: relativo resolve contra o cd da chamada anterior", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, dict(bash("echo mais >> 2026-03-09-escopo.md", sessao="outra-sessao")))
+        caso("guarda_escrita: outra sessão não herda o cd", c == 0, "codigo=%s" % c)
+
+        # log bruto
+        c, _ = barreira(raiz, write(raiz, "local/.log/%s.jsonl" % HOJE, "{}\n"))
+        caso("guarda_escrita: escrita no log bruto bloqueia", c == 2, "codigo=%s" % c)
+
+        # dia fechado
+        escrever(raiz, "diario/2026-03-09.md", "---\nfechado: true\n---\n\n## Dia\n\ntexto\n")
+        c, e = barreira(raiz, {"tool_name": "Edit", "tool_input": {
+            "file_path": os.path.join(raiz, "diario", "2026-03-09.md"),
+            "old_string": "texto", "new_string": "texto reescrito"}})
+        caso("guarda_escrita: diário com fechado: true não é reescrito", c == 2 and "fechado" in e,
+             "codigo=%s" % c)
+
+        # barreira desligada
+        config(raiz, {"barreira": {"ligada": False}})
+        c, _ = barreira(raiz, write(raiz, "conhecimento/nota.md", SEGREDO + "\n"))
+        caso("guarda_escrita: barreira desligada no config libera", c == 0, "codigo=%s" % c)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    if tem_git():
+        raiz = caderno()
+        try:
+            git(raiz, "init", "-q")
+            escrever(raiz, ".gitignore", "demandas/**/material/\n")
+            c, _ = barreira(raiz, write(raiz, "demandas/DEM_X/material/lista.md", SEGREDO + "\n"))
+            caso("guarda_escrita: caminho coberto pelo .gitignore conta como fora do git", c == 0,
+                 "codigo=%s" % c)
+        except Exception as erro:
+            caso("guarda_escrita: .gitignore (montagem do teste)", False, str(erro))
+        finally:
+            shutil.rmtree(raiz, ignore_errors=True)
+
+    # fonte imutavel: pasta de fora do caderno, declarada no config.local
+    raiz, fonte = caderno(), tempfile.mkdtemp(prefix="teste-fonte-")
+    try:
+        escrever(fonte, "antigo.md", "x\n")
+        config(raiz, {"barreira": {"fontes_imutaveis": [fonte]}}, local=True)
+        c, e = barreira(raiz, write(fonte, "antigo.md", "mexido\n"))
+        caso("guarda_escrita: escrita dentro de fonte imutável bloqueia", c == 2 and "fonte" in e,
+             "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("rm %s" % posix(os.path.join(fonte, "antigo.md"))))
+        caso("guarda_escrita: remoção dentro de fonte imutável bloqueia", c == 2, "codigo=%s" % c)
+        c, _ = barreira(raiz, bash("cp %s %s" % (posix(os.path.join(fonte, "antigo.md")),
+                                                  posix(os.path.join(raiz, "local", "antigo.md")))))
+        caso("guarda_escrita: copiar da fonte para dentro do caderno passa", c == 0, "codigo=%s" % c)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+        shutil.rmtree(fonte, ignore_errors=True)
+
+
+# --- _comum.executar: hook com erro nao derruba -------------------------------------------------
+
+def testes_executar():
+    raiz = caderno()
+    try:
+        script = escrever(raiz, "hook_quebrado.py",
+                          "import sys\nsys.path.insert(0, %r)\nimport _comum\n\n"
+                          "def main():\n    raise ValueError('defeito proposital')\n\n"
+                          "_comum.executar(main)\n" % HOOKS)
+        r = subprocess.run([sys.executable, "-B", script], input=b"{}", capture_output=True,
+                           env=ambiente(raiz), timeout=30, cwd=raiz)
+        registro = os.path.join(raiz, "local", ".log", "erros-hooks.log")
+        conteudo = io.open(registro, encoding="utf-8").read() if os.path.isfile(registro) else ""
+        caso("executar: hook que levanta erro sai 0 e anota em local/.log/erros-hooks.log",
+             r.returncode == 0 and "ValueError" in conteudo and "defeito" not in conteudo,
+             "codigo=%s log=%r" % (r.returncode, conteudo))
+
+        config(raiz, {"registro": {"teto_varredura_seg": "muito", "trecho_do_pedido_caracteres": None}})
+        codigos = [hook(nome, {"tool_name": "Bash", "cwd": raiz, "prompt": "oi",
+                               "tool_input": {"command": "echo x > conhecimento/a.md"}}, raiz)[0]
+                   for nome in ("guarda_escrita.py", "log_acao.py", "log_pedido.py", "registrar_dia.py")]
+        caso("executar: config com valor absurdo não derruba nenhum hook", codigos == [0, 0, 0, 0], str(codigos))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+# --- log_acao.py: varredura e log_pedido.py ------------------------------------------------------
+
+def testes_registro():
+    raiz = caderno()
+    try:
+        sessao = "varre001"
+        cmd = "python gerar.py"
+        barreira(raiz, bash(cmd, sessao=sessao))  # o PreToolUse anota a hora de inicio
+        time.sleep(0.05)
+        escrever(raiz, "conhecimento/gerado/relatorio.md", "feito por script\n")
+        hook("log_acao.py", dict(bash(cmd, sessao=sessao), cwd=raiz), raiz)
+        linhas = [l for l in log_do_dia(raiz) if l.get("arquivo") == "conhecimento/gerado/relatorio.md"]
+        caso("log_acao: arquivo gravado por script sem caminho no comando entra pela varredura",
+             len(linhas) == 1 and linhas[0].get("origem") == "varredura", str(linhas))
+
+        config(raiz, {"registro": {"varrer_apos_comando": False}})
+        barreira(raiz, bash(cmd, sessao=sessao))
+        time.sleep(0.05)
+        escrever(raiz, "conhecimento/gerado/outro.md", "y\n")
+        hook("log_acao.py", dict(bash(cmd, sessao=sessao), cwd=raiz), raiz)
+        caso("log_acao: varredura desligada no config não procura",
+             not any(l.get("arquivo") == "conhecimento/gerado/outro.md" for l in log_do_dia(raiz)))
+        os.remove(os.path.join(raiz, "sistema", "config.json"))
+
+        os.makedirs(os.path.join(raiz, "demandas", "TSK_tasks-sprint", "DEM_TSK-7_exemplo"))
+        pedido = ("Na TSK-7, o solicitante de CPF %s mandou %s e a %s. %s"
+                  % (cpf_de_teste(), EMAIL_TERCEIRO, SEGREDO, "texto longo " * 30))
+        codigo, saida, _ = hook("log_pedido.py", {"hook_event_name": "UserPromptSubmit", "cwd": raiz,
+                                                  "session_id": "pedido01", "prompt": pedido}, raiz)
+        caminho = os.path.join(raiz, "local", ".log", HOJE + "-pedidos.jsonl")
+        bruto = io.open(caminho, encoding="utf-8").read() if os.path.isfile(caminho) else ""
+        linha = json.loads(bruto.splitlines()[-1]) if bruto.strip() else {}
+        caso("log_pedido: pedido vira linha com hora, sessão e demanda citada",
+             codigo == 0 and saida == "" and linha.get("evento") == "pedido"
+             and linha.get("demanda") == "DEM_TSK-7_exemplo" and linha.get("hora"), str(linha)[:200])
+        caso("log_pedido: trecho limitado e já mascarado, sem CPF, e-mail nem segredo crus",
+             len(linha.get("trecho", "")) <= 90 and cpf_de_teste() not in bruto
+             and EMAIL_TERCEIRO not in bruto and "123def456" not in bruto, linha.get("trecho", ""))
+        config(raiz, {"registro": {"log_interacao": False}})
+        antes = bruto.count("\n")
+        hook("log_pedido.py", {"cwd": raiz, "prompt": "outro pedido"}, raiz)
+        depois = io.open(caminho, encoding="utf-8").read().count("\n")
+        caso("log_pedido: log_interacao false no config não grava", antes == depois)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+# --- registrar_dia.py e cobrar_diario.py com a secao gerada ---------------------------------------
+
+def testes_diario_automatico():
+    raiz = caderno()
+    try:
+        log_com_escritas(raiz, 3)
+        escrever(raiz, "local/.log/%s-pedidos.jsonl" % HOJE,
+                 json.dumps({"hora": "09:00", "evento": "pedido", "sessao": "sessao01"}) + "\n")
+        diario = os.path.join(raiz, "diario", HOJE + ".md")
+        codigo, _, _ = hook("registrar_dia.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        texto = io.open(diario, encoding="utf-8").read() if os.path.isfile(diario) else ""
+        caso("registrar_dia: escreve sozinho a seção gerada no diário do dia",
+             codigo == 0 and "registro-automatico:inicio" in texto and "DEM_TSK-1" in texto
+             and "Pedidos: 1" in texto, texto[:200])
+
+        codigo, _, erro = hook("cobrar_diario.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        caso("cobrar_diario: a seção gerada sozinha não conta como narrativa (cobra)",
+             codigo == 2 and "REGISTRO PENDENTE" in erro, "codigo=%s" % codigo)
+
+        with io.open(diario, "w", encoding="utf-8") as fh:
+            fh.write("## Dia de ajuste\n\nTexto escrito à mão.\n\n" + texto)
+        log_com_escritas(raiz, 5)
+        hook("registrar_dia.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        novo = io.open(diario, encoding="utf-8").read()
+        caso("registrar_dia: refaz a seção sem tocar no que foi escrito à mão",
+             novo.startswith("## Dia de ajuste\n\nTexto escrito à mão.") and novo.count("registro-automatico:inicio") == 1
+             and "Arquivos tocados: 5" in novo, novo[:300])
+
+        with io.open(diario, "w", encoding="utf-8") as fh:
+            fh.write("---\nfechado: true\n---\n\n" + novo)
+        antes = io.open(diario, encoding="utf-8").read()
+        log_com_escritas(raiz, 7)
+        hook("registrar_dia.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        caso("registrar_dia: dia fechado não é mais tocado", io.open(diario, encoding="utf-8").read() == antes)
+
+        config(raiz, {"registro": {"diario_automatico": False}})
+        os.remove(diario)
+        hook("registrar_dia.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        caso("registrar_dia: desligado no config não escreve", not os.path.exists(diario))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+# --- fechar_dia.py e mascarar.py ----------------------------------------------------------------
+
+def script(nome, args, raiz, entrada=b""):
+    env = ambiente(raiz)
+    env["CADERNO_RAIZ"] = raiz
+    r = subprocess.run([sys.executable, "-B", os.path.join(RAIZ, ".claude", "scripts", nome)] + args,
+                       input=entrada, capture_output=True, env=env, timeout=60, cwd=raiz)
+    return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+
+
+def testes_fechamento_e_mascara():
+    raiz = caderno()
+    try:
+        log_com_escritas(raiz, 2)
+        escrever(raiz, "gerencial/dia/%s.md" % HOJE,
+                 "```\n*Daily* \U0001F4CB\n\n\U0001F3AF *Hoje*\n• Painel | ajustar filtros | TSK-1\n"
+                 "• Indústria | revisar indicador de perda | TSK-99\n```\n")
+        codigo, saida, _ = script("fechar_dia.py", [HOJE], raiz)
+        caso("fechar_dia: rascunho compara o plano com o log (com rastro e sem rastro)",
+             codigo == 0 and "| com rastro |" in saida and "| sem rastro |" in saida, saida[:300])
+
+        hook("registrar_dia.py", {"session_id": "sessao01", "cwd": raiz}, raiz)
+        codigo, saida, _ = script("fechar_dia.py", ["--selar", HOJE], raiz)
+        caso("fechar_dia: selar sem a seção Fechamento é recusado", codigo == 1, saida)
+        diario = os.path.join(raiz, "diario", HOJE + ".md")
+        with io.open(diario, encoding="utf-8") as fh:
+            texto = fh.read()
+        with io.open(diario, "w", encoding="utf-8") as fh:
+            fh.write("## Fechamento\n\nPlanejei dois, fechei um.\n\n" + texto)
+        codigo, saida, _ = script("fechar_dia.py", ["--selar", HOJE], raiz)
+        selado = io.open(diario, encoding="utf-8").read()
+        caso("fechar_dia: selar grava fechado: true e mantém o texto",
+             codigo == 0 and selado.startswith("---\nfechado: true") and "Planejei dois" in selado, saida)
+        c, _ = barreira(raiz, {"tool_name": "Edit", "tool_input": {
+            "file_path": diario, "old_string": "fechei um", "new_string": "fechei os dois"}})
+        caso("fechar_dia: depois de selado, a barreira impede reescrever o fechamento", c == 2)
+        codigo, _, _ = script("fechar_dia.py", ["--selar", HOJE], raiz)
+        caso("fechar_dia: selar de novo é recusado", codigo == 1)
+
+        texto = "Contato %s, CPF %s, %s, fone %s\n" % (EMAIL_TERCEIRO, cpf_de_teste(), SEGREDO,
+                                                               "(11) " + "98765-4321")
+        codigo, saida, erro = script("mascarar.py", [], raiz, texto.encode("utf-8"))
+        caso("mascarar: troca segredo por <TOKEN> e mascara CPF, e-mail e telefone",
+             codigo == 0 and "<TOKEN>" in saida and cpf_de_teste() not in saida
+             and EMAIL_TERCEIRO not in saida and "98765-4321" not in saida
+             and cpf_de_teste()[:3] in saida, saida)
+        codigo, saida, _ = script("mascarar.py", ["--conferir"], raiz, texto.encode("utf-8"))
+        caso("mascarar: --conferir só aponta e sai 1", codigo == 1 and saida == "")
+        limpo = "Contato " + EMAIL_EXEMPLO + "\n"
+        codigo, saida, _ = script("mascarar.py", [], raiz, limpo.encode("utf-8"))
+        caso("mascarar: texto sem nada sensível sai igual", codigo == 0 and saida == limpo, saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_guarda_instrucao,
-                  testes_valida_pbir, testes_pre_commit, testes_settings_e_config):
+                  testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
+                  testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
+                  testes_settings_e_config):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros

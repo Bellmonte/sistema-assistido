@@ -20,7 +20,10 @@ import subprocess
 import sys
 from datetime import datetime, timedelta
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _comum  # noqa: E402
 import _config  # noqa: E402  (mesma pasta; o Claude Code chama o hook pelo caminho)
+import _diario  # noqa: E402
 
 # Os tres valores abaixo sao o padrao, e o main() os troca pelo que estiver em
 # sistema/config.json (secoes "gavetas" e "abertura"). Mexa la, e nao aqui.
@@ -203,8 +206,11 @@ def dias_sem_narrativa(raiz, agora, janela=14):
     faltando = []
     for recuo in range(1, janela + 1):
         dia = (agora - timedelta(days=recuo)).strftime("%Y-%m-%d")
-        log = os.path.join(raiz, "diario", ".log", dia + ".jsonl")
-        if os.path.exists(log) and not os.path.exists(os.path.join(raiz, "diario", dia + ".md")):
+        if not _comum.arquivos_de_log(raiz, dia):
+            continue
+        diario = _diario.caminho(raiz, dia)
+        # a secao gerada sozinha nao e narrativa; dia fechado ja foi contado
+        if not os.path.isfile(diario) or not (_comum.dia_fechado(diario) or _diario.tem_narrativa(diario)):
             faltando.append(dia)
     return faltando
 
@@ -218,15 +224,7 @@ def ultimos_diarios(raiz, quantos=5):
                    if n.endswith(".md") and n[:4].isdigit())
     saida = []
     for nome in nomes[-quantos:][::-1]:
-        titulo = ""
-        try:
-            with io.open(os.path.join(pasta, nome), encoding="utf-8") as fh:
-                for linha in fh:
-                    if linha.startswith("## "):
-                        titulo = linha[3:].strip()
-                        break
-        except (OSError, UnicodeDecodeError):
-            pass
+        titulo = _diario.titulo_do_dia(_diario.ler(os.path.join(pasta, nome)))
         saida.append((nome[:-3], titulo))
     return saida
 
@@ -498,12 +496,8 @@ def sincronizar(raiz, tempo_limite=20):
 
 def main():
     global GAVETAS, LIMITE_ESQUECIDA, TETO_ESQUECIDAS
-    try:
-        payload = json.load(sys.stdin)
-    except Exception:
-        payload = {}
-
-    raiz = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()
+    payload = _comum.ler_entrada()
+    raiz = _comum.raiz_do_projeto(payload)
     hoje = datetime.now()
 
     cfg = _config.carregar(raiz)
@@ -564,4 +558,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _comum.executar(main)

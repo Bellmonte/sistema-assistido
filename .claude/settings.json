@@ -21,6 +21,16 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guarda_escrita.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "matcher": "mcp__powerbi-modeling-mcp__(measure|column|partition)_operations",
         "hooks": [
           {
@@ -63,6 +73,11 @@
           },
           {
             "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/registrar_dia.py\"",
+            "timeout": 15
+          },
+          {
+            "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/cobrar_diario.py\"",
             "timeout": 10
           }
@@ -76,6 +91,17 @@
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/abrir_dia.py\"",
             "timeout": 40
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_pedido.py\"",
+            "timeout": 5
           }
         ]
       }
