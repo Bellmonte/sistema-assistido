@@ -60,13 +60,19 @@ def _cabecalho(linha):
     return None
 
 
-def itens_do_plano(texto, secao):
-    alvo = sem_acento(secao).strip()
-    itens, dentro = [], False
+def _itens(texto, alvo, so_markdown):
+    itens, dentro, cerca = [], False, False
     for linha in (texto or "").splitlines():
         if CERCA.match(linha):
+            cerca = not cerca
             continue
-        titulo = _cabecalho(linha)
+        if so_markdown and cerca:
+            continue
+        if so_markdown:
+            limpa = linha.strip()
+            titulo = limpa.lstrip("#").strip() if limpa.startswith("#") else None
+        else:
+            titulo = _cabecalho(linha)
         if titulo is not None:
             dentro = sem_acento(titulo).strip(" :") == alvo
             continue
@@ -75,6 +81,13 @@ def itens_do_plano(texto, secao):
             if m:
                 itens.append(m.group(1).strip())
     return itens
+
+
+def itens_do_plano(texto, secao):
+    """Os itens da secao do plano. Vale primeiro a secao markdown (`## Hoje`, gravada pela
+    planejar-dia); sem ela, vale o titulo do bloco de mensagem da daily (`*Hoje*`)."""
+    alvo = sem_acento(secao).strip()
+    return _itens(texto, alvo, True) or _itens(texto, alvo, False)
 
 
 def ler_plano(cfg, dia):

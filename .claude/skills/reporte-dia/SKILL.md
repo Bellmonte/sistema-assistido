@@ -36,8 +36,9 @@ feito em casa e chegou por push. Sem daily anterior, siga sem retrospectiva.
    do dia (seção `## Fechamento`, gravada pela `fechar-dia`). A seção "Registro automático" é o
    log resumido e não conta como narrativa.
 3. `gerencial/dia/<L>.md`, de onde sai o que tinha sido planejado.
-4. `gerencial/semana/<ID>/plano-semana.md` (ID = `date -d <D> +%G-W%V`), de onde sai o
-   candidato de hoje.
+4. O plano de hoje, na seção `## Hoje` do próprio `gerencial/dia/<D>.md`, gravado pela
+   `planejar-dia`. Com `ritmo.grade_semanal` ligado, também `gerencial/semana/<ID>/plano-semana.md`
+   (ID = `date -d <D> +%G-W%V`), de onde sai o candidato da grade.
 5. `demandas/INC_incidentes/DEM_INC-*/`, para os incidentes que ainda não estabilizaram.
 6. `gerencial/reunioes/<data>-*/`, para alinhamento no intervalo.
 
@@ -64,12 +65,16 @@ sido trabalho de conversa, reunião ou análise que não gerou arquivo.
 **Não pergunte mais "trabalhou em algo fora do plano".** O log responde isso. Só confirme o
 que ele mostrou.
 
-**4. Hoje, incidentes e impedimentos.** Ofereça a tarefa planejada da semana como candidato
-principal, junto das demandas em andamento. Liste os `DEM_INC-*` com status diferente de
+**4. Hoje, incidentes e impedimentos.** O "Hoje" da daily é o plano do dia. Se a seção `## Hoje`
+já existe, use as prioridades dela sem perguntar de novo. Se não existe, siga a `planejar-dia`
+(no máximo três prioridades, com o contador do que escorregou, e espere o OK), que grava a seção
+antes de a daily sair. Liste os `DEM_INC-*` com status diferente de
 `ESTABILIZADO`, que são lembrete recorrente até fechar. Pergunte impedimentos, e omita a seção
 se não houver.
 
-**5. Montar e salvar** em `gerencial/dia/<D>.md`, com o mesmo conteúdo do bloco entregue.
+**5. Montar e salvar** em `gerencial/dia/<D>.md`, na seção `## Daily`, com o mesmo conteúdo do
+bloco entregue. As seções do plano (`## Hoje`, `## Fica de fora`, `## Escorregou`) ficam como
+estão: são da `planejar-dia`, e é a `## Hoje` que a `fechar-dia` compara com o log.
 
 ## Formato do item
 

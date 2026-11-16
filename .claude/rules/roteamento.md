@@ -19,9 +19,11 @@ que ficou sem linha aqui.
 | "quebrou", "caiu", "a carga falhou" | `registrar-incidente` | `demandas/INC_incidentes/` |
 | "esses dois números deviam bater e não batem" | `reconciliar-bases` | pasta da demanda, dado em `local/` |
 | "mostra como fica antes de construir", "quero validar o desenho" | `gerar-mockup-validacao` | `mockup_<slug>.html` na demanda |
-| "monta a daily" | `reporte-dia` | `gerencial/dia/AAAA-MM-DD.md` |
+| "bom dia", "o que tem hoje", "me atualiza", "onde paramos" | `briefing` | `gerencial/briefing/AAAA-MM-DD.md` |
+| "planeja meu dia", "o que eu faço primeiro", "por onde começo" | `planejar-dia` | seção Hoje de `gerencial/dia/AAAA-MM-DD.md` |
+| "monta a daily" | `reporte-dia` | seção Daily de `gerencial/dia/AAAA-MM-DD.md` |
 | "monta o reporte da semana" | `reporte-semana` | `gerencial/semana/` |
-| "planeja a próxima semana" | `planejar-semana` | `gerencial/semana/` |
+| "monta a grade da próxima semana" (opcional, `ritmo.grade_semanal`) | `planejar-semana` | `gerencial/semana/` |
 | "fecha o dia" (só por comando) | `fechar-dia` | `diario/AAAA-MM-DD.md` |
 | "publica", "sobe isso", "commita" (só por comando) | `publicar` | repositório alvo |
 | modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
@@ -63,7 +65,12 @@ A sessão principal não espera ser mandada para a etapa seguinte quando ela é 
 - `fechar-demanda` passa o fechamento pelo `redator` antes de mostrar, e depois do OK chama
   `capturar-conhecimento` e, no trilho longo, `capturar-valor`.
 - `capturar-valor` passa pelo `auditor-valor` antes de gravar o consolidado.
-- `reporte-semana` passa o e-mail pelo `redator` e encadeia `planejar-semana`.
+- `briefing` termina oferecendo a `planejar-dia`, que propõe até três prioridades e para no
+  portão até o OK.
+- `reporte-dia` usa o plano do dia que já existe; sem ele, segue a `planejar-dia` antes de montar a
+  daily.
+- `reporte-semana` passa o e-mail pelo `redator` e, só com `ritmo.grade_semanal` ligado, encadeia
+  `planejar-semana`.
 - `ata-reuniao` passa pelo `redator` a versão que vai para outra pessoa.
 - `registrar-incidente` termina com o aprendizado no baú, pela `capturar-conhecimento`.
 - `auditar-performance` chama o `auditor-pbi` no modo de diagnóstico.

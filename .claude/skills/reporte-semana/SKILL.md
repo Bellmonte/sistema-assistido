@@ -1,6 +1,6 @@
 ---
 name: reporte-semana
-description: Monta a one-page gerencial da semana — consolida tudo que foi feito (entregas, resultados, andamento, riscos/incidentes, foco da próxima semana) a partir do caderno e gera um PDF com a identidade visual da casa. Junto do PDF, monta SEMPRE o e-mail de encaminhamento pro gestor (assunto + corpo curto) com o PDF em anexo. No fim, encadeia a planejar-semana pra já montar o calendário concreto da próxima semana (que a reporte-dia depois consome). Voltada a GERENTE (lê pouco, quer resultado). Por padrão roda na sexta, última hora, pegando a semana que fecha. Irmã da reporte-dia. Transversal.
+description: Monta a one-page gerencial da semana — consolida tudo que foi feito (entregas, resultados, andamento, riscos/incidentes, foco da próxima semana) a partir do caderno e gera um PDF com a identidade visual da casa. Junto do PDF, monta SEMPRE o e-mail de encaminhamento pro gestor (assunto + corpo curto) com o PDF em anexo. No fim, com ritmo.grade_semanal ligado no config, encadeia a planejar-semana pra já montar o calendário concreto da próxima semana. Voltada a GERENTE (lê pouco, quer resultado). Por padrão roda na sexta, última hora, pegando a semana que fecha. Irmã da reporte-dia. Transversal.
 ---
 
 # Skill: reporte-semana (one-page gerencial → PDF)
@@ -93,13 +93,13 @@ Além do PDF, monte o e-mail curto que acompanha o anexo, no formato que o gesto
 Regra de ouro do e-mail: é um bilhete de acompanhamento, não a one-page repetida. Curto, 3–5 bullets; o PDF carrega o detalhe. Enviar é ação do usuário (a skill só entrega o texto pronto).
 
 ## Encadeamento: plano da próxima semana (rodar SEMPRE ao final)
-Depois de gravar o `resumo.md` (que carrega o "Foco da próxima semana"), **chame a skill `planejar-semana`** passando a data de referência desta semanal (`/planejar-semana <SEX ou D>`). Ela lê as demandas em aberto e o foco que você acabou de gravar, e monta o calendário concreto da próxima semana em `gerencial/semana/<ID+1>/plano-semana.md`. É esse plano que a `reporte-dia` consome pra já oferecer a tarefa planejada de cada dia. Use os defaults (reserva de fila seg+qui, rodízio parelho) salvo se o usuário pedir outra coisa; mostre a grade no chat junto do PDF e do e-mail. A semanal continua sendo um comando só: o report do gestor e o plano da sua semana saem juntos.
+Só com `ritmo.grade_semanal` ligado no `sistema/config.json`; desligado, que é o padrão, pule esta seção, porque o dia a dia é planejado pela `planejar-dia`. Depois de gravar o `resumo.md` (que carrega o "Foco da próxima semana"), **chame a skill `planejar-semana`** passando a data de referência desta semanal (`/planejar-semana <SEX ou D>`). Ela lê as demandas em aberto e o foco que você acabou de gravar, e monta o calendário concreto da próxima semana em `gerencial/semana/<ID+1>/plano-semana.md`. É esse plano que a `reporte-dia` consome pra já oferecer a tarefa planejada de cada dia. Use os defaults (reserva de fila seg+qui, rodízio parelho) salvo se o usuário pedir outra coisa; mostre a grade no chat junto do PDF e do e-mail. A semanal continua sendo um comando só: o report do gestor e o plano da sua semana saem juntos.
 
 ## Fluxo (4 fases)
 1. **Ler** — resolva SEG..SEX e o ID; leia as fontes; leia o resumo anterior se existir.
 2. **Consolidar (interativa)** — agrupe por área, escreva os resultados em linguagem de negócio. **Confirme o destaque (hero)** e **pergunte o foco da próxima semana**. Se houve resumo anterior, dê um veredito curto de continuidade (o que prometi pra essa semana saiu?).
 3. **Renderizar** — preencher template → HTML → PDF (passos acima) e montar o `email.md` (seção "E-mail de encaminhamento").
-4. **Entregar** — grave e informe os caminhos do `resumo.pdf` E do `email.md`; mostre no chat o e-mail pronto pra colar (assunto + corpo), lembrando de anexar o PDF. O próprio corpo do e-mail já serve de resumo curto pra WhatsApp, se quiser adiantar. **Por fim, dispare a `planejar-semana`** (seção "Encadeamento") e mostre a grade da próxima semana.
+4. **Entregar** — grave e informe os caminhos do `resumo.pdf` E do `email.md`; mostre no chat o e-mail pronto pra colar (assunto + corpo), lembrando de anexar o PDF. O próprio corpo do e-mail já serve de resumo curto pra WhatsApp, se quiser adiantar. **Por fim, com a grade semanal ligada, dispare a `planejar-semana`** (seção "Encadeamento") e mostre a grade da próxima semana.
 
 ## Boas práticas
 - Resultado, não atividade. Negrito no ganho; cinza no detalhe. Gerente lê o negrito primeiro.

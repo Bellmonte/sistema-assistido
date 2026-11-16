@@ -1,8 +1,33 @@
 # Ritmo e manutenção
 
-O que mantém o caderno andando de um dia para o outro sem depender de alguém lembrar: o que a
-abertura põe na mesa, como o estado de uma nota é guardado e o que avisa quando uma demanda parou.
+O que mantém o caderno andando de um dia para o outro sem depender de alguém lembrar: como o dia
+abre e é planejado, como o estado de uma nota é guardado e o que avisa quando uma demanda parou.
 Os parâmetros ficam em `sistema/config.json`, nas seções `abertura` e `ritmo`.
+
+## O dia em três tempos
+
+O dia abre em três tempos, cada um com um dono. O hook `abrir_dia.py` põe os números na mesa antes
+da primeira pergunta. A `briefing` dá contexto a esses números sem priorizar: prazo duro, o próximo
+passo que o último fechamento deixou, as demandas abertas com a etapa, o que parou, o que escorregou,
+a fila do baú e o que está sem commit, gravado em `ritmo.pasta_briefing`. A `planejar-dia` escolhe
+no máximo `ritmo.prioridades_max` prioridades, cada uma com o motivo e o critério de feito, escreve o
+que fica de fora e espera o OK. O plano mora em `fechamento.plano_do_dia`, na seção
+`fechamento.secao_do_plano`, e é o mesmo arquivo que a `fechar-dia` compara com o log no fim do dia.
+
+A grade dia a dia da `planejar-semana` é opção para quem trabalha em sprint, ligada por
+`ritmo.grade_semanal`. Desligada, que é o padrão, a `reporte-semana` não a encadeia, porque grade
+inventada faz o plano prometer o que o dia não comporta.
+
+## O que escorregou
+
+Prioridade que reaparece no plano dia após dia é o que escorregou, e o
+`.claude/scripts/plano_dia.py` conta isso olhando os planos dos últimos `ritmo.janela_escorregou_dias`
+dias. A identidade de uma prioridade é o código da demanda, quando ela cita um; sem código, o trecho
+em negrito do item. A contagem é de vezes seguidas: um plano sem a prioridade zera o
+contador, dia sem plano (o fim de semana, por exemplo) não interrompe, e demanda que fechou não
+conta. O contador aparece na proposta do plano e no briefing, e a
+partir de `ritmo.escorregou_vira_pergunta` vezes a prioridade vira pergunta: corta, quebra menor ou
+muda de dono.
 
 ## Estado em frontmatter e gate assíncrono
 

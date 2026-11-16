@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
@@ -353,6 +353,102 @@ def testes_sonda_e_fila():
     plugins = io.open(os.path.join(RAIZ, ".obsidian", "community-plugins.json"), encoding="utf-8").read()
     caso("painel: o caderno não depende de Dataview (sem plugin de comunidade nem Home em dataviewjs)",
          "dataview" not in plugins.lower() and not os.path.exists(os.path.join(RAIZ, "sistema", "dashboards")))
+
+
+# --- plano do dia e briefing (plano_dia.py e briefing.py) ---------------------------------------
+
+def dia_relativo(dias):
+    return (datetime.now() + timedelta(days=dias)).strftime("%Y-%m-%d")
+
+
+def plano(raiz, dia, itens, extra=""):
+    corpo = "".join("%d. %s\n" % (i + 1, t) for i, t in enumerate(itens))
+    escrever(raiz, "gerencial/dia/%s.md" % dia, "---\ntipo: dia\n---\n\n## Hoje\n%s\n## Fica de fora\n"
+             "- TSK-77 fica para amanhã\n%s" % (corpo, extra))
+
+
+def testes_plano_e_briefing():
+    raiz = caderno()
+    try:
+        config(raiz, {"abertura": {"git_pull": False}})
+        plano(raiz, dia_relativo(-3), ["**TSK-30 ajustar a carga.** Motivo do dia três."])
+        plano(raiz, dia_relativo(-2), ["**TSK-30 ajustar a carga.** Outro motivo.",
+                                       "**TSK-31 publicar a página.** Motivo.",
+                                       "**Revisar o glossário de vendas.** Pedido da área."])
+        plano(raiz, dia_relativo(-1), ["**TSK-30 ajustar a carga (de novo).** Ainda falta.",
+                                       "**TSK-31 publicar a página.** Motivo.",
+                                       "**Revisar o glossário de vendas.** Motivo diferente."])
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-30_carga/solicitacao.md",
+                 "# TSK-30 | carga\n\n**Prazo:** %s\n" % (datetime.now() + timedelta(days=2)).strftime("%d-%m-%Y"))
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-31_pagina/solicitacao.md", "# x\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-31_pagina/fechamento.md", "**Entrega:** 01-01-2026\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-32_sprint/solicitacao.md",
+                 "# TSK-32 | sprint\n\n**Sprint:** SPRINT_1 - JAN/26\n")
+        envelhecer(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-32_sprint", 9)
+
+        codigo, saida, _ = script("plano_dia.py", [HOJE], raiz)
+        caso("plano_dia: conta as vezes seguidas e avisa que a terceira volta vira pergunta",
+             codigo == 0 and "TSK-30" in saida and "| 3ª vez seguida | 4ª vez seguida: vira pergunta" in saida,
+             saida[:600])
+        caso("plano_dia: prioridade sem código é reconhecida pelo trecho em negrito",
+             "glossário de vendas.** Motivo diferente. | 2ª vez seguida |" in saida, saida[:600])
+        caso("plano_dia: prioridade de demanda fechada não conta como escorregada",
+             "demanda fechada, não volta" in saida, saida[:600])
+
+        plano(raiz, HOJE, ["**TSK-30 ajustar a carga.** Hoje sai.", "**TSK-33 conferir a base.** Novo.",
+                           "**Escrever o resumo.** Novo."],
+              "\n## Daily\n\n```\n\U0001F3AF *Hoje*\n• Painel | outra coisa | TSK-99\n```\n")
+        codigo, saida, _ = script("plano_dia.py", [HOJE], raiz)
+        caso("plano_dia: no plano de hoje o contador conta hoje e marca o que vira pergunta",
+             "4ª vez seguida, vira pergunta" in saida and "TSK-33 conferir a base.** Novo. | 1ª vez seguida |" in saida,
+             saida[-500:])
+        codigo, saida, _ = script("fechar_dia.py", [HOJE], raiz)
+        caso("fechar_dia: lê a seção Hoje do plano e ignora o bloco da daily no mesmo arquivo",
+             "TSK-30" in saida and "TSK-99" not in saida, saida[:500])
+
+        config(raiz, {"abertura": {"git_pull": False}, "ritmo": {"prioridades_max": 2}})
+        _, saida, _ = script("plano_dia.py", [HOJE], raiz)
+        caso("plano_dia: ritmo.prioridades_max do config acusa plano acima do teto",
+             "3 prioridades, acima do teto de 2" in saida, saida[-300:])
+
+        semana = datetime.now().strftime("%G-W%V")
+        escrever(raiz, "gerencial/semana/%s/plano-semana.md" % semana,
+                 "| Dia | Data | Frente | Tarefa | Tipo |\n|---|---|---|---|---|\n"
+                 "| Seg | %s | BI-001 | .02 Mapa do painel | epico |\n" % datetime.now().strftime("%d/%m"))
+        _, saida, _ = script("plano_dia.py", [HOJE], raiz)
+        caso("plano_dia: grade semanal desligada por padrão não entra", "Grade da semana" not in saida)
+        config(raiz, {"abertura": {"git_pull": False}, "ritmo": {"grade_semanal": True}})
+        _, saida, _ = script("plano_dia.py", [HOJE], raiz)
+        caso("plano_dia: ritmo.grade_semanal ligado traz a linha do dia da grade",
+             "Grade da semana" in saida and ".02 Mapa do painel" in saida, saida[-300:])
+        config(raiz, {"abertura": {"git_pull": False}})
+
+        escrever(raiz, "diario/%s.md" % dia_relativo(-1),
+                 "---\nfechado: true\n---\n\n## Fechamento\n\nPlanejei três, fechei um.\n\n"
+                 "### Amanhã\n\nComeçar pela TSK-30 conferindo a carga de teste.\n")
+        escrever(raiz, "conhecimento/decisoes/carga-em-lote.md",
+                 "---\nstatus: pendente\ncapturado: 2026-03-02\n---\n\n# Carga\n")
+        codigo, saida, _ = script("briefing.py", [HOJE, "--gravar"], raiz)
+        gravado = os.path.join(raiz, "gerencial", "briefing", HOJE + ".md")
+        caso("briefing: prazo da solicitação e fim de sprint aparecem, o vencido também",
+             codigo == 0 and "| TSK-30 |" in saida and "faltam 2 dias" in saida
+             and "| TSK-32 | 15-01-2026 | vencido" in saida, saida[:800])
+        caso("briefing: traz o próximo passo do último fechamento",
+             "Começar pela TSK-30 conferindo" in saida, saida[:800])
+        caso("briefing: mostra o contador do que escorregou",
+             "## Escorregou" in saida and "4ª vez seguida: vira pergunta" in saida, saida)
+        caso("briefing: mostra a fila do baú e a sonda de parada",
+             "conhecimento/decisoes/carga-em-lote.md" in saida and "## Paradas" in saida
+             and "TSK-32 (9 dias)" in saida, saida)
+        caso("briefing: não prioriza e grava em gerencial/briefing/",
+             os.path.isfile(gravado) and "só descreve" in saida, saida[:300])
+
+        config(raiz, {"abertura": {"git_pull": False}, "ritmo": {"pasta_briefing": "gerencial/abertura"}})
+        script("briefing.py", [HOJE, "--gravar"], raiz)
+        caso("briefing: ritmo.pasta_briefing do config muda o destino",
+             os.path.isfile(os.path.join(raiz, "gerencial", "abertura", HOJE + ".md")))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
 
 
 # --- guarda_instrucao.py ---------------------------------------------------------------------
@@ -1014,7 +1110,7 @@ def testes_metodo():
 
 
 def main():
-    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_guarda_instrucao,
+    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
                   testes_settings_e_config, testes_metodo):

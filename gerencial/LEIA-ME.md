@@ -6,16 +6,20 @@ atravessa demandas e o que é comunicado para fora.
 
 ## Estrutura
 
-- `dia/<AAAA-MM-DD>.md`: a daily do dia, no formato de bloco para WhatsApp, gravada pela
-  skill `reporte-dia`. Cada uma alimenta a retrospectiva da seguinte.
+- `dia/<AAAA-MM-DD>.md`: o dia. A seção `## Hoje` é o plano com até três prioridades, gravado
+  pela `planejar-dia` e comparado com o log pela `fechar-dia`; a seção `## Daily` é o bloco para
+  WhatsApp da `reporte-dia`. Cada dia alimenta a retrospectiva e o contador do que escorregou do
+  seguinte.
+- `briefing/<AAAA-MM-DD>.md`: o contexto de abertura do dia, gravado pela `briefing`, sem
+  prioridade.
 - `semana/<AAAA-Www>/`: uma pasta por semana ISO (ex.: `2026-W28/`), gravada pela
   `reporte-semana` na sexta, última hora:
   - `resumo.md`: a fonte da verdade em markdown, lida pela semanal seguinte para dar continuidade.
   - `resumo.html`: o template preenchido, com a identidade visual de [[PADRAO_VISUAL_REPORTE]].
   - `resumo.pdf`: a one-page final, o que vai para a gerência.
   - `email.md`: o texto de encaminhamento que acompanha o PDF.
-  - `plano-semana.md`: o calendário da semana seguinte, gravado pela `planejar-semana` e
-    consumido pela `reporte-dia` para já oferecer a tarefa do dia.
+  - `plano-semana.md`: o calendário da semana seguinte, gravado pela `planejar-semana` quando
+    `ritmo.grade_semanal` está ligado, e lido pela `planejar-dia` como candidato do dia.
 - `objetos/<objeto>.md`: o prontuário de cada objeto nomeado (dashboard, agente, pipeline),
   que cresce uma linha por fechamento e acumula retrabalho e tempo de homologação. Formato em
   [[prontuario-objeto]].

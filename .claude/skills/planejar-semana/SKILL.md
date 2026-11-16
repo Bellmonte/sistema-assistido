@@ -1,11 +1,13 @@
 ---
 name: planejar-semana
-description: Monta o calendário concreto da PRÓXIMA semana (segunda a sexta, só uma semana para a frente) distribuindo as demandas em aberto de forma equilibrada, com reserva de dias para a fila de chamados. Lê o estado em aberto do caderno ao fim da semana, respeita as dependências entre tarefas-filhas dos épicos, gira as frentes em vez de afunilar uma só, e grava a grade dia a dia que a reporte-dia consome para já oferecer a tarefa planejada do dia. Encadeada no fim da reporte-semana (roda junto), mas também serve avulsa. Transversal.
+description: Opcional, ligada por ritmo.grade_semanal no config, para quem trabalha em sprint. Monta o calendário concreto da PRÓXIMA semana (segunda a sexta, só uma semana para a frente) distribuindo as demandas em aberto de forma equilibrada, com reserva de dias para a fila de chamados. Lê o estado em aberto do caderno ao fim da semana, respeita as dependências entre tarefas-filhas dos épicos, gira as frentes em vez de afunilar uma só, e grava a grade dia a dia que a reporte-dia consome para já oferecer a tarefa planejada do dia. Encadeada no fim da reporte-semana (roda junto), mas também serve avulsa. Transversal.
 ---
 
 # Skill: planejar-semana (calendário concreto da próxima semana)
 
 ## Papel
+**Opcional.** O padrão do caderno é o plano do dia com até três prioridades, da `planejar-dia`. Esta grade é para quem trabalha em sprint e liga `ritmo.grade_semanal` no `sistema/config.json`: com ela desligada, a `reporte-semana` não a encadeia, e pedida avulsa ela roda do mesmo jeito.
+
 Transformar o que está em aberto no caderno num **calendário dia a dia da próxima semana**, equilibrado e realista. É o passo que falta entre o "Foco da próxima semana" que a `reporte-semana` decide (a intenção) e o "Hoje" que a `reporte-dia` monta todo dia (a execução). A semanal diz para onde ir, esta skill quebra isso em dias, e a daily lê a grade e já parte da tarefa planejada.
 
 **Escopo: só UMA semana para a frente.** Não monta cronograma longo. Planeja a próxima semana útil (segunda a sexta) e para. A cada sexta o processo se repete com o estado novo, então o plano longo emerge semana a semana em vez de ser cravado de uma vez.

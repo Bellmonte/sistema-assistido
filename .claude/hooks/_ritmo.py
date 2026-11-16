@@ -61,22 +61,31 @@ def ultima_escrita_no_log(raiz, agora, dias):
     return vistas
 
 
+def idade_por_demanda(raiz, abertas, agora, dias):
+    """Dias desde a ultima escrita de cada demanda aberta: a mais recente entre o log dos ultimos
+    `dias` dias e a data de modificacao (`parada`, que o abrir_dia.demandas_abertas ja traz)."""
+    no_log = ultima_escrita_no_log(raiz, agora, dias)
+    saida = {}
+    for d in abertas:
+        fontes = [x for x in (d.get("parada"), no_log.get(d.get("nome"))) if x is not None]
+        saida[d.get("nome")] = min(fontes) if fontes else None
+    return saida
+
+
 def demandas_paradas(raiz, abertas, agora, dias):
     """Demandas abertas sem escrita ha `dias` dias ou mais. Zero desliga a sonda.
 
-    `abertas` vem do abrir_dia.demandas_abertas, que ja traz a idade pela data de modificacao
-    (`parada`). A sonda soma o log: vale a escrita mais recente das duas fontes. Demanda em espera
-    de terceiro (AGUARDANDO.md) fica de fora, porque o atraso nao e de quem trabalha nela.
+    Demanda em espera de terceiro (AGUARDANDO.md) fica de fora, porque o atraso nao e de quem
+    trabalha nela.
     """
     if not dias or dias <= 0:
         return []
-    no_log = ultima_escrita_no_log(raiz, agora, dias)
+    idades = idade_por_demanda(raiz, abertas, agora, dias)
     paradas = []
     for d in abertas:
         if d.get("espera"):
             continue
-        fontes = [x for x in (d.get("parada"), no_log.get(d.get("nome"))) if x is not None]
-        idade = min(fontes) if fontes else None
+        idade = idades.get(d.get("nome"))
         if idade is None or idade >= dias:
             item = dict(d)
             item["sem_escrita"] = idade
