@@ -32,6 +32,8 @@ que ficou sem linha aqui.
 | "faz a revisão do caderno", "revisa o sistema" (só por comando) | `revisar-sistema` | `gerencial/revisao/AAAA-MM-DD.md` |
 | "quantas horas eu gastei", "fecha as horas do mês", "lança essa reunião" (módulo `horas`) | `reporte-horas` | `gerencial/horas/AAAA-MM.md` e o apontamento manual |
 | "desenha esse processo", "quero o BPMN disso" (módulo `bpmn`) | `processo-bpmn` | `.bpmn` e a descrição em JSON na pasta da demanda |
+| "gera o PDF", "manda em Word", documento para a gestão (módulo `pdf`) | `documento-pdf` | `.pdf` ou `.docx` ao lado da fonte em markdown |
+| "faz um infográfico disso", "um card com os números" (módulo `infografico`) | `infografico` | `.html` e `.png` ao lado da descrição |
 | modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
 | medida, KPI, cálculo, DAX | `medidas-dax` | repositório de trabalho |
 | visual, layout, página do painel | `montar-visuais` | repositório de trabalho |
@@ -71,6 +73,7 @@ A sessão principal não espera ser mandada para a etapa seguinte quando ela é 
   e avisa quando o prazo já nasce dentro da antecedência.
 - Pedido para abrir iniciativa sem vaga no WIP vira ideia no índice, e a resposta diz isso na hora,
   pela `abrir-iniciativa`. `fechar-iniciativa` chama o `qa` antes de concluir.
+- `documento-pdf` converte só depois do `redator`, e do `seguranca` quando o documento leva dado real.
 - Demanda de previsão, inferência ou experimento, com o módulo `cientista` ligado, passa pelo
   `cientista` antes do GATE 1, para a linha de base entrar no critério.
 - `analisar-especificacao` para no GATE 1. Trabalho de dados sai dali com o critério escrito pela

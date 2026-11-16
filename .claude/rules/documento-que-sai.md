@@ -6,7 +6,8 @@ um parecer, um relatório para a gestão. Não vale para o registro interno (`co
 `entrega.md`, diário, notas do baú), que pode ser técnico e em primeira pessoa quando fizer sentido.
 
 Antes de sair, o texto passa pelo agente `redator`. Quando ele leva dado real, nome de cliente ou
-número sensível, passa também pelo `seguranca`.
+número sensível, passa também pelo `seguranca`. Com o módulo `pdf` ligado, o markdown revisado vira
+`.docx` ou PDF pela `documento-pdf`, e a fonte continua sendo o markdown.
 
 ## Fala com o leitor, na língua dele
 

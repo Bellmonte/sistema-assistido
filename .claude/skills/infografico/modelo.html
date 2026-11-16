@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{titulo}}</title>
+<style>
+  /* Paleta neutra, sem marca de ninguem. Trocar a cor e trocar so estas variaveis. */
+  :root {
+    --fundo: #FFFFFF;
+    --superficie: #F3F4F6;
+    --linha: #E5E7EB;
+    --texto: #1F2937;
+    --suave: #6B7280;
+    --destaque: #3B5B7A;
+    --destaque-claro: #E8EEF4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: {{largura}}px; background: var(--fundo); color: var(--texto);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; line-height: 1.45;
+  }
+  .peca { padding: 64px 72px 48px; }
+  header { border-left: 8px solid var(--destaque); padding-left: 24px; margin-bottom: 40px; }
+  h1 { font-size: 46px; line-height: 1.15; font-weight: 700; }
+  .subtitulo { font-size: 22px; color: var(--suave); margin-top: 12px; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+  .numero { background: var(--destaque-claro); border-radius: 14px; padding: 28px 24px; }
+  .numero .valor { font-size: 52px; font-weight: 700; color: var(--destaque); line-height: 1; }
+  .numero .rotulo { font-size: 18px; color: var(--texto); margin-top: 12px; }
+  .blocos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 40px; }
+  .bloco { border: 2px solid var(--linha); border-radius: 14px; padding: 24px; }
+  .bloco h2 { font-size: 22px; margin-bottom: 8px; color: var(--destaque); }
+  .bloco p { font-size: 18px; }
+  .passos { list-style: none; counter-reset: passo; margin-bottom: 40px; }
+  .passos li { counter-increment: passo; display: flex; gap: 16px; align-items: baseline;
+               padding: 14px 0; border-bottom: 2px solid var(--linha); font-size: 20px; }
+  .passos li::before { content: counter(passo); min-width: 40px; height: 40px; border-radius: 50%;
+                       background: var(--destaque); color: var(--fundo); font-weight: 700;
+                       display: inline-flex; align-items: center; justify-content: center; }
+  footer { font-size: 15px; color: var(--suave); border-top: 2px solid var(--linha); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main class="peca">
+  <header>
+    <h1>{{titulo}}</h1>
+    {{subtitulo}}
+  </header>
+  {{numeros}}
+  {{blocos}}
+  {{passos}}
+  {{rodape}}
+</main>
+</body>
+</html>

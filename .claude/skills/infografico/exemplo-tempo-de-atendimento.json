@@ -1,0 +1,21 @@
+{
+  "titulo": "Tempo de atendimento caiu pela metade",
+  "subtitulo": "Resultado fictício de uma fila de chamados depois da triagem por trilho",
+  "numeros": [
+    {"valor": "-48%", "rotulo": "tempo médio até a primeira resposta"},
+    {"valor": "3 dias", "rotulo": "do chamado à entrega, na mediana"},
+    {"valor": "92%", "rotulo": "das demandas dentro do prazo combinado"}
+  ],
+  "blocos": [
+    {"titulo": "O que travava", "texto": "Todo chamado seguia o mesmo caminho longo, inclusive o ajuste de cinco minutos."},
+    {"titulo": "O que mudou", "texto": "A triagem separa o direto do longo na abertura, e cada trilho tem o registro do seu tamanho."},
+    {"titulo": "O que se mede", "texto": "Prazo combinado, primeira resposta e retorno de validação, todo mês."},
+    {"titulo": "O que vem agora", "texto": "Levar a mesma triagem para a fila de incidentes."}
+  ],
+  "passos": [
+    "Chamado entra e a demanda nasce com o trilho escolhido",
+    "Análise para no primeiro portão até o OK",
+    "Entrega validada fecha com a linguagem de quem pediu"
+  ],
+  "rodape": "Dados fictícios, só para mostrar o formato."
+}

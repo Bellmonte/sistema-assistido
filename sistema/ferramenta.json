@@ -116,6 +116,14 @@
       ".claude/scripts/bpmn.py",
       ".claude/skills/processo-bpmn"
     ],
+    "pdf": [
+      ".claude/scripts/md_para_pdf.py",
+      ".claude/skills/documento-pdf"
+    ],
+    "infografico": [
+      ".claude/scripts/infografico.py",
+      ".claude/skills/infografico"
+    ],
     "prazos": [
       ".claude/scripts/prazos.py"
     ],

@@ -28,6 +28,8 @@ quem está ligado. Ele roda ao lado do `abrir_dia.py` e não mexe no painel.
 | `fechamento_iniciativa` | desligado | fecha a iniciativa como concluída, pausada ou arquivada, com veredito do `qa` | `fechar-iniciativa`, só por comando |
 | `horas` | desligado | reporte do mês por demanda, pelo log local e pelo apontamento manual | `reporte-horas` e `.claude/scripts/horas.py` |
 | `bpmn` | desligado | arquivo `.bpmn` válido a partir da descrição do processo em JSON | `processo-bpmn` e `.claude/scripts/bpmn.py` |
+| `pdf` | desligado | markdown para `.docx` e PDF, com capa, sumário e rodapé | `documento-pdf` e `.claude/scripts/md_para_pdf.py` |
+| `infografico` | desligado | peça de uma página com paleta neutra, em HTML e PNG | `infografico` e `.claude/scripts/infografico.py` |
 | `prazos` | ligado | avisa da demanda com prazo dentro da antecedência ou vencido | abertura da sessão, `abrir-demanda` e `briefing`, pelo `.claude/scripts/prazos.py` |
 | `cientista` | desligado | agente de estatística, ML, série temporal e experimento | agente `cientista`, com memória em `.claude/agent-memory/cientista/` |
 
@@ -73,6 +75,22 @@ desenho, posicionado sozinho por colunas a partir do início, com as raias como 
 recusa a descrição com fluxo para elemento que não existe, decisão com uma saída só ou processo sem
 início ou sem fim, e diz cada problema em português. Versão nova vira arquivo novo. O exemplo
 fictício mora em `.claude/skills/processo-bpmn/exemplo-pedido-de-compra.json`.
+
+### pdf
+
+O markdown continua sendo a fonte, e o `.docx` ou o PDF é o arquivo que sai, gerado de novo quando a
+fonte muda, pela `.claude/rules/documento-que-sai.md`. A dependência é declarada: o pacote
+`python-docx` é obrigatório, e sem ele o script para e diz como instalar. O PDF sai pelo Word, no
+Windows, ou pelo LibreOffice, em qualquer sistema (`motor`); sem nenhum dos dois, o `.docx` fica
+pronto e a mensagem diz o que faltou. O `verificar.cmd` avisa quando o módulo está ligado e o
+`python-docx` não está instalado.
+
+### infografico
+
+Uma peça de uma página com título, até quatro números, até seis blocos e uma sequência de passos,
+montada sobre o modelo fixo `.claude/skills/infografico/modelo.html`, com paleta neutra em variáveis
+CSS e sem marca de ninguém. O HTML sai sempre; o PNG sai quando há Edge ou Chrome na máquina, e a
+imagem é conferida a olho antes de entregar.
 
 ### prazos
 

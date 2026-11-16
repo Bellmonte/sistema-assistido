@@ -117,14 +117,16 @@
       "pasta_saida": "gerencial/processos"
     },
     "pdf": {
-      "_leia_me": "Conversor de documento: markdown para .docx e, com --pdf, para PDF. Precisa do pacote python-docx (pip install python-docx). O PDF sai pelo Word, no Windows, ou pelo LibreOffice, em qualquer sistema; sem nenhum dos dois, o .docx é entregue e o motivo é dito. autor, cargo e classificacao vão na capa e no rodapé quando preenchidos.",
+      "_leia_me": "Conversor de documento: markdown para .docx e, com --pdf, para PDF. Precisa do pacote python-docx (pip install python-docx). O PDF sai pelo Word, no Windows, ou pelo LibreOffice, em qualquer sistema: motor auto tenta os dois nessa ordem, e word ou libreoffice fixa um. libreoffice é o caminho do soffice quando ele não está no PATH, e por ser da máquina mora no config.local.json. Sem nenhum dos dois, o .docx é entregue e o motivo é dito. autor, cargo e classificacao vão na capa e no rodapé quando preenchidos.",
       "ligado": false,
       "autor": "",
       "cargo": "",
       "classificacao": "Uso interno",
       "fonte": "Calibri",
       "capa": true,
-      "sumario": true
+      "sumario": true,
+      "motor": "auto",
+      "libreoffice": ""
     },
     "infografico": {
       "_leia_me": "Infográfico de uma página com paleta neutra, sem marca de ninguém, montado a partir de um JSON com título, números e blocos. Sai em HTML, e em PNG quando houver Edge ou Chrome na máquina. largura_px é a largura da peça e escala é a densidade do PNG.",

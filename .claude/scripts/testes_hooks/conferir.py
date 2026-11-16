@@ -1541,6 +1541,86 @@ def testes_modulo_bpmn():
         shutil.rmtree(raiz, ignore_errors=True)
 
 
+
+def rodar_python(args, raiz, sem_site=False):
+    env = ambiente(raiz)
+    env["CADERNO_RAIZ"] = raiz
+    flags = ["-B", "-S", "-s"] if sem_site else ["-B"]
+    r = subprocess.run([sys.executable] + flags + args, capture_output=True, env=env, timeout=120, cwd=raiz)
+    return r.returncode, r.stdout.decode("utf-8", "replace"), r.stderr.decode("utf-8", "replace")
+
+
+def testes_modulo_pdf():
+    import importlib.util
+    conversor = os.path.join(RAIZ, ".claude", "scripts", "md_para_pdf.py")
+    raiz = caderno()
+    try:
+        fonte = escrever(raiz, "demandas/doc.md", "# Parecer de exemplo\n\n## Situação\n\nTexto **forte**.\n\n"
+                         "| A | B |\n|---|---|\n| 1 | 2 |\n\n- item\n")
+        config(raiz, {"abertura": {"git_pull": False}})
+        codigo, saida, _ = rodar_python([conversor, fonte], raiz)
+        caso("pdf: módulo desligado não converte", codigo == 0 and "desligado" in saida
+             and not os.path.exists(os.path.join(raiz, "demandas", "doc.docx")), saida)
+
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"pdf": True}})
+        codigo, saida, erro = rodar_python([conversor, fonte], raiz, sem_site=True)
+        caso("pdf: sem o python-docx falha com mensagem clara e a instrução de instalar (sai 2)",
+             codigo == 2 and "Falta a dependência python-docx" in saida and "pip install python-docx" in saida
+             and not os.path.exists(os.path.join(raiz, "demandas", "doc.docx")), saida + erro[-300:])
+
+        if importlib.util.find_spec("docx") is None:
+            pulou("pdf: converte markdown em .docx", "python-docx não instalado nesta máquina")
+            return
+        codigo, saida, _ = rodar_python([conversor, fonte], raiz)
+        gerado = os.path.join(raiz, "demandas", "doc.docx")
+        import zipfile
+        try:
+            with zipfile.ZipFile(gerado) as z:
+                corpo = z.read("word/document.xml").decode("utf-8")
+        except Exception as erro_zip:
+            corpo = repr(erro_zip)
+        caso("pdf: converte markdown em .docx com título, tabela que não parte e cabeçalho repetido",
+             codigo == 0 and "Parecer de exemplo" in corpo and "w:cantSplit" in corpo and "w:tblHeader" in corpo,
+             saida + corpo[:200])
+
+        config(raiz, {"abertura": {"git_pull": False},
+                      "modulos": {"pdf": {"ligado": True, "motor": "libreoffice",
+                                          "libreoffice": os.path.join(raiz, "nao-existe", "soffice")}}})
+        os.remove(gerado)
+        codigo, saida, _ = rodar_python([conversor, fonte, "--pdf"], raiz)
+        caso("pdf: sem motor de PDF, entrega o .docx e diz o que faltou (sai 3)",
+             codigo == 3 and "não achei o LibreOffice" in saida and os.path.isfile(gerado)
+             and not os.path.exists(os.path.join(raiz, "demandas", "doc.pdf")), saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def testes_modulo_infografico():
+    exemplo = os.path.join(RAIZ, ".claude", "skills", "infografico", "exemplo-tempo-de-atendimento.json")
+    raiz = caderno()
+    try:
+        saida_html = os.path.join(raiz, "demandas", "peca.html")
+        config(raiz, {"abertura": {"git_pull": False}})
+        codigo, saida, _ = script("infografico.py", [exemplo, "--saida", saida_html], raiz)
+        caso("infográfico: módulo desligado não gera", codigo == 0 and "desligado" in saida
+             and not os.path.exists(saida_html), saida)
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"infografico": True}})
+        codigo, saida, _ = script("infografico.py", [exemplo, "--saida", saida_html], raiz)
+        texto = io.open(saida_html, encoding="utf-8").read() if os.path.isfile(saida_html) else ""
+        import re as _re
+        cores = set(c.upper() for c in _re.findall(r"#[0-9A-Fa-f]{6}\b", texto))
+        neutras = {"#FFFFFF", "#F3F4F6", "#E5E7EB", "#1F2937", "#6B7280", "#3B5B7A", "#E8EEF4"}
+        caso("infográfico: o HTML sai com os números e só com a paleta neutra do modelo",
+             codigo == 0 and "-48%" in texto and "{{" not in texto and cores and cores <= neutras,
+             saida + str(cores - neutras))
+        ruim = escrever(raiz, "local/ruim.json", json.dumps({"numeros": [{"valor": "1"}] * 5}))
+        codigo, saida, _ = script("infografico.py", [ruim], raiz)
+        caso("infográfico: descrição sem título ou com números demais é recusada (sai 2)",
+             codigo == 2 and "falta o título" in saida and "no máximo 4" in saida, saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_curador_e_revisao, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
@@ -1548,7 +1628,8 @@ def main():
                   testes_settings_e_config, testes_metodo,
                   testes_modulos_mecanismo, testes_modulo_prazos,
                   testes_modulo_iniciativas, testes_modulo_fechamento_iniciativa,
-                  testes_modulo_horas, testes_modulo_bpmn):
+                  testes_modulo_horas, testes_modulo_bpmn,
+                  testes_modulo_pdf, testes_modulo_infografico):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros
