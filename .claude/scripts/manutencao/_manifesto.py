@@ -68,7 +68,8 @@ def carregar(raiz=RAIZ):
             motivo = _seguro(rel, conteudo)
             if motivo:
                 erros.append("%s (%s): %s" % (rel, grupo, motivo))
-    for rel in _lista(preservar, "arquivos") + _lista(preservar, "pastas"):
+    semear = _lista(dados.get("semear") or {}, "pastas")
+    for rel in _lista(preservar, "arquivos") + _lista(preservar, "pastas") + semear:
         motivo = _seguro(rel, [])
         if motivo:
             erros.append("%s (preservar): %s" % (rel, motivo))
@@ -80,6 +81,7 @@ def carregar(raiz=RAIZ):
         "grupos": grupos,
         "preservar_arquivos": _lista(preservar, "arquivos"),
         "preservar_pastas": _lista(preservar, "pastas"),
+        "semear_pastas": semear,
         "conteudo": conteudo,
     }
 

@@ -214,6 +214,15 @@ def montar_plano(novo_raiz):
             if os.path.isfile(ja_ao_lado) and arquivo_igual(origem, ja_ao_lado):
                 continue  # a mesma versao nova ja esta ao lado, esperando a sua comparacao
             plano["lado_a_lado"].append(rel)
+    # semear: o modelo traz o arquivo que falta (o indice de memoria de um agente novo) e nunca
+    # compara com o que ja existe, porque ali o arquivo muda com o uso e a diferenca e esperada
+    for pasta in novo.get("semear_pastas", []):
+        base = os.path.join(novo_raiz, pasta)
+        for atual, _, nomes in os.walk(base):
+            for nome in nomes:
+                rel = os.path.relpath(os.path.join(atual, nome), novo_raiz).replace("\\", "/")
+                if not os.path.exists(os.path.join(RAIZ, rel)):
+                    plano["copiar"].append(rel)
     return plano
 
 
