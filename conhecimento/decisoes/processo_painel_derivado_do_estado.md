@@ -22,7 +22,8 @@ hooks. Um script de painel rodado à mão teria o mesmo defeito das dailies que 
 **O que entra:** incidentes em aberto primeiro (é o que mais dói ficar invisível), a grade da
 semana corrente quando existe, os últimos dias narrados com o título que cada um deu ao dia,
 os dias com trabalho e sem narrativa, e as demandas sem fechamento agrupadas por gaveta e
-ordenadas pelo tempo sem receber toque.
+ordenadas pelo tempo sem receber toque. Desde 16-11-2026 entram também as demandas que a sonda
+de parada achou sem escrita e a fila de notas do baú que esperam validação.
 
 **Idade por mtime, não por data escrita no documento.** O mesmo raciocínio de
 [[hook_posttooluse_nao_ve_escrita_por_shell]]: o sistema de arquivos responde independente de

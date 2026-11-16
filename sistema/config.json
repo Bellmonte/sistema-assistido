@@ -2,13 +2,14 @@
   "_leia_me": "Parâmetros do sistema, lidos pelos hooks e pelos scripts no lugar de valor fixo no código. Cada seção explica a si mesma no próprio _leia_me. O que muda de uma máquina para outra (caminho de pasta, por exemplo) vai em sistema/config.local.json, que fica fora do git e sobrepõe este arquivo chave a chave: copie o sistema/config.local.exemplo.json e mantenha só o que difere. Texto aceita ~ e variável de ambiente, como %USERPROFILE%. Faltando uma chave, vale o padrão do código, então apagar uma linha nunca quebra nada. Depois de mexer aqui, rode o verificar.cmd (ou python .claude/scripts/manutencao/verificar.py) para conferir o formato.",
 
   "abertura": {
-    "_leia_me": "O que o hook abrir_dia.py faz quando a sessão abre. git_pull liga o git pull --ff-only antes de montar o painel, e o tempo limite evita que rede lenta segure a abertura. gravar_painel liga a escrita do PAINEL.md na raiz. dias_para_esquecida é a partir de quantos dias sem toque uma demanda aberta vai para o bloco de esquecidas, e o teto limita quantas aparecem. janela_sem_narrativa_dias é quantos dias para trás a abertura procura dia com trabalho registrado e sem diário.",
+    "_leia_me": "O que o hook abrir_dia.py faz quando a sessão abre. git_pull liga o git pull --ff-only antes de montar o painel, e o tempo limite evita que rede lenta segure a abertura. gravar_painel liga a escrita do PAINEL.md na raiz. dias_para_esquecida é a partir de quantos dias sem toque uma demanda aberta vai para o bloco de esquecidas, e o teto limita quantas aparecem. janela_sem_narrativa_dias é quantos dias para trás a abertura procura dia com trabalho registrado e sem diário. dias_para_parada é a sonda de demanda parada: demanda aberta sem escrita há esse número de dias, contando pela data mais recente entre o log automático e a modificação dos arquivos da pasta, aparece na abertura, no painel e no briefing; 0 desliga a sonda.",
     "git_pull": true,
     "git_pull_tempo_limite_seg": 20,
     "gravar_painel": true,
     "dias_para_esquecida": 21,
     "teto_esquecidas_no_painel": 8,
-    "janela_sem_narrativa_dias": 7
+    "janela_sem_narrativa_dias": 7,
+    "dias_para_parada": 5
   },
 
   "gavetas": {
@@ -63,6 +64,23 @@
     "_leia_me": "O fechamento do dia (skill fechar-dia e .claude/scripts/fechar_dia.py). plano_do_dia é onde mora o plano que o fechamento compara com o que o log mostra, com {data} no lugar de AAAA-MM-DD; o padrão é a daily do próprio dia, gravada pela reporte-dia. secao_do_plano é o título da seção dentro dele que lista o plano. Depois de fechado, o diário do dia ganha fechado: true no frontmatter e a barreira não deixa reescrevê-lo.",
     "plano_do_dia": "gerencial/dia/{data}.md",
     "secao_do_plano": "Hoje"
+  },
+
+  "ritmo": {
+    "_leia_me": "O ritmo do dia (skills briefing e planejar-dia, scripts briefing.py e plano_dia.py). pasta_briefing é onde o briefing do dia é gravado, um arquivo por dia. prioridades_max é o teto de prioridades do plano do dia, que mora em fechamento.plano_do_dia, na seção fechamento.secao_do_plano. grade_semanal liga a grade dia a dia da planejar-semana como opção para quem trabalha em sprint; desligada, o plano do dia basta e a reporte-semana não encadeia a grade. janela_escorregou_dias é até quantos dias para trás o contador do que escorregou procura planos anteriores, e escorregou_vira_pergunta é a partir de quantas vezes seguidas no plano a prioridade vira pergunta: corta, quebra menor ou muda de dono. janela_prazo_dias é quantos dias à frente o briefing mostra prazo duro.",
+    "pasta_briefing": "gerencial/briefing",
+    "prioridades_max": 3,
+    "grade_semanal": false,
+    "janela_escorregou_dias": 14,
+    "escorregou_vira_pergunta": 3,
+    "janela_prazo_dias": 7
+  },
+
+  "revisao": {
+    "_leia_me": "A manutenção do caderno (skill revisar-sistema, agente curador e .claude/scripts/revisao_semanal.py). pasta é onde a revisão e o relatório semanal são gravados. incluir_notas faz a conferência de caminhos olhar também os wikilinks das notas, e não só as ferramentas. repeticoes_para_decisao é quantas revisões seguidas um achado do curador precisa aparecer, sem correção, para deixar de ser fila e virar proposta de decisão em conhecimento/decisoes/.",
+    "pasta": "gerencial/revisao",
+    "incluir_notas": true,
+    "repeticoes_para_decisao": 3
   },
 
   "frentes": {

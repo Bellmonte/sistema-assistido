@@ -26,6 +26,7 @@ PADRAO = {
         "dias_para_esquecida": 21,
         "teto_esquecidas_no_painel": 8,
         "janela_sem_narrativa_dias": 7,
+        "dias_para_parada": 5,
     },
     "gavetas": {
         "TSK": "Tasks de sprint",
@@ -72,6 +73,19 @@ PADRAO = {
     "fechamento": {
         "plano_do_dia": "gerencial/dia/{data}.md",
         "secao_do_plano": "Hoje",
+    },
+    "ritmo": {
+        "pasta_briefing": "gerencial/briefing",
+        "prioridades_max": 3,
+        "grade_semanal": False,
+        "janela_escorregou_dias": 14,
+        "escorregou_vira_pergunta": 3,
+        "janela_prazo_dias": 7,
+    },
+    "revisao": {
+        "pasta": "gerencial/revisao",
+        "incluir_notas": True,
+        "repeticoes_para_decisao": 3,
     },
     "frentes": {
         "powerbi": True,

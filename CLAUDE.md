@@ -19,7 +19,7 @@
 | `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git; pode ser lido para trabalhar, e nunca sai |
 | `espelho/` | cópia de **leitura** dos ambientes, fiel, com segredo como ele está lá. Fora do git, mas legível |
 | `.claude/` | skills, agentes, regras, hooks, settings e a memória dos agentes (`agent-memory/`), versionados |
-| `sistema/` | a camada de máquina: `config.json` (parâmetros, com `config.local.json` por máquina, fora do git), `ferramenta.json` (a fronteira entre ferramenta e conteúdo) e o painel `Início` do Obsidian, que é opcional. Não guarda registro |
+| `sistema/` | a camada de máquina: `config.json` (parâmetros, com `config.local.json` por máquina, fora do git) e `ferramenta.json` (a fronteira entre ferramenta e conteúdo). Não guarda registro |
 
 ## As regras, por tema
 
@@ -30,6 +30,7 @@
 | `.claude/rules/conduta.md` | a instrução do usuário é soberana, o peso da resposta, pedido atendido não se repete, não inventar para preencher |
 | `.claude/rules/estado-da-demanda.md` | descobrir nas fontes onde a demanda está, em vez de perguntar; o caderno se lê antes de concluir |
 | `.claude/rules/registro.md` | os hooks que registram sozinhos e a régua de leitura do log |
+| `.claude/rules/ritmo.md` | o estado em frontmatter com o gate assíncrono da captura, a sonda de demanda parada e o painel sem dependência |
 | `.claude/rules/documento-que-sai.md` | o texto que chega em outra pessoa: negócio, tom neutro, densidade pelo leitor, reunião só pelas anotações do dia |
 | `.claude/rules/trabalho-de-dados.md` | a definição de pronto de análise, previsão e modelo |
 | `.claude/rules/primitivas.md` | conversa, skill, agente, hook ou nada, e por que skill nasce quando é usada |

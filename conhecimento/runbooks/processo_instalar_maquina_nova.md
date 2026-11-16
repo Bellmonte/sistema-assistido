@@ -76,11 +76,8 @@ cobrir também o repositório de código, ponha o caminho dele em `registro.repo
 `sistema/config.local.json` (copiado de `sistema/config.local.exemplo.json`, fora do git). Para
 conferir tudo de uma vez, rode `python .claude/scripts/manutencao/verificar.py`.
 
-O que **não** vem no clone é o **Dataview**, porque plugin de terceiro não se versiona: é 1,3 MB
-de código compilado que o Obsidian instala e atualiza sozinho, e congelar a versão no
-repositório só cria problema. Instale por Configurações → Plugins não oficiais → Procurar →
-`Dataview`, e ligue **Enable JavaScript Queries** nas opções dele. Sem isso a tela de início
-não renderiza; o resto do caderno funciona igual.
+O Obsidian é opcional e não pede plugin de terceiro. O painel é o `PAINEL.md`, markdown gerado
+pelo hook a cada abertura de sessão, e lê igual em qualquer editor.
 
 **4. Cuidado com skill duplicada.** Skill e agente que estejam soltos em `~/.claude/skills/` ou
 `~/.claude/agents/` com o mesmo nome dos que vêm no repositório aparecem duas vezes. O lugar

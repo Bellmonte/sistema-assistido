@@ -30,10 +30,10 @@ se algum dia o arquivo se perder.
 | Excluded files | `local`, `.claude`, `.git` | ver a seção de segurança |
 | `Use [[Wikilinks]]` | ligado | é o formato que o caderno já usa |
 
-**Appearance e plugins.** O único plugin da comunidade é o Dataview, com JavaScript Queries
-ligado, porque a Home (`sistema/dashboards/inicio.md`) depende dele; o racional está em
-[[processo_home_obsidian_sobre_o_caderno]]. O plugin próprio `caderno-nav` vem versionado em
-`.obsidian/plugins/`. Fora isso, os painéis nativos (backlinks, grafo local e busca) bastam, e
+**Appearance e plugins.** Nenhum plugin da comunidade é necessário. O painel é o `PAINEL.md`,
+markdown gerado pelo hook de abertura, e abre igual no Obsidian, no editor ou no navegador do
+GitHub; o racional está em [[processo_painel_derivado_do_estado]]. O plugin próprio `caderno-nav`
+vem versionado em `.obsidian/plugins/` e só cuida da barra de atalhos. Fora isso, os painéis nativos (backlinks, grafo local e busca) bastam, e
 o rollup de valor resolve sem plugin nenhum. O acento do tema vem de `.obsidian/appearance.json`,
 na mesma cor da paleta de [[PADRAO_VISUAL_REPORTE]].
 

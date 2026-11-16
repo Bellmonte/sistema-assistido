@@ -22,7 +22,7 @@ const MARCA = { sigla: 'CT', titulo: 'Caderno de trabalho', sub: 'claude-caderno
  * Ícones são nomes do Lucide, que o Obsidian já embute. */
 const NAV = [
   { itens: [
-      { icone: 'layout-dashboard', texto: 'Início', caminho: 'sistema/dashboards/inicio.md' },
+      { icone: 'layout-dashboard', texto: 'Painel', caminho: 'PAINEL.md' },
   ]},
   { secao: 'Trabalho', itens: [
       { icone: 'folder-open', texto: 'Demandas',  caminho: 'demandas/LEIA-ME.md',  arvore: 'demandas' },
@@ -209,10 +209,6 @@ class PainelNav extends ItemView {
 
 module.exports = class CadernoNav extends Plugin {
   async onload() {
-    /* a lib do painel consome o setIcon daqui, porque ele não está no escopo
-       do dataviewjs */
-    this.setIcon = setIcon;
-
     this.registerView(VIEW_TYPE, (leaf) => new PainelNav(leaf));
     this.addRibbonIcon('notebook-pen', 'Atalhos do caderno', () => this.ativar());
     this.addCommand({

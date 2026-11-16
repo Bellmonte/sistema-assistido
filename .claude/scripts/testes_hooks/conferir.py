@@ -291,6 +291,70 @@ def testes_abrir_dia():
         shutil.rmtree(base, ignore_errors=True)
 
 
+# --- sonda de parada, fila do bau e painel (abrir_dia.py com _ritmo.py) -------------------------
+
+def envelhecer(raiz, rel_pasta, dias):
+    """Recua a data de modificacao de todo arquivo da pasta, para simular demanda parada."""
+    antes = time.time() - dias * 86400
+    for atual, _, arquivos in os.walk(os.path.join(raiz, rel_pasta.replace("/", os.sep))):
+        for arq in arquivos:
+            os.utime(os.path.join(atual, arq), (antes, antes))
+
+
+def testes_sonda_e_fila():
+    raiz = caderno()
+    try:
+        config(raiz, {"abertura": {"git_pull": False}})
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-20_recente/solicitacao.md", "# DEM_TSK-20 | recente\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-21_parada/solicitacao.md", "# DEM_TSK-21 | parada\n")
+        envelhecer(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-21_parada", 9)
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-22_no-log/solicitacao.md", "# DEM_TSK-22 | no log\n")
+        envelhecer(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-22_no-log", 9)
+        escrever(raiz, "local/.log/%s.jsonl" % HOJE, json.dumps(
+            {"hora": "09:00", "acao": "Write", "arquivo": "demandas/TSK_tasks-sprint/DEM_TSK-22_no-log/x.md",
+             "demanda": "DEM_TSK-22_no-log", "repo": "caderno"}) + "\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-23_espera/solicitacao.md", "# x\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-23_espera/AGUARDANDO.md",
+                 "---\nquem: área de exemplo\ndesde: 2026-01-05\n---\n")
+        envelhecer(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-23_espera", 9)
+
+        escrever(raiz, "conhecimento/runbooks/carga-noturna.md",
+                 "---\nstatus: pendente\ncapturado: 2026-03-02\norigem: conversa\n"
+                 "contradiz: \"[[carga-antiga]]\"\n---\n\n# Carga\n")
+        escrever(raiz, "conhecimento/runbooks/carga-antiga.md", "---\nstatus: validado\n---\n\n# Antiga\n")
+        escrever(raiz, "conhecimento/referencias/sem-status.md", "# Nota antiga sem frontmatter\n")
+
+        codigo, saida, _ = hook("abrir_dia.py", {"cwd": raiz}, raiz)
+        ctx = contexto_de(saida)
+        linha = [l for l in ctx.splitlines() if "Paradas" in l]
+        caso("sonda: demanda sem escrita há mais de N dias aparece na abertura",
+             codigo == 0 and bool(linha) and "TSK-21 (9 dias)" in linha[0], ctx[:400])
+        caso("sonda: escrita no log de hoje tira a demanda da lista, mesmo com arquivo velho",
+             bool(linha) and "TSK-22" not in linha[0] and "TSK-20" not in linha[0], ctx[:400])
+        caso("sonda: demanda em espera de terceiro fica fora da sonda", bool(linha) and "TSK-23" not in linha[0])
+        caso("fila do baú: nota pendente aparece na abertura, com a contradição contada",
+             "conhecimento/runbooks/carga-noturna.md" in ctx and "1 com contradicao" in ctx
+             and "carga-antiga.md" not in ctx and "sem-status" not in ctx, ctx[:600])
+        painel = io.open(os.path.join(raiz, "PAINEL.md"), encoding="utf-8").read()
+        caso("painel: markdown gerado pelo hook mostra a fila e a sonda, sem Dataview",
+             "Fila de validação do baú" in painel and "carga-noturna" in painel
+             and "Paradas há 5 dias ou mais" in painel and "dataview" not in painel.lower(), painel[:300])
+
+        config(raiz, {"abertura": {"git_pull": False, "dias_para_parada": 0}})
+        _, saida, _ = hook("abrir_dia.py", {"cwd": raiz}, raiz)
+        caso("sonda: abertura.dias_para_parada 0 no config desliga a sonda",
+             "Paradas" not in contexto_de(saida) and "carga-noturna" in contexto_de(saida))
+        config(raiz, {"abertura": {"git_pull": False, "dias_para_parada": 12}})
+        _, saida, _ = hook("abrir_dia.py", {"cwd": raiz}, raiz)
+        caso("sonda: o limite de dias vem do config", "Paradas" not in contexto_de(saida))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    plugins = io.open(os.path.join(RAIZ, ".obsidian", "community-plugins.json"), encoding="utf-8").read()
+    caso("painel: o caderno não depende de Dataview (sem plugin de comunidade nem Home em dataviewjs)",
+         "dataview" not in plugins.lower() and not os.path.exists(os.path.join(RAIZ, "sistema", "dashboards")))
+
+
 # --- guarda_instrucao.py ---------------------------------------------------------------------
 
 def transcript(raiz, texto):
@@ -950,7 +1014,7 @@ def testes_metodo():
 
 
 def main():
-    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_guarda_instrucao,
+    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
                   testes_settings_e_config, testes_metodo):

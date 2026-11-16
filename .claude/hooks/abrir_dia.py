@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _comum  # noqa: E402
 import _config  # noqa: E402  (mesma pasta; o Claude Code chama o hook pelo caminho)
 import _diario  # noqa: E402
+import _ritmo  # noqa: E402
 
 # Os tres valores abaixo sao o padrao, e o main() os troca pelo que estiver em
 # sistema/config.json (secoes "gavetas" e "abertura"). Mexa la, e nao aqui.
@@ -37,6 +38,9 @@ LIMITE_ESQUECIDA = _config.PADRAO["abertura"]["dias_para_esquecida"]
 
 # quantas esquecidas o painel mostra antes de mandar para o detalhe recolhido
 TETO_ESQUECIDAS = _config.PADRAO["abertura"]["teto_esquecidas_no_painel"]
+
+# a sonda de parada: demanda aberta sem escrita ha mais que isso aparece na abertura
+LIMITE_PARADA = _config.PADRAO["abertura"]["dias_para_parada"]
 
 
 # marcador nao e trabalho na demanda: se contasse, arquivar ou marcar espera
@@ -318,7 +322,7 @@ def fila_sugerida(incidentes, resto, quantos=5):
     return fila[:quantos]
 
 
-def escreve_painel(raiz, agora, abertas, sem_narrativa, arquivadas=None):
+def escreve_painel(raiz, agora, abertas, sem_narrativa, arquivadas=None, fila_bau=None, paradas_sonda=None):
     incidentes = sorted([d for d in abertas if d["prefixo"] == "INC"],
                         key=lambda x: -(x["parada"] or 0))
     resto = [d for d in abertas if d["prefixo"] != "INC"]
@@ -332,15 +336,18 @@ def escreve_painel(raiz, agora, abertas, sem_narrativa, arquivadas=None):
     p.append("# Painel do caderno")
     p.append("")
     p.append("> Derivado pelo hook `abrir_dia.py` a cada abertura de sessao. **Nao editar.** "
-             "Estado de %s." % agora.strftime("%d-%m-%Y as %H:%M"))
+             "Estado de %s. Markdown puro: abre em qualquer editor, sem plugin."
+             % agora.strftime("%d-%m-%Y as %H:%M"))
     p.append("")
 
-    p.append("| Abertas | Incidentes | Paradas +%dd | Mexidas na semana | Sem narrativa | Semana |"
-             % LIMITE_ESQUECIDA)
-    p.append("|---|---|---|---|---|---|")
-    p.append("| **%d** | **%d** | **%d** | **%d** | **%d** | %s |" % (
-        len(resto), len(incidentes), paradas, ativas, len(sem_narrativa),
-        semana + (" planejada" if grade else "")))
+    fila_bau = fila_bau or []
+    paradas_sonda = paradas_sonda or []
+    p.append("| Abertas | Incidentes | Paradas +%dd | Esquecidas +%dd | Mexidas na semana | "
+             "Baú a validar | Sem narrativa | Semana |" % (LIMITE_PARADA, LIMITE_ESQUECIDA))
+    p.append("|---|---|---|---|---|---|---|---|")
+    p.append("| **%d** | **%d** | **%d** | **%d** | **%d** | **%d** | **%d** | %s |" % (
+        len(resto), len(incidentes), len(paradas_sonda), paradas, ativas, len(fila_bau),
+        len(sem_narrativa), semana + (" planejada" if grade else "")))
     p.append("")
     if arquivadas:
         p.append("> %d demanda(s) arquivada(s) fora da contagem, por marcador `ARQUIVADO.md`. "
@@ -397,6 +404,18 @@ def escreve_painel(raiz, agora, abertas, sem_narrativa, arquivadas=None):
               ([l.strip("|").split("|")[0], l.strip("|").split("|")[2],
                 l.strip("|").split("|")[3]] if len(l.split("|")) > 4 else ["", "", l])]
              for l in grade])))
+
+    if paradas_sonda:
+        caixas.append(bloco("Paradas há %d dias ou mais" % LIMITE_PARADA, tabela_html(
+            ["Demanda", "Sem escrita", "Assunto"],
+            [[link(d["codigo"], d["caminho"]), dito_em_dias(d["sem_escrita"]), curto(d["assunto"], 52)]
+             for d in paradas_sonda[:TETO_ESQUECIDAS]])))
+
+    if fila_bau:
+        caixas.append(bloco("Fila de validação do baú", tabela_html(
+            ["Nota", "Capturada", "Contradiz"],
+            [[link(n["nome"], n["caminho"]), escapa(n["capturado"] or "-"), escapa(n["contradiz"] or "-")]
+             for n in fila_bau])))
 
     if sem_narrativa:
         caixas.append(bloco("Dias sem narrativa",
@@ -495,7 +514,7 @@ def sincronizar(raiz, tempo_limite=20):
 
 
 def main():
-    global GAVETAS, LIMITE_ESQUECIDA, TETO_ESQUECIDAS
+    global GAVETAS, LIMITE_ESQUECIDA, TETO_ESQUECIDAS, LIMITE_PARADA
     payload = _comum.ler_entrada()
     raiz = _comum.raiz_do_projeto(payload)
     hoje = datetime.now()
@@ -506,6 +525,7 @@ def main():
     try:
         LIMITE_ESQUECIDA = int(abertura.get("dias_para_esquecida", LIMITE_ESQUECIDA))
         TETO_ESQUECIDAS = int(abertura.get("teto_esquecidas_no_painel", TETO_ESQUECIDAS))
+        LIMITE_PARADA = int(abertura.get("dias_para_parada", LIMITE_PARADA))
         janela = int(abertura.get("janela_sem_narrativa_dias", 7))
         tempo_pull = int(abertura.get("git_pull_tempo_limite_seg", 20))
     except (TypeError, ValueError):
@@ -516,13 +536,23 @@ def main():
 
     abertas, arquivadas = demandas_abertas(raiz, hoje)
     sem_narrativa = dias_sem_narrativa(raiz, hoje, janela=janela)
+    # sonda e fila sao leituras baratas; se falharem, a abertura segue sem elas
+    try:
+        paradas = _ritmo.demandas_paradas(raiz, abertas, hoje, LIMITE_PARADA)
+    except Exception:
+        paradas = []
+    try:
+        fila = _ritmo.fila_de_captura(raiz)
+    except Exception:
+        fila = []
 
     # o painel e efeito colateral; se falhar, a sessao abre normalmente
     gravar = abertura.get("gravar_painel", True)
     if gravar:
         try:
             escreve_painel(raiz, hoje, abertas,
-                           dias_sem_narrativa(raiz, hoje, janela=max(14, janela)), arquivadas)
+                           dias_sem_narrativa(raiz, hoje, janela=max(14, janela)), arquivadas,
+                           fila, paradas)
         except Exception:
             pass
 
@@ -539,9 +569,19 @@ def main():
             ", ".join("%s (%s)" % (d["codigo"], d["espera"]["quem"]) for d in esperando)))
     if arquivadas:
         linhas.append("Arquivadas, fora da cobranca (%d): marcador ARQUIVADO.md" % len(arquivadas))
+    if paradas:
+        linhas.append("Paradas, sem escrita ha %d dias ou mais (%d): %s" % (
+            LIMITE_PARADA, len(paradas),
+            ", ".join("%s (%s)" % (d["codigo"], dito_em_dias(d["sem_escrita"])) for d in paradas[:8])))
+    if fila:
+        contradicoes = len([n for n in fila if n["contradiz"]])
+        linhas.append("Bau com captura pendente de validacao (%d%s): %s. Mostre a fila ao usuario "
+                      "quando ele tiver um minuto; nada ali vale como verdade antes do OK." % (
+                          len(fila), ", %d com contradicao" % contradicoes if contradicoes else "",
+                          ", ".join(n["caminho"] for n in fila[:8])))
     if sem_narrativa:
         linhas.append("Dias com trabalho logado e sem narrativa: %s" % ", ".join(sem_narrativa))
-    if gravar and (abertas or sem_narrativa or arquivadas):
+    if gravar and (abertas or sem_narrativa or arquivadas or fila):
         linhas.append("Quadro completo e navegavel em PAINEL.md (derivado, regravado agora).")
 
     if not linhas:

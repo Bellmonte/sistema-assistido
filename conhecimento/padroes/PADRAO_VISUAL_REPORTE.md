@@ -11,8 +11,7 @@
 > [reporte-semanal-a4.html](../modelos/reporte-semanal-a4.html) (one-page A4 para PDF do gestor),
 > [prontuario-objeto.html](../modelos/prontuario-objeto.html) (prontuário de objeto) e
 > [painel-desempenho.html](../modelos/painel-desempenho.html) (registro de desempenho).
-> A mesma paleta vale para o painel do Obsidian em `sistema/scripts/dashboards.css`, que
-> herda o acento do tema do cofre.
+> O acento do tema do cofre, em `.obsidian/appearance.json`, usa a mesma cor.
 
 ## Tokens de cor
 

@@ -1,6 +1,5 @@
-/* Só o estilo da barra mora aqui. O do painel fica em
- * sistema/scripts/dashboards.css, injetado a quente pela lib, justamente para
- * ser editável sem reiniciar o Obsidian. */
+/* Só o estilo da barra mora aqui. O painel é o PAINEL.md, markdown gerado pelo
+ * hook de abertura, e não depende deste plugin nem de nenhum outro. */
 
 .workspace-leaf-content[data-type="caderno-nav"] .view-header { display: none; }
 .workspace-leaf-content[data-type="caderno-nav"] .view-content { padding: 6px 8px 16px; }

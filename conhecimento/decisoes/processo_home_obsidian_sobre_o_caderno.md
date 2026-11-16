@@ -1,5 +1,7 @@
 # A Home do Obsidian e o painel derivado dividem o trabalho
 
+> **Superada em 16-11-2026.** A Home em Dataview saiu do modelo: o Obsidian passou a ser opcional de verdade, e o único painel é o `PAINEL.md`, markdown gerado pelo hook de abertura, sem plugin nenhum. A paridade entre duas implementações da mesma leitura era a dívida que esta nota já apontava. O texto abaixo fica como histórico. Ver [[processo_painel_derivado_do_estado]].
+
 **A pergunta que ordenou tudo.** Antes de construir, a dúvida era se a Home em
 `dataviewjs` duplicaria o `PAINEL.md` que o hook já gera. A resposta veio de uma
 pergunta simples: o Claude precisa do painel para atuar? Não. O `abrir_dia.py`
@@ -11,7 +13,7 @@ Com isso a divisão fica limpa e não há duplicação de propósito:
 | | Quem consome | Quando atualiza |
 |---|---|---|
 | Contexto do hook | o Claude | a cada abertura de sessão |
-| `sistema/dashboards/inicio.md` | o usuário, no Obsidian | ao abrir a nota, lendo o vault ao vivo |
+| sistema/dashboards/inicio.md (removida) | o usuário, no Obsidian | ao abrir a nota, lendo o vault ao vivo |
 | `PAINEL.md` | quem estiver fora do Obsidian | a cada abertura de sessão |
 
 ## Por que a Home é mais fresca que o painel
@@ -43,7 +45,7 @@ coisas dentro.
 **Código do painel fora do plugin.** Mexer no `main.js` do plugin exige reiniciar o
 Obsidian; script e CSS carregados por `dv.io.load` recarregam ao reabrir a nota. O
 ciclo cai de vinte segundos para dois, e isso muda quanto se refina o visual. Por
-isso o plugin guarda só a barra, e tudo mais mora em `sistema/scripts/`.
+isso o plugin guarda só a barra, e tudo mais mora em sistema/scripts/ (removida).
 
 **O `new Function` é síncrono**, então a lib não pode ter `await` de topo. Onde
 precisa de assincronia, `.then()`.

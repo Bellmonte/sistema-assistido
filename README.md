@@ -63,8 +63,8 @@ técnico. O técnico fica nos arquivos internos da demanda.
 ## Começar
 
 **Pré-requisitos:** [Claude Code](https://code.claude.com), Git e Python 3.8 ou mais novo no PATH
-(os hooks são scripts Python). Opcional: [Obsidian](https://obsidian.md) com o plugin Dataview,
-para o painel.
+(os hooks são scripts Python). Opcional: [Obsidian](https://obsidian.md), para navegar o caderno
+como cofre; nada depende dele nem de plugin.
 
 **Crie o seu repositório a partir deste.** Use o botão **Use this template** no GitHub, ou clone e
 aponte para um repositório seu, de preferência privado, porque é ali que o seu trabalho vai morar:
@@ -209,7 +209,7 @@ contexto/         empresa, glossário, stack, método
 entrada/          o que chega de fora e é guardado como chegou: entra uma vez e não muda
 local/            material bruto recebido e o log bruto (.log/). Fora do git: pode ser lido, nunca sai
 espelho/          cópia de leitura dos ambientes. Fora do git
-sistema/          config.json, a fronteira da ferramenta (ferramenta.json) e o painel do Obsidian
+sistema/          config.json e a fronteira da ferramenta (ferramenta.json)
 GUIA.md           o que fazer em cada situação, com as rotinas do dia
 *.cmd             instalar, verificar e atualizar, por duplo clique no Windows
 exemplos/         uma demanda completa, para ver o sistema funcionando
@@ -218,8 +218,9 @@ exemplos/         uma demanda completa, para ver o sistema funcionando
 ## Obsidian
 
 O caderno é um cofre válido: basta abrir a pasta no Obsidian. A configuração vem versionada em
-`.obsidian/`, junto com um plugin próprio de navegação. O painel `Início` usa o Dataview com
-JavaScript Queries ligado. Nenhuma skill depende do Obsidian.
+`.obsidian/`, junto com um plugin próprio que só monta a barra de atalhos. O painel é o
+`PAINEL.md`, markdown gerado pelo hook de abertura, que abre igual no Obsidian, no editor ou no
+navegador do repositório, sem Dataview e sem plugin. Nenhuma skill depende do Obsidian.
 
 ## Segurança
 

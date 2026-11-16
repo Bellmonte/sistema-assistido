@@ -44,7 +44,7 @@
 
 ## Decisões
 
-- [A Home do Obsidian e o painel derivado dividem o trabalho](decisoes/processo_home_obsidian_sobre_o_caderno.md)
+- [A Home do Obsidian e o painel derivado dividem o trabalho](decisoes/processo_home_obsidian_sobre_o_caderno.md) (superada: o painel é só o `PAINEL.md`, sem Dataview)
 - [Decisão: achado que eu sugeri não vira demanda; demanda é o que o usuário recebeu ou planejou executar](decisoes/caderno_achado_sugerido_nao_e_demanda.md)
 - [Decisão: o log automático cobre Write/Edit e não enxerga MCP nem script](decisoes/log_cobre_write_edit_e_nao_ve_mcp_nem_script.md)
 - [Decisão: o log só enxerga script quando o caminho é literal no `open()`](decisoes/log_automatico_nao_ve_escrita_por_script.md)

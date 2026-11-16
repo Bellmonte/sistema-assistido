@@ -164,8 +164,8 @@ Não renomeie nem mova pasta de demanda para "ficar melhor no grafo". As skills 
 Não migre a captura para template do Obsidian. Quem escreve no caderno são as skills, que fazem
 isso melhor e com a régua certa. O Obsidian entra depois, para ler.
 
-Não instale plugin de comunidade além do Dataview, que a Home exige. Os painéis nativos já
-respondem o resto, e o consolidado de valor o `rollup_valor.py` já faz, versionado e sem depender
+Não instale plugin de comunidade: o caderno não depende de nenhum. O `PAINEL.md` é markdown
+gerado pelo hook, os painéis nativos já respondem o resto, e o consolidado de valor o `rollup_valor.py` já faz, versionado e sem depender
 de ninguém ter plugin instalado.
 
 Não aceite o Obsidian Sync. Quem sincroniza este caderno é o git, e os dois disputando o mesmo
