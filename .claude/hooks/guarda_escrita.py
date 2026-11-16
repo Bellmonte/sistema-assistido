@@ -2,7 +2,7 @@
 """Hook PreToolUse: barreira de escrita do caderno.
 
 A regua e sobre sair, e nao sobre ver. Ler qualquer coisa na maquina continua livre; o que esta
-barreira segura e a gravacao, antes que ela aconteca. Ela recusa, e so isto:
+barreira segura e a escrita, antes que ela aconteca. Ela recusa, e so isto:
 
 1. destino com variavel que o hook nao consegue resolver (o caminho avaliado nao existiria);
 2. escrita, remocao ou movimento dentro de uma fonte declarada em barreira.fontes_imutaveis, que
