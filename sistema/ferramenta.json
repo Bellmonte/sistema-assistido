@@ -108,6 +108,14 @@
     "fechamento_iniciativa": [
       ".claude/skills/fechar-iniciativa"
     ],
+    "horas": [
+      ".claude/scripts/horas.py",
+      ".claude/skills/reporte-horas"
+    ],
+    "bpmn": [
+      ".claude/scripts/bpmn.py",
+      ".claude/skills/processo-bpmn"
+    ],
     "prazos": [
       ".claude/scripts/prazos.py"
     ],

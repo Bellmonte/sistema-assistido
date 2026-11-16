@@ -30,6 +30,8 @@ que ficou sem linha aqui.
 | "essa iniciativa acabou", "pausa a X" (só por comando, módulo fechamento_iniciativa) | `fechar-iniciativa` | seção Fechamento da página e status no `IDEIAS.md` |
 | "publica", "sobe isso", "commita" (só por comando) | `publicar` | repositório alvo |
 | "faz a revisão do caderno", "revisa o sistema" (só por comando) | `revisar-sistema` | `gerencial/revisao/AAAA-MM-DD.md` |
+| "quantas horas eu gastei", "fecha as horas do mês", "lança essa reunião" (módulo `horas`) | `reporte-horas` | `gerencial/horas/AAAA-MM.md` e o apontamento manual |
+| "desenha esse processo", "quero o BPMN disso" (módulo `bpmn`) | `processo-bpmn` | `.bpmn` e a descrição em JSON na pasta da demanda |
 | modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
 | medida, KPI, cálculo, DAX | `medidas-dax` | repositório de trabalho |
 | visual, layout, página do painel | `montar-visuais` | repositório de trabalho |

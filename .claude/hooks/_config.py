@@ -96,7 +96,7 @@ PADRAO = {
                         "pasta_paginas": "gerencial/iniciativas"},
         "fechamento_iniciativa": {"ligado": False, "exigir_veredito_qa": True},
         "horas": {"ligado": False, "intervalo_max_min": 30, "minimo_por_bloco_min": 15,
-                  "apontamento": "gerencial/horas/apontamento.csv", "pasta": "gerencial/horas"},
+                  "apontamento": "gerencial/horas/apontamento.md", "pasta": "gerencial/horas"},
         "bpmn": {"ligado": False, "pasta_saida": "gerencial/processos"},
         "pdf": {"ligado": False, "autor": "", "cargo": "", "classificacao": "Uso interno",
                 "fonte": "Calibri", "capa": True, "sumario": True},

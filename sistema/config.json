@@ -104,11 +104,11 @@
       "exigir_veredito_qa": true
     },
     "horas": {
-      "_leia_me": "Motor de horas, sem integração externa. Lê o log local de escrita (local/.log/) e o apontamento manual em apontamento (CSV com data;demanda;horas;nota, ou o mesmo caminho em .md com uma tabela), e gera o reporte do mês por demanda em pasta. intervalo_max_min é a pausa máxima entre duas escritas para elas contarem como o mesmo bloco de trabalho, e minimo_por_bloco_min é o tempo que cada bloco ganha pelo trabalho antes da primeira escrita. O medido é piso, e o apontamento soma ao medido.",
+      "_leia_me": "Motor de horas, sem integração externa. Lê o log local de escrita (local/.log/) e o apontamento manual em apontamento (uma tabela markdown com data, demanda, horas e nota, versionada como registro; um caminho terminado em .csv também é aceito, com data;demanda;horas;nota, e fica fora do git pelo .gitignore), e gera o reporte do mês por demanda em pasta. intervalo_max_min é a pausa máxima entre duas escritas para elas contarem como o mesmo bloco de trabalho, e minimo_por_bloco_min é o tempo que cada bloco ganha pelo trabalho antes da primeira escrita. O medido é piso, e o apontamento soma ao medido.",
       "ligado": false,
       "intervalo_max_min": 30,
       "minimo_por_bloco_min": 15,
-      "apontamento": "gerencial/horas/apontamento.csv",
+      "apontamento": "gerencial/horas/apontamento.md",
       "pasta": "gerencial/horas"
     },
     "bpmn": {

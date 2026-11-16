@@ -1432,13 +1432,123 @@ def testes_modulo_fechamento_iniciativa():
          "disable-model-invocation: true" in skill and "`qa`" in skill)
 
 
+
+def log_ficticio(raiz, dia, eventos, pedidos=()):
+    escrever(raiz, "local/.log/%s.jsonl" % dia, "".join(
+        json.dumps({"hora": h, "acao": "Write", "arquivo": "demandas/x.md", "demanda": d}) + "\n" if d else
+        json.dumps({"hora": h, "acao": "Write", "arquivo": "conhecimento/x.md"}) + "\n" for h, d in eventos))
+    if pedidos:
+        escrever(raiz, "local/.log/%s-pedidos.jsonl" % dia, "".join(
+            json.dumps({"hora": h, "trecho": "x", "demanda": d}) + "\n" for h, d in pedidos))
+
+
+def testes_modulo_horas():
+    raiz = caderno()
+    try:
+        log_ficticio(raiz, "2026-03-02", [("09:00", "DEM_TSK-901_carga"), ("09:20", "DEM_TSK-901_carga"),
+                                          ("09:50", "DEM_TSK-901_carga"), ("11:10", "DEM_TSK-902_painel")],
+                     pedidos=[("11:00", "TSK-902")])
+        log_ficticio(raiz, "2026-03-03", [("14:00", ""), ("14:05", "")])
+        log_ficticio(raiz, "2026-04-01", [("10:00", "DEM_TSK-901_carga")])
+        escrever(raiz, "gerencial/horas/apontamento.csv",
+                 "data;demanda;horas;nota\n02-03-2026;TSK-902;1,5;alinhamento com a área\n"
+                 "2026-03-04;TSK-901;0:30;conferência fora da máquina\n05-03-2026;TSK-901;muito;linha ruim\n"
+                 "01-04-2026;TSK-901;8;outro mês\n")
+        config(raiz, {"abertura": {"git_pull": False}})
+        codigo, saida, _ = script("horas.py", ["2026-03", "--gravar"], raiz)
+        caso("horas: módulo desligado não age e não grava o reporte",
+             codigo == 0 and "desligado" in saida
+             and not os.path.exists(os.path.join(raiz, "gerencial", "horas", "2026-03.md")), saida)
+
+        config(raiz, {"abertura": {"git_pull": False},
+                      "modulos": {"horas": {"ligado": True, "apontamento": "gerencial/horas/apontamento.csv"}}})
+        codigo, saida, _ = script("horas.py", ["2026-03", "--gravar"], raiz)
+        caso("horas: blocos do log contam a pausa curta e o mínimo por bloco, sem contar duas vezes",
+             "| TSK-901 | 1h05 | 0h30 | 1h35 | 2 |" in saida, saida)
+        caso("horas: pedido e escrita da mesma demanda formam o mesmo bloco, e o apontamento soma ao medido",
+             "| TSK-902 | 0h25 | 1h30 | 1h55 | 1 |" in saida, saida)
+        caso("horas: escrita sem demanda vai para a linha sem demanda",
+             "| sem demanda | 0h20 | 0h00 | 0h20 | 1 |" in saida, saida)
+        caso("horas: o total do mês fica fora do outro mês e a linha ruim é dita",
+             "| **Total** | 1h50 | 2h00 | 3h50 | 3 |" in saida and "ficaram de fora: 4" in saida, saida)
+        caso("horas: o reporte do mês é gravado em modulos.horas.pasta",
+             os.path.isfile(os.path.join(raiz, "gerencial", "horas", "2026-03.md")))
+
+        escrever(raiz, "gerencial/horas/apontamento.md",
+                 "| Data | Demanda | Horas | Nota |\n|---|---|---|---|\n| 02-03-2026 | TSK-902 | 2 | revisão |\n")
+        config(raiz, {"abertura": {"git_pull": False},
+                      "modulos": {"horas": {"ligado": True, "apontamento": "gerencial/horas/apontamento.md",
+                                            "intervalo_max_min": 10}}})
+        _, saida, _ = script("horas.py", ["2026-03"], raiz)
+        caso("horas: apontamento em tabela markdown e o intervalo vêm do config",
+             "| TSK-902 | 0h25 | 2h00 | 2h25 | 1 |" in saida and "| TSK-901 | 0h45 | 0h00 | 0h45 | 1 |" in saida,
+             saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def testes_modulo_bpmn():
+    import xml.etree.ElementTree as ET
+    exemplo = os.path.join(RAIZ, ".claude", "skills", "processo-bpmn", "exemplo-pedido-de-compra.json")
+    raiz = caderno()
+    try:
+        config(raiz, {"abertura": {"git_pull": False}})
+        codigo, saida, _ = script("bpmn.py", [exemplo], raiz)
+        caso("bpmn: módulo desligado não gera nada",
+             codigo == 0 and "desligado" in saida and not os.path.isdir(os.path.join(raiz, "gerencial", "processos")),
+             saida)
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"bpmn": True}})
+        codigo, saida, _ = script("bpmn.py", [exemplo], raiz)
+        gerado = os.path.join(raiz, "gerencial", "processos", "pedido-de-compra.bpmn")
+        try:
+            arvore = ET.parse(gerado)
+            raiz_xml = arvore.getroot()
+        except Exception as erro:
+            raiz_xml, erro_xml = None, repr(erro)
+        else:
+            erro_xml = ""
+        m = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
+        d = "{http://www.omg.org/spec/BPMN/20100524/DI}"
+        caso("bpmn: o exemplo fictício gera XML que abre, com a raiz definitions do BPMN 2.0",
+             codigo == 0 and raiz_xml is not None and raiz_xml.tag == m + "definitions", saida + erro_xml)
+        if raiz_xml is not None:
+            processo = raiz_xml.find(m + "process")
+            nos = {e.get("id") for e in processo if e.tag not in (m + "sequenceFlow", m + "laneSet")}
+            fluxos = processo.findall(m + "sequenceFlow")
+            formas = {s.get("bpmnElement") for s in raiz_xml.iter(d + "BPMNShape")}
+            arestas = {s.get("bpmnElement") for s in raiz_xml.iter(d + "BPMNEdge")}
+            caso("bpmn: todo fluxo liga elementos que existem, e todo elemento e fluxo tem desenho",
+                 len(nos) == 11 and len(fluxos) == 12
+                 and all(f.get("sourceRef") in nos and f.get("targetRef") in nos for f in fluxos)
+                 and nos <= formas and {f.get("id") for f in fluxos} <= arestas, str(nos - formas))
+            caso("bpmn: raias viram laneSet com cada elemento numa raia",
+                 sum(len(l) for l in raiz_xml.iter(m + "lane")) == 11
+                 and raiz_xml.find(m + "collaboration") is not None)
+        script("bpmn.py", [exemplo], raiz)
+        caso("bpmn: versão nova vira arquivo novo e a anterior fica",
+             os.path.isfile(gerado) and os.path.isfile(gerado.replace(".bpmn", "-v2.bpmn")))
+
+        ruim = escrever(raiz, "local/ruim.json", json.dumps({
+            "id": "ruim", "elementos": [{"id": "a", "tipo": "inicio"}, {"id": "b", "tipo": "tarefa"},
+                                        {"id": "b", "tipo": "tarefa"}, {"id": "c", "tipo": "decisao"}],
+            "fluxos": [{"de": "a", "para": "b"}, {"de": "b", "para": "c"}, {"de": "c", "para": "z"}]}))
+        codigo, saida, _ = script("bpmn.py", [ruim], raiz)
+        caso("bpmn: descrição com problema não gera e diz cada um em português (sai 2)",
+             codigo == 2 and "aparece duas vezes" in saida and "'z', que não é elemento" in saida
+             and "não tem evento de fim" in saida and "pelo menos duas saídas" in saida
+             and not os.path.exists(os.path.join(raiz, "gerencial", "processos", "ruim.bpmn")), saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_curador_e_revisao, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
                   testes_settings_e_config, testes_metodo,
                   testes_modulos_mecanismo, testes_modulo_prazos,
-                  testes_modulo_iniciativas, testes_modulo_fechamento_iniciativa):
+                  testes_modulo_iniciativas, testes_modulo_fechamento_iniciativa,
+                  testes_modulo_horas, testes_modulo_bpmn):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros

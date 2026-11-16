@@ -1,0 +1,32 @@
+{
+  "id": "pedido-de-compra",
+  "nome": "Pedido de compra de material de escritório",
+  "raias": ["Solicitante", "Compras", "Financeiro"],
+  "elementos": [
+    {"id": "inicio", "tipo": "inicio", "nome": "Necessidade de material", "raia": "Solicitante"},
+    {"id": "preencher", "tipo": "tarefa_usuario", "nome": "Preencher pedido", "raia": "Solicitante"},
+    {"id": "conferir", "tipo": "tarefa", "nome": "Conferir pedido e orçamento", "raia": "Compras"},
+    {"id": "limite", "tipo": "decisao", "nome": "Dentro do limite?", "raia": "Compras"},
+    {"id": "aprovar", "tipo": "tarefa_usuario", "nome": "Aprovar acima do limite", "raia": "Financeiro"},
+    {"id": "aprovado", "tipo": "decisao", "nome": "Aprovado?", "raia": "Financeiro"},
+    {"id": "ajustar", "tipo": "tarefa_usuario", "nome": "Ajustar pedido", "raia": "Solicitante"},
+    {"id": "comprar", "tipo": "tarefa_servico", "nome": "Emitir ordem de compra", "raia": "Compras"},
+    {"id": "aguardar", "tipo": "espera", "nome": "Prazo de entrega", "raia": "Compras", "duracao": "P5D"},
+    {"id": "receber", "tipo": "tarefa_manual", "nome": "Receber e conferir material", "raia": "Solicitante"},
+    {"id": "fim", "tipo": "fim", "nome": "Material entregue", "raia": "Solicitante"}
+  ],
+  "fluxos": [
+    {"de": "inicio", "para": "preencher"},
+    {"de": "preencher", "para": "conferir"},
+    {"de": "conferir", "para": "limite"},
+    {"de": "limite", "para": "comprar", "nome": "sim"},
+    {"de": "limite", "para": "aprovar", "nome": "não"},
+    {"de": "aprovar", "para": "aprovado"},
+    {"de": "aprovado", "para": "comprar", "nome": "sim"},
+    {"de": "aprovado", "para": "ajustar", "nome": "não"},
+    {"de": "ajustar", "para": "conferir"},
+    {"de": "comprar", "para": "aguardar"},
+    {"de": "aguardar", "para": "receber"},
+    {"de": "receber", "para": "fim"}
+  ]
+}

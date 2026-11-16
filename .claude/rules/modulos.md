@@ -26,6 +26,8 @@ quem está ligado. Ele roda ao lado do `abrir_dia.py` e não mexe no painel.
 |---|---|---|---|
 | `iniciativas` | desligado | ideias num índice de uma linha cada, página só ao idealizar, limite de WIP | `capturar-ideia`, `abrir-iniciativa` e `.claude/scripts/iniciativas.py` |
 | `fechamento_iniciativa` | desligado | fecha a iniciativa como concluída, pausada ou arquivada, com veredito do `qa` | `fechar-iniciativa`, só por comando |
+| `horas` | desligado | reporte do mês por demanda, pelo log local e pelo apontamento manual | `reporte-horas` e `.claude/scripts/horas.py` |
+| `bpmn` | desligado | arquivo `.bpmn` válido a partir da descrição do processo em JSON | `processo-bpmn` e `.claude/scripts/bpmn.py` |
 | `prazos` | ligado | avisa da demanda com prazo dentro da antecedência ou vencido | abertura da sessão, `abrir-demanda` e `briefing`, pelo `.claude/scripts/prazos.py` |
 | `cientista` | desligado | agente de estatística, ML, série temporal e experimento | agente `cientista`, com memória em `.claude/agent-memory/cientista/` |
 
@@ -53,6 +55,24 @@ Depende do `iniciativas`. Acrescenta o desfecho pausada, que exige motivo e cond
 libera a vaga, e o veredito do `qa` contra a definição de pronto da página antes de concluir, com
 `exigir_veredito_qa`. Arquivar exige motivo nos dois casos. Sem este módulo, a iniciativa fecha
 como concluída ou arquivada direto pelo script, sem a pausa e sem o veredito.
+
+### horas
+
+O motor de horas não conversa com ferramenta nenhuma. O medido sai do log local de escrita e de
+pedidos: os eventos do dia formam uma linha do tempo única, a pausa de até `intervalo_max_min`
+minutos entre dois eventos conta para a demanda do segundo, e cada bloco ganha
+`minimo_por_bloco_min` minutos pelo trabalho antes da primeira escrita, sem contar nada duas vezes.
+O apontamento manual (`apontamento`, uma tabela markdown com data, demanda, horas e nota, ou um CSV, que fica fora do git como dado bruto) soma ao
+medido o que a máquina não viu. O medido é piso, e quando existe um sistema oficial de horas ele
+continua sendo a fonte da verdade: o reporte serve para conferir o lançamento, sem competir com ele.
+
+### bpmn
+
+A descrição do processo em JSON (elementos, raias e fluxos) vira um arquivo BPMN 2.0 com o modelo e o
+desenho, posicionado sozinho por colunas a partir do início, com as raias como faixas. A conferência
+recusa a descrição com fluxo para elemento que não existe, decisão com uma saída só ou processo sem
+início ou sem fim, e diz cada problema em português. Versão nova vira arquivo novo. O exemplo
+fictício mora em `.claude/skills/processo-bpmn/exemplo-pedido-de-compra.json`.
 
 ### prazos
 
