@@ -79,7 +79,9 @@ linha do tempo. Nunca mantenha os dois em paralelo à mão.
 
 1. Leia o log e os arquivos da demanda. Identifique o trilho.
 2. Calcule SLA, esforço, complexidade e risco por [[PADRAO_SLA]].
-3. Escreva o documento no modelo do trilho. **Mostre e pare para confirmação.**
+3. Escreva o documento no modelo do trilho e passe o texto pelo agente `redator`, que aplica a
+   `.claude/rules/documento-que-sai.md`. No trilho longo, o veredito do `qa` contra o critério
+   do GATE 1 já precisa estar no `entrega.md`. **Mostre e pare para confirmação.**
 4. Depois do OK:
    a. salve no arquivo certo;
    b. atualize `gerencial/objetos/<objeto>.md`;

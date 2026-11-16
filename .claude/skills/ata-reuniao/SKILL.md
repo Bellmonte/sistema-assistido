@@ -43,4 +43,4 @@ Nesta ordem, salvo pedido diferente:
 5. Responda curto: o caminho da ata, as decisões e pendências em poucas linhas, e uma linha por item espalhado pelo caderno. Se o usuário pedir ajuste, edite a mesma ata.
 
 ## Versão em Word ou PDF
-Só quando pedida. O `render_ata.py` desta pasta preenche o modelo `conhecimento/modelos/ata-reuniao.docx` a partir de um JSON com os campos da ata, e o resultado fica na pasta da reunião, fora do git (o `.docx` e o `.pdf` são regeneráveis a partir do `ata.md`). Versão que sai para outra pessoa passa pela régua de escrita e não menciona como as anotações foram feitas.
+Só quando pedida. O `render_ata.py` desta pasta preenche o modelo `conhecimento/modelos/ata-reuniao.docx` a partir de um JSON com os campos da ata, e o resultado fica na pasta da reunião, fora do git (o `.docx` e o `.pdf` são regeneráveis a partir do `ata.md`). Versão que sai para outra pessoa passa pelo agente `redator`, segue a `.claude/rules/documento-que-sai.md` e não menciona como as anotações foram feitas.

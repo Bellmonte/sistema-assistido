@@ -16,6 +16,22 @@ sensível pela LGPD e precisa ser tirado, trocado por exemplo fictício ou masca
 registro versionado. Exemplo em documentação usa domínio `exemplo.com` e documento gerado com
 dígito verificador válido, numa linha marcada com `allowlist-pessoal`.
 
+Sugestão gerada para o ambiente (fluxo, notebook, pipeline) que usaria um valor lido sai com
+placeholder no lugar dele. Dado corporativo bruto também não sai: o registro cita o caminho em
+`local/`, e nunca o conteúdo.
+
+## Material local e espelho
+
+Extração, planilha do solicitante, export de ambiente, credencial, PDF recebido, print e `.zip` de
+transporte vivem em `local/` e só lá. Nenhuma skill escreve dado bruto fora de `local/`. Quando uma
+demanda precisar de um arquivo desses, ele vai para `local/<demanda>/` e o registro referencia o
+caminho.
+
+O `espelho/` sai fiel do ambiente, com segredo, para permitir apontar credencial hardcoded. É local,
+fora do git e regenerável. Ao citar algo de lá, mascare sempre (`Client-Token: <SECRET>`). O
+racional da leitura liberada está em [[processo_leitura_de_local_liberada]], e quem prefere a pasta
+fechada na própria máquina nega `Read(local/**)` no `.claude/settings.local.json`.
+
 ## As camadas que garantem isso
 
 A instrução escrita é a camada mais fraca, e por isso ela não está sozinha.
@@ -88,3 +104,9 @@ Antes de todo commit, a lista do que está staged é lida em voz alta e o que te
 de dado bruto é sinalizado, com `git add` por caminho e nunca `-A`. Texto que sai por outro canal
 (e-mail, mensagem, relatório) passa por `python .claude/scripts/mascarar.py`. Segredo que já foi
 commitado não se resolve apagando o arquivo, porque o histórico guarda: a chave precisa ser trocada.
+
+O escopo do commit é a sessão: arquivo que a sessão não escreveu só sobe depois de lido o diff, pela
+régua da skill `publicar`. Skill com efeito colateral (commit, push, publicar, mover, apagar,
+instalar) leva `disable-model-invocation: true` e só roda quando o usuário dispara. Antes de tornar
+público ou de publicar uma leva grande, o agente `seguranca` revisa o que vai sair, inclusive o
+histórico do git.

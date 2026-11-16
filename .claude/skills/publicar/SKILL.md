@@ -150,7 +150,8 @@ feitos no projeto fora desta demanda".
 ## Publicar o caderno
 
 Mesmo fluxo do modo padrão, na raiz do caderno, com o mesmo cuidado: liste os arquivos,
-sinalize segredo e dado bruto, e confirme que nada de `local/` entrou. Como `.claude/` é
+sinalize segredo e dado bruto, e confirme que nada de `local/` entrou. Antes de tornar o
+repositório público, ou quando a leva for grande, chame o agente `seguranca` e espere o veredito. Como `.claude/` é
 versionado, skill ou hook que você mexeu nesta sessão sobe junto e chega na outra máquina no
 próximo `git pull`.
 

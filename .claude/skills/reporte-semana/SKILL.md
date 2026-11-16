@@ -72,7 +72,7 @@ Regra de ouro: **cabe em UMA página**. Se passar, a 1ª alavanca é **reduzir a
 7. **Grave o registro** `gerencial/semana/<ID>/resumo.md` — o mesmo conteúdo em markdown puro (header, hero, KPIs, as seções). É a fonte da verdade do caderno e o que a próxima semanal lê para a continuidade.
 
 ## E-mail de encaminhamento (gerar SEMPRE, junto do PDF)
-Além do PDF, monte o e-mail curto que acompanha o anexo, no formato que o gestor já recebe. Salve em `gerencial/semana/<ID>/email.md` (assunto + corpo) e mostre no chat pronto pra colar no Outlook. Mesmo público e tom da one-page: gestor que lê pouco, linguagem de negócio, régua de escrita do CLAUDE.md (sem travessão, sem "não é X, é Y", sem pergunta retórica, sem palavra pomposa).
+Além do PDF, monte o e-mail curto que acompanha o anexo, no formato que o gestor já recebe. Salve em `gerencial/semana/<ID>/email.md` (assunto + corpo) e mostre no chat pronto pra colar no Outlook. Mesmo público e tom da one-page: gestor que lê pouco, linguagem de negócio, régua de escrita da persona global (sem travessão, sem "não é X, é Y", sem pergunta retórica, sem palavra pomposa). Antes de mostrar, passe o e-mail pelo agente `redator`.
 
 **Destinatário padrão:** o gestor direto do usuário. O anexo é o `resumo.pdf` da semana — você não anexa nada, só deixa claro no chat que o PDF vai junto.
 

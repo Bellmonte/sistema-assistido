@@ -1,0 +1,85 @@
+# Roteamento
+
+O usuário fala em linguagem natural, e a sessão principal escolhe a skill ou o agente sem pedir que o
+nome seja dito. Esta página existe para o roteamento acertar. Ela cresce quando um pedido novo se
+repete pela terceira vez, pela `.claude/rules/primitivas.md`, e só cita skill e agente que existem:
+a conferência `python .claude/scripts/checar_metodo.py` acusa nome que não existe e skill ou agente
+que ficou sem linha aqui.
+
+## Pedido para skill
+
+| O que a pessoa diz, mais ou menos | Vai para | Grava em |
+|---|---|---|
+| "abre essa demanda", cola o texto do chamado ou do e-mail | `abrir-demanda` | `demandas/<TIPO>/DEM_<COD>_<slug>/` |
+| "analisa a demanda", "isso é viável?", "o que falta para começar" | `analisar-especificacao` | `contexto.md` da demanda |
+| "fecha a demanda", "pode fechar" | `fechar-demanda` | `fechamento.md` ou `documentacao.md`, prontuário |
+| "anota que", "guarda isso", "aprendi que" | `capturar-conhecimento` | `conhecimento/` e `conhecimento/INDICE.md` |
+| "quanto isso valeu", fechamento de trilho longo | `capturar-valor` | `valor.md` e `gerencial/valor/` |
+| "faz a ata", cola as anotações da reunião | `ata-reuniao` | `gerencial/reunioes/AAAA-MM-DD-<slug>/` |
+| "quebrou", "caiu", "a carga falhou" | `registrar-incidente` | `demandas/INC_incidentes/` |
+| "esses dois números deviam bater e não batem" | `reconciliar-bases` | pasta da demanda, dado em `local/` |
+| "mostra como fica antes de construir", "quero validar o desenho" | `gerar-mockup-validacao` | `mockup_<slug>.html` na demanda |
+| "monta a daily" | `reporte-dia` | `gerencial/dia/AAAA-MM-DD.md` |
+| "monta o reporte da semana" | `reporte-semana` | `gerencial/semana/` |
+| "planeja a próxima semana" | `planejar-semana` | `gerencial/semana/` |
+| "fecha o dia" (só por comando) | `fechar-dia` | `diario/AAAA-MM-DD.md` |
+| "publica", "sobe isso", "commita" (só por comando) | `publicar` | repositório alvo |
+| modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
+| medida, KPI, cálculo, DAX | `medidas-dax` | repositório de trabalho |
+| visual, layout, página do painel | `montar-visuais` | repositório de trabalho |
+| "o Copilot não entende o modelo", camada para IA | `legibilidade-ia` | repositório de trabalho |
+| "o painel está lento" (só por comando) | `auditar-performance` | pasta da demanda |
+| tela, rota, API ou ação da aplicação | `desenvolver-app` | repositório da aplicação |
+| "confere no navegador", evidência de tela do GATE 2 | `validar-tela` | `entrega.md` da demanda |
+
+Pedido sobre onde uma demanda parou ("onde parei na X", "o que falta na X") não tem skill: a sessão
+principal roda `python .claude/scripts/estado_demanda.py <CODIGO>` e segue a
+`.claude/rules/estado-da-demanda.md`.
+
+## Pedido para agente
+
+| Assunto | Agente |
+|---|---|
+| texto que sai para outra pessoa: fechamento, e-mail, mensagem, ata compartilhada | `redator` |
+| organização do caderno, nome, órfã, duplicidade, caminho quebrado | `curador` |
+| segredo, dado pessoal, terceiro, "posso subir isso?", "posso mandar isso?" | `seguranca` |
+| veredito de pronto, critério de aceite, caso de teste | `qa` |
+| atrito no próprio sistema, "isso dá trabalho toda vez", "dá para automatizar?" | `kaizen` |
+| revisão de entrega da frente Power BI | `auditor-pbi` |
+| revisão de entrega da frente de aplicação | `auditor-app` |
+| conferência das alegações de valor | `auditor-valor` |
+
+## Encadeamentos automáticos
+
+A sessão principal não espera ser mandada para a etapa seguinte quando ela é obrigatória.
+
+- `abrir-demanda` oferece `analisar-especificacao` no trilho curto e no longo, e vai direto para
+  `fechar-demanda` no trilho direto.
+- `analisar-especificacao` para no GATE 1. Trabalho de dados sai dali com o critério escrito pela
+  `.claude/rules/trabalho-de-dados.md`.
+- O desenvolvimento numa frente termina no auditor dela (`auditor-pbi` ou `auditor-app`), e no
+  trilho longo o `qa` confere o critério antes do GATE 2.
+- `desenvolver-app` termina na `validar-tela`, que deixa a evidência no `entrega.md`.
+- `fechar-demanda` passa o fechamento pelo `redator` antes de mostrar, e depois do OK chama
+  `capturar-conhecimento` e, no trilho longo, `capturar-valor`.
+- `capturar-valor` passa pelo `auditor-valor` antes de gravar o consolidado.
+- `reporte-semana` passa o e-mail pelo `redator` e encadeia `planejar-semana`.
+- `ata-reuniao` passa pelo `redator` a versão que vai para outra pessoa.
+- `registrar-incidente` termina com o aprendizado no baú, pela `capturar-conhecimento`.
+- `auditar-performance` chama o `auditor-pbi` no modo de diagnóstico.
+- `publicar` chama o `seguranca` antes de tornar um repositório público ou de subir uma leva grande.
+- Mudança na estrutura do caderno termina com o `curador`, recebendo a saída do
+  `checar_caminhos.py` e do `checar_metodo.py`.
+
+## Quando parar e perguntar
+
+- **Nos portões.** GATE 1 e GATE 2 param e esperam o OK. Fora deles, siga sem pedir confirmação à
+  toa.
+- **No que tem efeito colateral.** Commit, push, publicar, mover, apagar e instalar nunca acontecem
+  sozinhos: a skill oferece e espera, e as que fazem isso só rodam por comando.
+- **No que é decisão do usuário.** Escopo, prioridade, arquitetura final, o que arquivar e o que
+  publicar. A sessão apresenta as opções com o custo de cada uma e uma recomendação, e espera.
+- **No que nenhuma fonte responde.** Uma pergunta só, e só se a resposta muda a próxima ação, pela
+  `.claude/rules/estado-da-demanda.md`.
+- **No aviso que não se resolve por cima.** Pull que falhou, trava de commit que bloqueou, barreira
+  de escrita que recusou: pare e mostre. O `--no-verify` é decisão do usuário, nunca do Claude.
