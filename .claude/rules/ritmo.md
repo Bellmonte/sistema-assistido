@@ -53,8 +53,8 @@ dos últimos N dias e a data de modificação dos arquivos da pasta, que a abert
 painel. Demanda com `AGUARDANDO.md` fica de fora, porque o atraso é de outra pessoa, e a com
 `ARQUIVADO.md` já saiu da cobrança. Zero no parâmetro desliga a sonda.
 
-A sonda é aviso, e não cobrança: ela diz o que parou e há quantos dias, e quem decide se a demanda
-volta, espera ou é arquivada é o usuário. Numa máquina recém-clonada a data de modificação é a do
+A sonda só avisa: ela diz o que parou e há quantos dias, e o usuário decide se a demanda volta,
+espera ou é arquivada. Numa máquina recém-clonada a data de modificação é a do
 clone e o log começa vazio, então a sonda só passa a valer depois de N dias de uso.
 
 ## O painel não depende de nada

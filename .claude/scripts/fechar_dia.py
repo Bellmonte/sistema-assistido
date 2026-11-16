@@ -6,8 +6,8 @@ Usado pela skill fechar-dia, em dois tempos:
     python .claude/scripts/fechar_dia.py [AAAA-MM-DD]          rascunho da comparacao, so le
     python .claude/scripts/fechar_dia.py --selar [AAAA-MM-DD]  marca o diario como fechado
 
-O rascunho le o plano do dia (fechamento.plano_do_dia do config, por padrao a daily do proprio dia
-em gerencial/dia/, na secao fechamento.secao_do_plano) e o log bruto do dia, e devolve em
+O rascunho le o plano do dia (fechamento.plano_do_dia do config, por padrao o arquivo do dia em
+gerencial/dia/, na secao fechamento.secao_do_plano, gravada pela planejar-dia) e o log bruto do dia, e devolve em
 markdown: cada item do plano com o rastro que o log tem dele, o que o log mostra fora do plano, e
 os numeros do dia. O rastro e evidencia de que algo foi tocado, e nunca prova de que ficou
 pronto: isso so a pessoa sabe, e e o que a skill pergunta quando falta rastro.

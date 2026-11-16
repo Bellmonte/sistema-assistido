@@ -24,7 +24,8 @@ O que acontece sem ninguém acionar, e como se lê o que ficou registrado. Os ho
   para caminho versionado, e protege `entrada/`, a fonte de migração e o dia fechado.
   Regra completa em `.claude/rules/seguranca.md`.
 - **`abrir_dia.py`** (SessionStart) traz o remoto com `git pull --ff-only` e põe na mesa o que
-  está aberto e que dia ficou sem narrativa. Pull que não passa vira aviso curto, sem travar.
+  está aberto, o que parou, a fila do baú a validar e que dia ficou sem narrativa. Pull que não
+  passa vira aviso curto, sem travar. A sonda e a fila estão na `.claude/rules/ritmo.md`.
 - **`guarda_instrucao.py`** (Stop) segura a resposta que repete um pedido já atendido.
 
 O dia termina com a `fechar-dia`, que compara o plano com o que o log mostra, escreve o

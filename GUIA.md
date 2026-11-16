@@ -19,8 +19,15 @@ seção Começar do README.
 ## Começou o dia
 
 Basta abrir a sessão. O hook de abertura traz o que mudou no remoto (`git pull --ff-only`) e põe
-na mesa as demandas abertas, as que esperam terceiro e os dias que ficaram sem narrativa. O mesmo
-retrato fica em `PAINEL.md`, na raiz, para olhar fora da conversa.
+na mesa as demandas abertas, as que esperam terceiro, as que pararam sem escrita há alguns dias, as
+notas do baú que esperam a sua validação e os dias que ficaram sem narrativa. O mesmo retrato fica
+em `PAINEL.md`, na raiz, em markdown puro, para olhar fora da conversa em qualquer editor.
+
+Diga "bom dia" ou "onde paramos" para o briefing: prazo que vence, o próximo passo que o último
+fechamento deixou, o que parou e o que escorregou de plano em plano. Ele não escolhe por você. Para
+isso, diga "planeja meu dia": a `planejar-dia` propõe até três prioridades com o motivo de cada
+uma, diz o que fica de fora, marca quantas vezes seguidas uma prioridade já voltou e espera o seu
+OK. Na terceira volta ela pergunta se corta, quebra menor ou muda de dono.
 
 Se a abertura avisar que o pull não passou, pare antes de mexer em arquivo e peça "me mostra o
 que está pendente no git". Quase sempre é trabalho desta máquina que ainda não subiu, ou falta de
@@ -67,8 +74,10 @@ diário do dia.
 ## Aprendi algo que vale guardar
 
 Diga "anota que..." ou "guarda isso". A `capturar-conhecimento` procura antes se a nota já existe,
-guarda no lugar certo do baú e responde com o caminho. Se o que você disse contradiz algo
-registrado, as duas versões ficam escritas com data e a nota sai marcada para você decidir.
+guarda no lugar certo do baú e responde com o caminho, sem parar a conversa. A nota nasce com
+`status: pendente`, e se o que você disse contradiz algo registrado, as duas versões ficam escritas
+com data. A fila aparece na abertura e no painel; quando tiver um minuto, diga "valida o baú" e
+decida nota por nota.
 
 ## Quero publicar o que foi feito
 
@@ -87,7 +96,8 @@ devolve tudo ao painel.
 
 Cada agente revisa em contexto isolado, aponta e não conserta. "Revisa esse texto antes de eu
 mandar" chama o `redator`. "Posso subir isso?" chama o `seguranca`. "Isso está pronto?" chama o
-`qa`, que confere o critério item a item. "Revisa o caderno" chama o `curador`. "Isso dá trabalho
+`qa`, que confere o critério item a item. "Revisa o caderno" chama o `curador`, e a rodada
+completa, com a contagem dos achados e a correção do que você aprovar, é a `/revisar-sistema`. "Isso dá trabalho
 toda vez" chama o `kaizen`, que propõe skill, agente, hook, regra ou nada, sempre com a contagem
 de vezes que o atrito apareceu. Cada um guarda o que aprendeu em `.claude/agent-memory/`, que viaja
 com o git. Quem decide o que entra é você.
@@ -95,8 +105,30 @@ com o git. Quem decide o que entra é você.
 ## Fim da semana
 
 Diga "monta o reporte da semana". A `reporte-semana` gera a página da semana em PDF, com o e-mail
-para o gestor, e encadeia a `planejar-semana`, que monta a grade da semana seguinte e já deixa o
-"Hoje" de cada daily preparado.
+para o gestor. Quem trabalha em sprint pode ligar `ritmo.grade_semanal` no `sistema/config.json`, e
+aí ela encadeia a `planejar-semana`, que monta a grade da semana seguinte.
+
+## Quero a revisão semanal rodando sozinha
+
+O `.claude/scripts/revisao_semanal.py` confere o caderno, compara com a semana anterior e grava um
+relatório em `gerencial/revisao/AAAA-MM-DD-semanal.md`. Ele nunca altera conteúdo: não move, não
+apaga, não corrige, não commita e não faz pull. O que ele apontar, você leva para a
+`/revisar-sistema` quando quiser. Para agendar, troque `<caminho-do-caderno>` pela pasta do caderno.
+
+No Windows, pelo Agendador de Tarefas, toda sexta às 17h:
+
+```bat
+schtasks /Create /SC WEEKLY /D FRI /ST 17:00 /TN "caderno-revisao-semanal" /TR "python <caminho-do-caderno>\.claude\scripts\revisao_semanal.py"
+```
+
+No Linux ou no Mac, com `crontab -e`:
+
+```
+0 17 * * 5 cd <caminho-do-caderno> && python3 .claude/scripts/revisao_semanal.py
+```
+
+O script acha o caderno pela própria pasta, então não importa de onde o agendador o chama. Para
+rodar na hora, sem agendar, basta o mesmo comando no terminal.
 
 ## O sistema não registrou alguma coisa
 
@@ -158,7 +190,8 @@ o que falta".
 
 | Quando | O que acontece | Quem faz |
 |---|---|---|
-| ao abrir a sessão | pull do remoto, demandas abertas e esperas na mesa, `PAINEL.md` regravado | `abrir_dia.py` |
+| ao abrir a sessão | pull do remoto, demandas abertas, esperas, paradas e fila do baú na mesa, `PAINEL.md` regravado | `abrir_dia.py` |
+| toda semana, se agendado | confere o caderno e grava o relatório, sem alterar conteúdo | `revisao_semanal.py` |
 | a cada pedido | a hora e um trecho curto já mascarado no log de pedidos | `log_pedido.py` |
 | antes de cada escrita | barra segredo e dado pessoal indo para o git, e protege `entrada/` e o dia fechado | `guarda_escrita.py` |
 | a cada escrita de arquivo | uma linha no log do dia, com demanda e etapa da esteira, inclusive o que um script gravou | `log_acao.py` |
@@ -175,11 +208,14 @@ o que falta".
 | "abre essa demanda" | `abrir-demanda` |
 | "analisa a demanda" | `analisar-especificacao` |
 | "fecha a demanda" | `fechar-demanda`, com `capturar-conhecimento` e `capturar-valor` |
+| "bom dia", "onde paramos" | `briefing` |
+| "planeja meu dia" | `planejar-dia` |
 | "faz a ata" | `ata-reuniao` |
-| "anota que..." | `capturar-conhecimento` |
+| "anota que...", "valida o baú" | `capturar-conhecimento` |
 | "monta a daily" | `reporte-dia` |
 | "fecha o dia" | `fechar-dia`, só por comando |
-| "monta o reporte da semana" | `reporte-semana`, com `planejar-semana` |
+| "monta o reporte da semana" | `reporte-semana`, com `planejar-semana` se a grade estiver ligada |
+| "revisa o sistema" | `revisar-sistema`, só por comando |
 | "publica" | `publicar`, só por comando |
 | "onde parei na X" | `estado_demanda.py` |
 | "revisa esse texto", "posso subir isso?", "isso está pronto?" | agentes `redator`, `seguranca`, `qa` |
@@ -190,7 +226,8 @@ o que falta".
 
 1. Você abre o Claude Code na pasta do caderno, e a abertura traz o remoto e mostra o que está
    aberto.
-2. Pede a daily e cola o bloco no grupo do time.
+2. Pede o briefing, aprova as três prioridades que a `planejar-dia` propõe e, se o time faz daily,
+   pede a daily e cola o bloco no grupo.
 3. Chega um chamado: você cola o texto, a demanda nasce com o trilho escolhido, e a análise para
    no portão esperando o seu OK.
 4. Você constrói com o Claude na frente certa, e o auditor da frente dá a segunda opinião.
@@ -199,7 +236,7 @@ o que falta".
 7. Pede para publicar, confere a lista do que vai entrar e dá o OK.
 8. Ao longo do dia, o diário ganha sozinho a seção "Registro automático". Ao encerrar, se a
    narrativa ficou vazia, o hook lembra uma vez e o Claude escreve a partir do log.
-9. Você diz "fecha o dia": o fechamento compara a daily com o que o log mostra, escreve a diferença
+9. Você diz "fecha o dia": o fechamento compara o plano do dia com o que o log mostra, escreve a diferença
    e o próximo passo, e sela o dia, que não muda mais.
 
 ## Onde as coisas ficam
@@ -209,8 +246,8 @@ o que falta".
 | `demandas/` | o trabalho, uma pasta por demanda |
 | `diario/` | a narrativa de cada dia, com a seção "Registro automático" escrita sozinha; o log bruto mora em `local/.log/`, fora do git |
 | `conhecimento/` | o baú: padrões, modelos, runbooks, decisões e referências |
-| `gerencial/` | daily, semana, prontuário dos objetos, valor e reuniões |
+| `gerencial/` | plano e daily do dia, briefing, revisão, semana, prontuário dos objetos, valor e reuniões |
 | `contexto/` | empresa, glossário, stack e método |
 | `local/` | material bruto recebido, fora do git |
-| `sistema/` | configuração, a fronteira da ferramenta e o painel do Obsidian |
+| `sistema/` | configuração e a fronteira da ferramenta |
 | `.claude/` | skills, agentes, regras por tema, hooks, scripts e a memória dos agentes |

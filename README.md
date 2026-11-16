@@ -152,16 +152,19 @@ e o guia de uso pelo terminal em
 | `abrir-demanda` | criar a pasta, gravar o SLA e decidir o trilho |
 | `analisar-especificacao` | confrontar o pedido com a realidade técnica (GATE 1) |
 | `fechar-demanda` | fechamento no peso do trilho, prontuário do objeto, captura de conhecimento e valor |
-| `capturar-conhecimento` | destilar o aprendizado para o baú |
+| `capturar-conhecimento` | destilar o aprendizado para o baú, com a nota pendente até você validar |
 | `capturar-valor` | registrar o valor entregue e atualizar o consolidado |
 | `publicar` | commit e push revisados: lista, sinaliza o suspeito e espera o OK. Só por comando |
 | `registrar-incidente` | transformar uma quebra em registro rastreável e aprendizado |
 | `reconciliar-bases` | isolar as linhas que fazem duas bases não baterem |
 | `ata-reuniao` | ata a partir das anotações da reunião, com o conhecimento espalhado pelo caderno |
 | `gerar-mockup-validacao` | mockup HTML para validar uma solução visual ou estrutural |
+| `briefing` | o contexto do dia sem priorizar: prazo, onde parou, o que está parado e o que escorregou |
+| `planejar-dia` | até três prioridades com motivo, o que fica de fora e o contador do que escorregou |
 | `reporte-dia` | a daily, derivada do log e do diário |
 | `reporte-semana` | a one-page da semana em PDF, com o e-mail para o gestor |
-| `planejar-semana` | o calendário da próxima semana, equilibrando as frentes |
+| `planejar-semana` | opcional, para quem trabalha em sprint: a grade dia a dia da próxima semana |
+| `revisar-sistema` | a rodada de manutenção com o curador, a contagem dos achados e a correção aprovada. Só por comando |
 
 **Agentes do núcleo.** Cada um roda em contexto isolado, aponta e não conserta, e guarda o que
 aprendeu na própria memória em `.claude/agent-memory/`, versionada:
@@ -171,7 +174,7 @@ aprendeu na própria memória em `.claude/agent-memory/`, versionada:
 | `redator` | o texto que sai para outra pessoa, na régua de escrita e no tom do leitor |
 | `seguranca` | segredo, dado pessoal e terceiro antes de qualquer coisa sair |
 | `qa` | o veredito de pronto contra o critério escrito, item a item |
-| `curador` | organização do caderno, caminho quebrado e regra fora do lugar |
+| `curador` | organização do caderno, com cada achado numa classe e o repetido três vezes virando decisão |
 | `kaizen` | o atrito do próprio sistema, com a primitiva certa e a contagem que a justifica |
 | `auditor-valor` | as alegações de valor antes de entrarem no consolidado |
 

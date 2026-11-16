@@ -61,7 +61,7 @@
   },
 
   "fechamento": {
-    "_leia_me": "O fechamento do dia (skill fechar-dia e .claude/scripts/fechar_dia.py). plano_do_dia é onde mora o plano que o fechamento compara com o que o log mostra, com {data} no lugar de AAAA-MM-DD; o padrão é a daily do próprio dia, gravada pela reporte-dia. secao_do_plano é o título da seção dentro dele que lista o plano. Depois de fechado, o diário do dia ganha fechado: true no frontmatter e a barreira não deixa reescrevê-lo.",
+    "_leia_me": "O fechamento do dia (skill fechar-dia e .claude/scripts/fechar_dia.py). plano_do_dia é onde mora o plano que o fechamento compara com o que o log mostra, com {data} no lugar de AAAA-MM-DD; o padrão é o arquivo do dia em gerencial/dia/, onde a planejar-dia grava as prioridades e a reporte-dia grava a daily. secao_do_plano é o título da seção dentro dele que lista o plano; vale primeiro a seção em markdown, e sem ela o título do bloco da daily. Depois de fechado, o diário do dia ganha fechado: true no frontmatter e a barreira não deixa reescrevê-lo.",
     "plano_do_dia": "gerencial/dia/{data}.md",
     "secao_do_plano": "Hoje"
   },

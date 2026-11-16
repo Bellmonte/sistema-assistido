@@ -1,6 +1,6 @@
 ---
 name: fechar-dia
-description: Fecha o dia comparando o plano com o que o log mostra. Lê o plano do dia (a daily gravada pela reporte-dia, por padrão), confronta com o log automático de escrita e de pedidos, escreve a seção Fechamento no diário com o que foi feito, a diferença para o plano e o próximo passo, e sela o dia com fechado true, que o torna imutável. Disparada só pelo usuário, no fim do dia.
+description: Fecha o dia comparando o plano com o que o log mostra. Lê o plano do dia (a seção Hoje de gerencial/dia/, gravada pela planejar-dia, por padrão), confronta com o log automático de escrita e de pedidos, escreve a seção Fechamento no diário com o que foi feito, a diferença para o plano e o próximo passo, e sela o dia com fechado true, que o torna imutável. Disparada só pelo usuário, no fim do dia.
 disable-model-invocation: true
 ---
 
