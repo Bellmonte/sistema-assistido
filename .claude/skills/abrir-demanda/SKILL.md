@@ -1,6 +1,6 @@
 ---
 name: abrir-demanda
-description: Abre uma demanda nova a partir do material bruto do chamado ou do alinhamento, grava o SLA e decide o trilho (curto, longo ou incidente) pela triagem dos sete sinais. Primeira etapa da esteira. Use antes de analisar-especificacao.
+description: Abre uma demanda nova a partir do material bruto do chamado ou do alinhamento, grava o SLA e decide o trilho (direto, curto ou longo) pela triagem dos sete sinais. Quebra não planejada vai pela registrar-incidente. Primeira etapa da esteira. Use antes de analisar-especificacao.
 ---
 
 # Skill: abrir-demanda (entrada da esteira)

@@ -6,15 +6,19 @@ você acha a frase para dizer ao Claude e o que esperar de volta.
 
 Tudo começa do mesmo jeito: abrir o Claude Code na pasta do caderno. Você fala em linguagem
 natural, e os comandos com barra (`/abrir-demanda`, `/publicar`) são atalhos para quando quiser
-ser direto.
+ser direto. Onde este guia fala em `verificar.cmd` ou `atualizar.cmd`, fora do Windows vale o
+script de mesmo nome em `.claude/scripts/manutencao/`, chamado com `python`.
 
 ## Quero instalar numa máquina nova
 
 No Windows, dê dois cliques no `instalar.cmd`. Ele confere Python, Git e Claude Code, oferece
-instalar o que faltar, liga a trava de segredo no commit, cria a configuração desta máquina e
-termina conferindo tudo. Se algum passo falhar, abra o Claude Code na pasta e diga em qual foi,
-por exemplo "o instalar.cmd falhou no passo 2". No Linux e no Mac, siga o passo a passo manual da
-seção Começar do README.
+instalar pelo `winget` o Python e o Git que faltarem, liga a trava de segredo no commit, cria a
+configuração desta máquina, copia a persona global para `~/.claude/CLAUDE.md` quando ela ainda não
+existe e termina conferindo tudo. Depois, troque os campos entre `<>` dessa persona pelo seu nome e
+pelo seu jeito de trabalhar. Se algum passo falhar, abra o Claude Code na pasta e diga em qual foi,
+por exemplo "o instalar.cmd falhou no passo 2". No Linux e no Mac, siga o caminho manual da seção
+Começar do README. Para levar o trabalho de uma máquina para outra, o passo a passo está em
+`conhecimento/runbooks/processo_instalar_maquina_nova.md`.
 
 ## Começou o dia
 
@@ -23,15 +27,15 @@ na mesa as demandas abertas, as que esperam terceiro, as que pararam sem escrita
 notas do baú que esperam a sua validação e os dias que ficaram sem narrativa. O mesmo retrato fica
 em `PAINEL.md`, na raiz, em markdown puro, para olhar fora da conversa em qualquer editor.
 
+Se a abertura avisar que o pull não passou, pare antes de mexer em arquivo e peça "me mostra o
+que está pendente no git". Quase sempre é trabalho desta máquina que ainda não subiu, ou falta de
+rede.
+
 Diga "bom dia" ou "onde paramos" para o briefing: prazo que vence, o próximo passo que o último
 fechamento deixou, o que parou e o que escorregou de plano em plano. Ele não escolhe por você. Para
 isso, diga "planeja meu dia": a `planejar-dia` propõe até três prioridades com o motivo de cada
 uma, diz o que fica de fora, marca quantas vezes seguidas uma prioridade já voltou e espera o seu
 OK. Na terceira volta ela pergunta se corta, quebra menor ou muda de dono.
-
-Se a abertura avisar que o pull não passou, pare antes de mexer em arquivo e peça "me mostra o
-que está pendente no git". Quase sempre é trabalho desta máquina que ainda não subiu, ou falta de
-rede.
 
 Para a daily, diga "monta a daily". A `reporte-dia` lê o log automático e o diário e devolve um
 bloco pronto para colar.
@@ -39,8 +43,11 @@ bloco pronto para colar.
 ## Chegou uma demanda
 
 Cole o texto do chamado, do e-mail ou da conversa e diga "abre essa demanda", ou use
-`/abrir-demanda`. O Claude cria a pasta, grava o prazo e escolhe o trilho (direto, curto, longo ou
-incidente), sempre dizendo o motivo. Se discordar do trilho, diga qual prefere e ele troca.
+`/abrir-demanda`. O Claude cria a pasta, grava o prazo e escolhe o trilho (direto, curto ou
+longo), sempre dizendo o motivo. Se discordar do trilho, diga qual prefere e ele troca. Se o que
+chegou é uma quebra, como carga que falhou ou painel fora do ar, diga o que quebrou ("a carga
+falhou", "o painel caiu"): a `registrar-incidente` abre a demanda no trilho de incidente, com
+relato, causa raiz e prevenção.
 
 Material que veio junto (planilha, PDF, print) vai para `local/<demanda>/`, fora do git. O
 registro da demanda cita o caminho, e o conteúdo nunca sai da máquina.
@@ -55,8 +62,8 @@ documentado ou a pergunta que falta responder. Nada é construído antes do seu 
 
 Diga "onde parei na TSK-1042" ou "o que falta na TSK-1042". O Claude roda o
 `.claude/scripts/estado_demanda.py`, que junta os documentos da pasta, os marcadores, as caixas
-marcadas, o log do dia e os commits, e responde pelas fontes, sem pedir que você conte. Ele só
-pergunta o que nenhuma fonte responde.
+marcadas, o log das últimas duas semanas e os commits, e responde pelas fontes, sem pedir que você
+conte. Ele só pergunta o que nenhuma fonte responde.
 
 ## Terminei, quero validar e fechar
 
@@ -81,9 +88,9 @@ decida nota por nota.
 
 ## Quero publicar o que foi feito
 
-Diga "publica" ou use `/publicar`. Ela só roda quando você pede. Antes de qualquer commit, lista o
-que mudou, aponta o que tem cara de segredo ou de dado bruto, adiciona arquivo por arquivo e
-espera o seu OK. Push forçado é negado de qualquer jeito.
+Use `/publicar`. Ela nunca dispara sozinha, e por isso o caminho é o comando com barra. Antes de
+qualquer commit, lista o que mudou, aponta o que tem cara de segredo ou de dado bruto, adiciona
+arquivo por arquivo e espera o seu OK. Push forçado é negado de qualquer jeito.
 
 ## Uma demanda travou, ou parou de fazer sentido
 
@@ -97,10 +104,10 @@ devolve tudo ao painel.
 Cada agente revisa em contexto isolado, aponta e não conserta. "Revisa esse texto antes de eu
 mandar" chama o `redator`. "Posso subir isso?" chama o `seguranca`. "Isso está pronto?" chama o
 `qa`, que confere o critério item a item. "Revisa o caderno" chama o `curador`, e a rodada
-completa, com a contagem dos achados e a correção do que você aprovar, é a `/revisar-sistema`. "Isso dá trabalho
-toda vez" chama o `kaizen`, que propõe skill, agente, hook, regra ou nada, sempre com a contagem
-de vezes que o atrito apareceu. Cada um guarda o que aprendeu em `.claude/agent-memory/`, que viaja
-com o git. Quem decide o que entra é você.
+completa, com a contagem dos achados e a correção do que você aprovar, é a `/revisar-sistema`, que
+nunca dispara sozinha. "Isso dá trabalho toda vez" chama o `kaizen`, que propõe skill, agente,
+hook, regra ou nada, sempre com a contagem de vezes que o atrito apareceu. Cada um guarda o que
+aprendeu em `.claude/agent-memory/`, que viaja com o git. Quem decide o que entra é você.
 
 ## Fim da semana
 
@@ -134,9 +141,12 @@ rodar na hora, sem agendar, basta o mesmo comando no terminal.
 
 O log automático (`local/.log/`) registra escrita feita pelas ferramentas de edição, por comando
 de shell e, depois de cada comando, o que um script gravou nas pastas do caderno, achado pela data
-de modificação. Fica de fora o que acontece no repositório de código com caminho montado dentro do
-script, e o que uma ferramenta externa grava sem passar pelo Claude. O limite está descrito em
-`conhecimento/decisoes/log_automatico_nao_ve_escrita_por_script.md`. Quando acontecer, diga
+de modificação. Ficam de fora a escrita no repositório de código com o caminho montado dentro do
+script, a mudança feita por um servidor MCP (como o do Power BI, que altera o modelo direto no
+Desktop) e o que uma ferramenta externa grava sem passar pelo Claude. Nesses dias a daily sai mais
+magra que o trabalho, e o diário narrado vira a fonte principal. Os limites estão descritos em
+`conhecimento/decisoes/log_automatico_nao_ve_escrita_por_script.md` e em
+`conhecimento/decisoes/log_cobre_write_edit_e_nao_ve_mcp_nem_script.md`. Quando acontecer, diga
 "registra no diário o que eu fiz em X" e o Claude escreve a narrativa à mão.
 
 Se o painel parece velho, feche e abra a sessão: ele é regravado a cada abertura. Se o lembrete
@@ -161,12 +171,13 @@ A barreira também recusa mexer no que já entrou em `entrada/`, na pasta de ond
 
 ## Quero atualizar a ferramenta
 
-Dê dois cliques no `atualizar.cmd`. Ele busca a versão nova do modelo (no remoto `upstream`, se
-você tiver um, ou no GitHub), mostra o plano e pede confirmação. A troca respeita a fronteira
-declarada em `sistema/ferramenta.json`: skills, agentes, hooks e scripts do modelo são trocados,
-depois de um backup em `local/backup-ferramenta/`, e o seu conteúdo nunca é tocado. `CLAUDE.md`,
-`README.md` e `sistema/config.json` ficam como você deixou, com a versão nova ao lado como `.novo`.
-Para trazer o que interessa, diga "compara o CLAUDE.md com o CLAUDE.md.novo".
+Dê dois cliques no `atualizar.cmd`. Ele busca a versão nova no repositório original (no remoto
+`upstream`, se você tiver um, ou no GitHub), mostra o plano e pede confirmação. A troca respeita a
+fronteira declarada em `sistema/ferramenta.json`: skills, agentes, hooks e scripts que vêm do
+repositório original são trocados, depois de um backup em `local/backup-ferramenta/`, e o seu
+conteúdo nunca perde nada. `CLAUDE.md`, `README.md` e `sistema/config.json` ficam como você
+deixou, com a versão nova ao lado como `.novo`. Para trazer o que interessa, diga "compara o
+CLAUDE.md com o CLAUDE.md.novo".
 
 Nada é commitado na atualização. Confira com `git status` e publique quando estiver satisfeito.
 Para só ver o que mudaria, rode `atualizar.cmd --simular`.
@@ -180,19 +191,20 @@ Power BI está ligada. O que é só desta máquina, como o caminho do repositór
 
 ## Quero ligar um módulo opcional
 
-Alguns recursos vêm desligados porque servem só a parte das pessoas: iniciativas com limite de
+Alguns recursos vêm desligados porque só uma parte das pessoas usa: iniciativas com limite de
 trabalho em andamento e o fechamento delas com pausa, reporte de horas do mês, BPMN, conversão para
 PDF, infográfico e o agente `cientista`. O alerta de prazo já vem ligado. Para ligar um deles, abra
 o `sistema/config.json`, ache o módulo na seção `modulos` e troque `ligado` para `true`. Depois rode
 o `verificar.cmd`, que confirma o que ficou ligado e avisa se faltar arquivo ou dependência. A partir
 daí, é só pedir em linguagem natural: "tive uma ideia", "fecha as horas do mês", "desenha esse
-processo", "gera o PDF". O que cada módulo faz está em `.claude/rules/modulos.md`.
+processo", "gera o PDF". A exceção é o fechamento de iniciativa, que vai por `/fechar-iniciativa` e
+nunca dispara sozinho. O que cada módulo faz está em `.claude/rules/modulos.md`.
 
 ## Alguma coisa deu errado e não sei o quê
 
-Rode o `verificar.cmd`. Ele só lê e devolve, item a item, OK ou FALTA com o comando de correção.
-Se ainda assim não ficar claro, abra o Claude Code na pasta e diga "roda o verificar e me explica
-o que falta".
+Rode o `verificar.cmd`. Ele só lê e devolve, item a item, OK, FALTA ou AVISO, com o comando de
+correção ao lado. Se ainda assim não ficar claro, abra o Claude Code na pasta e diga "roda o
+verificar e me explica o que falta".
 
 ## Rotinas
 
@@ -204,19 +216,20 @@ o que falta".
 | ao abrir a sessão | o aviso de cada módulo ligado: prazo perto ou vencido, vaga de iniciativas | `avisos_modulos.py` |
 | toda semana, se agendado | confere o caderno e grava o relatório, sem alterar conteúdo | `revisao_semanal.py` |
 | a cada pedido | a hora e um trecho curto já mascarado no log de pedidos | `log_pedido.py` |
-| antes de cada escrita | barra segredo e dado pessoal indo para o git, e protege `entrada/` e o dia fechado | `guarda_escrita.py` |
+| antes de cada escrita | barra segredo e dado pessoal indo para o git, e protege `entrada/`, a pasta de migração e o dia fechado | `guarda_escrita.py` |
 | a cada escrita de arquivo | uma linha no log do dia, com demanda e etapa da esteira, inclusive o que um script gravou | `log_acao.py` |
 | ao fim de cada resposta | refaz a seção "Registro automático" do diário do dia | `registrar_dia.py` |
-| ao fim de cada resposta | segura a tabela de passos que pede algo que já está no disco | `guarda_instrucao.py` |
+| ao fim de cada resposta | segura a tabela de passos que pede ao usuário um arquivo que já está no disco | `guarda_instrucao.py` |
 | ao encerrar a sessão | cobra a narrativa do dia, uma vez, se houve trabalho e só existe a seção gerada | `cobrar_diario.py` |
 | ao escrever DAX, M ou relatório do Power BI | confere formatação e estrutura antes de seguir | `valida_formatacao.py`, `valida_pbir.py` |
 | a cada commit | barra segredo, dado pessoal, tipo de arquivo sensível e área local no staging | `.githooks/pre-commit` |
 
-### O que roda sob comando
+### O que roda quando você pede
 
 | Você diz | Roda |
 |---|---|
 | "abre essa demanda" | `abrir-demanda` |
+| "a carga falhou", "o painel caiu" | `registrar-incidente` |
 | "analisa a demanda" | `analisar-especificacao` |
 | "fecha a demanda" | `fechar-demanda`, com `capturar-conhecimento` e `capturar-valor` |
 | "bom dia", "onde paramos" | `briefing` |
@@ -224,10 +237,10 @@ o que falta".
 | "faz a ata" | `ata-reuniao` |
 | "anota que...", "valida o baú" | `capturar-conhecimento` |
 | "monta a daily" | `reporte-dia` |
-| "fecha o dia" | `fechar-dia`, só por comando |
+| `/fechar-dia` | `fechar-dia`, que nunca dispara sozinha |
 | "monta o reporte da semana" | `reporte-semana`, com `planejar-semana` se a grade estiver ligada |
-| "revisa o sistema" | `revisar-sistema`, só por comando |
-| "publica" | `publicar`, só por comando |
+| `/revisar-sistema` | `revisar-sistema`, que nunca dispara sozinha |
+| `/publicar` | `publicar`, que nunca dispara sozinha |
 | "onde parei na X" | `estado_demanda.py` |
 | "revisa esse texto", "posso subir isso?", "isso está pronto?" | agentes `redator`, `seguranca`, `qa` |
 | "revisa o caderno", "isso dá trabalho toda vez" | agentes `curador`, `kaizen` |
@@ -237,28 +250,22 @@ o que falta".
 
 1. Você abre o Claude Code na pasta do caderno, e a abertura traz o remoto e mostra o que está
    aberto.
-2. Pede o briefing, aprova as três prioridades que a `planejar-dia` propõe e, se o time faz daily,
+2. Pede o briefing, aprova as prioridades que a `planejar-dia` propõe e, se o time faz daily,
    pede a daily e cola o bloco no grupo.
 3. Chega um chamado: você cola o texto, a demanda nasce com o trilho escolhido, e a análise para
    no portão esperando o seu OK.
 4. Você constrói com o Claude na frente certa, e o auditor da frente dá a segunda opinião.
 5. Depois de uma reunião, cola as anotações e a ata sai pronta, com o conhecimento espalhado.
 6. Valida no ambiente, fecha a demanda e o aprendizado vai para o baú sem você pedir.
-7. Pede para publicar, confere a lista do que vai entrar e dá o OK.
+7. Roda `/publicar`, confere a lista do que vai entrar e dá o OK.
 8. Ao longo do dia, o diário ganha sozinho a seção "Registro automático". Ao encerrar, se a
    narrativa ficou vazia, o hook lembra uma vez e o Claude escreve a partir do log.
-9. Você diz "fecha o dia": o fechamento compara o plano do dia com o que o log mostra, escreve a diferença
-   e o próximo passo, e sela o dia, que não muda mais.
+9. Você roda `/fechar-dia`: o fechamento compara o plano do dia com o que o log mostra, escreve a
+   diferença e o próximo passo, e sela o dia, que não muda mais.
 
 ## Onde as coisas ficam
 
-| Pasta | O que guarda |
-|---|---|
-| `demandas/` | o trabalho, uma pasta por demanda |
-| `diario/` | a narrativa de cada dia, com a seção "Registro automático" escrita sozinha; o log bruto mora em `local/.log/`, fora do git |
-| `conhecimento/` | o baú: padrões, modelos, runbooks, decisões e referências |
-| `gerencial/` | plano e daily do dia, briefing, revisão, semana, prontuário dos objetos, valor e reuniões |
-| `contexto/` | empresa, glossário, stack e método |
-| `local/` | material bruto recebido, fora do git |
-| `sistema/` | configuração e a fronteira da ferramenta |
-| `.claude/` | skills, agentes, regras por tema, hooks, scripts e a memória dos agentes |
+O mapa completo das pastas está na [Estrutura do README](README.md#estrutura). Três delas pedem
+cuidado porque não se comportam como as outras: `entrada/` guarda o que chega de fora exatamente
+como chegou, `local/` guarda o material bruto e o log, fora do git, e `espelho/` guarda a cópia de
+leitura dos ambientes, também fora do git.

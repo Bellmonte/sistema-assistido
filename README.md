@@ -2,9 +2,9 @@
 
 Um sistema de trabalho com Claude Code para quem vive de demanda: chamado, task de sprint,
 projeto de BI, incidente. Ele conduz cada demanda do pedido até a entrega, registra sozinho o que
-foi feito, guarda o que se aprendeu e mostra o que aquilo valeu. Tudo mora num repositório git que
-também é um cofre Obsidian, e as ferramentas (skills, agentes e hooks) vêm junto em `.claude/`.
-Trocar de máquina é clonar.
+foi feito, guarda o que se aprendeu e mostra o que aquilo valeu. Tudo mora num repositório git, que
+o sistema chama de caderno e que também abre como cofre do Obsidian, e as ferramentas (skills,
+agentes e hooks) vêm junto em `.claude/`. Trocar de máquina é clonar e rodar o instalador.
 
 Nasceu do uso diário de um analista de dados ao longo de centenas de demandas reais, e foi
 generalizado para servir a qualquer pessoa ou time.
@@ -20,15 +20,16 @@ um método, cada sessão começa do zero e cada demanda é documentada de um jei
 
 **Conduz a demanda por uma esteira com dois portões.** A abertura passa o pedido por sete sinais
 objetivos e escolhe o trilho. A análise confronta o pedido com a realidade técnica e para no
-primeiro portão antes de qualquer construção. A validação no ambiente real é o segundo portão,
-antes de fechar.
+primeiro portão, o GATE 1, antes de qualquer construção. A validação no ambiente real é o segundo
+portão, o GATE 2, antes de fechar.
 
 ```
 abrir-demanda → analisar-especificacao [GATE 1] → frente de desenvolvimento → auditor
              → validação [GATE 2] → fechar-demanda → capturar-conhecimento + capturar-valor → publicar
 ```
 
-**Documenta na proporção do trabalho.** O trilho é escolhido na abertura, com o motivo à vista:
+**Documenta na proporção do trabalho.** Cada trilho tem o seu conjunto de documentos, e o incidente
+entra por fora da abertura, pela `registrar-incidente`:
 
 | Trilho | Quando | Documentos |
 |---|---|---|
@@ -39,18 +40,9 @@ abrir-demanda → analisar-especificacao [GATE 1] → frente de desenvolvimento 
 
 **Registra sem ninguém lembrar.** Os hooks gravam cada escrita de arquivo num log diário, cobram a
 narrativa do dia antes de a sessão terminar e põem na mesa, ao abrir, o que está aberto e o que
-ficou sem registro. A daily e a semanal são derivadas desse log, e por isso saem completas mesmo
-depois de dias sem ninguém rodar nada.
-
-| Hook | Quando | O que faz |
-|---|---|---|
-| `log_acao.py` | a cada escrita de arquivo | grava em `local/.log/AAAA-MM-DD.jsonl`, com etapa e demanda, inclusive o que um script gravou sem dizer o caminho |
-| `log_pedido.py` | a cada pedido | anota a hora e um trecho curto já mascarado, para o dia saber o que foi conversa |
-| `registrar_dia.py` | ao encerrar cada resposta | escreve sozinho a seção "Registro automático" do diário, sem tocar no texto escrito à mão |
-| `cobrar_diario.py` | ao encerrar a sessão | não deixa terminar com trabalho feito e sem narrativa |
-| `guarda_escrita.py` | antes de cada escrita | segura segredo e dado pessoal indo para o git, e protege `entrada/`, a fonte de migração e o dia fechado |
-| `abrir_dia.py` | ao abrir a sessão | traz o remoto (`git pull --ff-only`) e mostra demandas abertas, esperas e dias sem narrativa |
-| `guarda_instrucao.py` | ao encerrar cada resposta | segura a resposta que repete um pedido já atendido |
+ficou sem registro. A daily e a semanal são derivadas desse log e do diário, e por isso saem
+montadas mesmo depois de dias sem ninguém rodar nada. A lista de cada hook, com o momento em que
+roda, está na seção [Rotinas do GUIA](GUIA.md#rotinas).
 
 **Aprende e mede.** Todo fechamento passa o aprendizado reaproveitável para o baú
 (`conhecimento/`), acrescenta uma linha no prontuário do objeto tocado (`gerencial/objetos/`) e
@@ -77,25 +69,19 @@ Depois disso há dois caminhos, e os dois chegam no mesmo lugar.
 
 ### No Windows: duplo clique
 
-Três arquivos na raiz fazem o trabalho de instalação e manutenção, com passos numerados e
-diagnóstico em português. O instalador é só para Windows; no Linux e no Mac, o caminho é o manual,
-logo abaixo.
+Três arquivos na raiz cuidam da instalação e da manutenção, com passos numerados e diagnóstico em
+português. No Linux e no Mac eles não rodam, e o caminho é o manual, logo abaixo.
 
 | Arquivo | O que faz |
 |---|---|
-| `instalar.cmd` | confere Python, Git e Claude Code e oferece instalar pelo `winget` o que faltar, liga a trava de segredo, cria a configuração desta máquina, copia a persona global se ela não existir e termina conferindo tudo |
+| `instalar.cmd` | confere Python, Git e Claude Code, oferece instalar pelo `winget` o Python e o Git que faltarem e mostra o comando de instalação do Claude Code, liga a trava de segredo, cria a configuração desta máquina, copia a persona global se ela não existir e termina conferindo tudo |
 | `verificar.cmd` | só lê: devolve OK, FALTA ou AVISO para cada item, com o comando de correção ao lado, e roda a bateria de teste dos hooks |
 | `atualizar.cmd` | traz a versão nova da ferramenta, do remoto `upstream` ou do GitHub, com backup datado, trocando só o que é ferramenta e preservando o seu conteúdo e a sua configuração |
 
 Se algum passo falhar, abra o Claude Code na pasta e diga em qual foi, por exemplo "o
-instalar.cmd falhou no passo 2". Ele lê os scripts e resolve com você. Feito isso, siga do passo 4
+instalar.cmd falhou no passo 2". Ele lê os scripts e resolve com você. Terminada a instalação,
+troque os campos entre `<>` da persona que ela copiou para `~/.claude/CLAUDE.md` e siga do passo 4
 abaixo.
-
-A fronteira entre ferramenta e conteúdo está escrita em `sistema/ferramenta.json`, e é ela que
-deixa atualizar sem medo: skills, agentes, hooks e scripts do modelo são trocados; `demandas/`,
-`diario/`, `conhecimento/`, `gerencial/`, `contexto/` e `local/` nunca são tocados; `CLAUDE.md`,
-`README.md` e `sistema/config.json` ficam como você deixou, com a versão nova ao lado como `.novo`.
-Skill ou hook que você mesmo criou fica de fora da lista e também não é tocado.
 
 ### Em qualquer sistema: o caminho manual
 
@@ -109,20 +95,16 @@ git config core.hooksPath .githooks
 ```
 
 **3. Copie a persona global.** Edite `conhecimento/modelos/CLAUDE-global.md` com o seu nome e o seu
-jeito de trabalhar, e copie para `~/.claude/CLAUDE.md`. Ela vale em todo projeto; o `CLAUDE.md`
-da raiz vale só aqui.
+jeito de trabalhar, e copie para `~/.claude/CLAUDE.md`, ou junte com o que já estiver lá, se você
+tiver um. Ela vale em todo projeto; o `CLAUDE.md` da raiz vale só aqui.
 
 **4. Conte ao caderno onde você está.** Preencha `contexto/empresa.md`, `stack.md`, `metodo.md` e
 `glossario.md`. Pode ser aos poucos: o caderno usa o que estiver lá.
 
 **5. (Opcional) Aponte o repositório de código.** Se o trabalho acontece em outro repositório
 (dashboards, aplicação), copie `sistema/config.local.exemplo.json` para `sistema/config.local.json`
-(fora do git) e ponha o caminho dele em `registro.repo_trabalho`. O log passa a cobrir os dois. A
-variável `CADERNO_REPO_TRABALHO` continua aceita para quem já usava assim.
-
-Os demais parâmetros (dias até uma demanda contar como esquecida, nomes das gavetas, pull na
-abertura, frentes ligadas) ficam em `sistema/config.json`, com a explicação de cada seção no
-próprio arquivo. O [GUIA.md](GUIA.md) diz o que fazer em cada situação do dia a dia.
+(fora do git, e no Windows o instalador já o criou) e ponha o caminho dele em
+`registro.repo_trabalho`. O log passa a cobrir os dois.
 
 **6. Abra a primeira demanda.** Na raiz do caderno:
 
@@ -133,17 +115,32 @@ claude
 e peça `/abrir-demanda` colando o texto do chamado. O resto da esteira segue dali. Um exemplo de
 demanda completa, do pedido ao fechamento, está em [`exemplos/`](exemplos/).
 
-**Atualizar fora do Windows.** `python .claude/scripts/manutencao/atualizar.py` faz o mesmo que o
-`atualizar.cmd`; com `--simular`, só mostra o plano. Quem clonou direto deste repositório também
-pode usar o git: `git remote add upstream https://github.com/Bellmonte/sistema-assistido.git` deixa
-o atualizador buscar a versão nova pelo remoto, sem baixar zip.
+A partir daqui, o [GUIA.md](GUIA.md) diz o que fazer em cada situação do dia a dia, e os demais
+parâmetros (dias até uma demanda contar como esquecida, nomes das gavetas, pull na abertura, frentes
+ligadas) ficam em `sistema/config.json`, com a explicação de cada seção no próprio arquivo.
+
+### Atualizar
+
+A fronteira entre ferramenta e conteúdo está escrita em `sistema/ferramenta.json`, e é ela que
+deixa atualizar sem medo. Skills, agentes, hooks e scripts que vêm do repositório original são
+trocados. `demandas/`, `diario/`, `conhecimento/`, `gerencial/`, `contexto/`, `local/` e `espelho/`
+nunca perdem nada, e em `conhecimento/modelos/` e `conhecimento/padroes/` a atualização só
+acrescenta o arquivo que falta ou deixa a versão nova ao lado como `.novo`. `CLAUDE.md`,
+`README.md` e `sistema/config.json` ficam como você deixou, com a versão nova ao lado como `.novo`.
+Skill ou hook que você mesmo criou fica de fora da lista e também não é tocado.
+
+No Windows, o `atualizar.cmd` faz a troca por duplo clique. Fora dele,
+`python .claude/scripts/manutencao/atualizar.py` faz o mesmo, e nos dois casos `--simular` só
+mostra o plano. Quem clonou direto deste repositório também pode usar o git:
+`git remote add upstream https://github.com/Bellmonte/sistema-assistido.git` deixa o atualizador
+buscar a versão nova pelo remoto, sem baixar zip.
 
 O passo a passo para uma segunda máquina está em
 [`conhecimento/runbooks/processo_instalar_maquina_nova.md`](conhecimento/runbooks/processo_instalar_maquina_nova.md),
 e o guia de uso pelo terminal em
 [`conhecimento/runbooks/infra_claude_code_pelo_terminal.md`](conhecimento/runbooks/infra_claude_code_pelo_terminal.md).
 
-## Skills
+## Skills e agentes
 
 **Núcleo**, para qualquer stack:
 
@@ -154,7 +151,7 @@ e o guia de uso pelo terminal em
 | `fechar-demanda` | fechamento no peso do trilho, prontuário do objeto, captura de conhecimento e valor |
 | `capturar-conhecimento` | destilar o aprendizado para o baú, com a nota pendente até você validar |
 | `capturar-valor` | registrar o valor entregue e atualizar o consolidado |
-| `publicar` | commit e push revisados: lista, sinaliza o suspeito e espera o OK. Só por comando |
+| `publicar` | commit e push revisados: lista, sinaliza o suspeito e espera o OK. Só por `/publicar`, nunca dispara sozinha |
 | `registrar-incidente` | transformar uma quebra em registro rastreável e aprendizado |
 | `reconciliar-bases` | isolar as linhas que fazem duas bases não baterem |
 | `ata-reuniao` | ata a partir das anotações da reunião, com o conhecimento espalhado pelo caderno |
@@ -162,48 +159,51 @@ e o guia de uso pelo terminal em
 | `briefing` | o contexto do dia sem priorizar: prazo, onde parou, o que está parado e o que escorregou |
 | `planejar-dia` | até três prioridades com motivo, o que fica de fora e o contador do que escorregou |
 | `reporte-dia` | a daily, derivada do log e do diário |
-| `reporte-semana` | a one-page da semana em PDF, com o e-mail para o gestor |
+| `fechar-dia` | compara o plano do dia com o log, escreve a diferença e sela o dia. Só por `/fechar-dia`, nunca dispara sozinha |
+| `reporte-semana` | o resumo da semana em uma página, em PDF, com o e-mail para o gestor. O PDF sai pelo Edge, então essa parte pede Windows |
 | `planejar-semana` | opcional, para quem trabalha em sprint: a grade dia a dia da próxima semana |
-| `revisar-sistema` | a rodada de manutenção com o curador, a contagem dos achados e a correção aprovada. Só por comando |
+| `revisar-sistema` | a rodada de manutenção com o curador, a contagem dos achados e a correção aprovada. Só por `/revisar-sistema`, nunca dispara sozinha |
 
 **Agentes do núcleo.** Cada um roda em contexto isolado, aponta e não conserta, e guarda o que
 aprendeu na própria memória em `.claude/agent-memory/`, versionada:
 
 | Agente | Para |
 |---|---|
-| `redator` | o texto que sai para outra pessoa, na régua de escrita e no tom do leitor |
+| `redator` | o texto que sai para outra pessoa, nas regras de escrita do caderno e no tom de quem vai ler |
 | `seguranca` | segredo, dado pessoal e terceiro antes de qualquer coisa sair |
 | `qa` | o veredito de pronto contra o critério escrito, item a item |
 | `curador` | organização do caderno, com cada achado numa classe e o repetido três vezes virando decisão |
-| `kaizen` | o atrito do próprio sistema, com a primitiva certa e a contagem que a justifica |
+| `kaizen` | o atrito do próprio sistema, com a proposta de skill, agente, hook ou regra e a contagem que a justifica |
 | `auditor-valor` | as alegações de valor antes de entrarem no consolidado |
 
-**Frentes opcionais.** Quem não trabalha com elas apaga as pastas, e o núcleo segue igual:
+**Frentes opcionais.** Cada uma liga e desliga em `frentes`, no `sistema/config.json`, e o núcleo
+segue igual sem elas:
 
 | Frente | Skills | Auditor |
 |---|---|---|
 | Power BI | `modelagem-dados` · `medidas-dax` · `montar-visuais` · `legibilidade-ia` · `auditar-performance` | `auditor-pbi` |
 | Aplicação | `desenvolver-app` · `validar-tela` | `auditor-app` |
 
-Para só desligar a conferência automática de uma frente, ponha `false` nela em `frentes`, no
-`sistema/config.json`. Para tirar a frente Power BI de vez, ponha `false` ali (assim o verificador
-e o atualizador também deixam ela de lado), apague as cinco skills, o `auditor-pbi`, os padrões
-dela em `conhecimento/padroes/` e os hooks `valida_pbir.py` e `valida_formatacao.py` do
-`.claude/settings.json`. Frente nova (SQL, automação, engenharia de dados) segue o mesmo desenho:
-uma skill por etapa, um auditor somente leitura e um padrão.
+A `auditar-performance` roda só por `/auditar-performance` e nunca dispara sozinha. Com a frente em
+`false`, os hooks dela param de conferir, e o verificador e o atualizador deixam os arquivos dela de
+lado. Para tirar a frente Power BI de vez, apague também as cinco skills e o `auditor-pbi`. As
+entradas de `valida_pbir.py` e `valida_formatacao.py` no `.claude/settings.json` podem ficar,
+porque com a frente desligada elas saem sem fazer nada, e a próxima atualização traria as duas de
+volta. Frente nova (SQL, automação, engenharia de dados) segue o mesmo desenho: uma skill por
+etapa, um auditor somente leitura e um padrão.
 
 ## Módulos opcionais
 
-O que serve só a parte das pessoas vem como módulo, ligado na seção `modulos` do
+O que só uma parte das pessoas usa vem como módulo, ligado na seção `modulos` do
 `sistema/config.json`. Para ligar, troque `ligado` para `true` no módulo (ou escreva só
-`"horas": true`) e rode o `verificar.cmd`. Desligado, o módulo não age, e o verificador e o
-atualizador deixam os arquivos dele de lado.
+`"horas": true`) e rode o `verificar.cmd`, ou o `verificar.py` fora do Windows. Desligado, o
+módulo não age, e o verificador e o atualizador deixam os arquivos dele de lado.
 
 | Módulo | Padrão | Para | Por onde |
 |---|---|---|---|
 | `prazos` | ligado | avisar da demanda com prazo perto ou vencido, na abertura, ao abrir a demanda e no briefing | `prazos.py` |
 | `iniciativas` | desligado | ideias num `IDEIAS.md` de uma linha cada, página só ao idealizar e limite de iniciativas ativas | `capturar-ideia`, `abrir-iniciativa` |
-| `fechamento_iniciativa` | desligado | fechar a iniciativa como concluída, pausada ou arquivada, com o veredito do `qa` | `fechar-iniciativa` |
+| `fechamento_iniciativa` | desligado | fechar a iniciativa como concluída, pausada ou arquivada, com o veredito do `qa` | `/fechar-iniciativa`, que nunca dispara sozinha |
 | `horas` | desligado | reporte do mês por demanda, pelo log local e pelo apontamento manual | `reporte-horas` |
 | `bpmn` | desligado | arquivo `.bpmn` a partir da descrição do processo | `processo-bpmn` |
 | `pdf` | desligado | markdown para `.docx` e PDF, com capa e sumário (pede `python-docx`, e Word ou LibreOffice para o PDF) | `documento-pdf` |
@@ -221,19 +221,20 @@ O detalhe de cada um está em [`.claude/rules/modulos.md`](.claude/rules/modulos
 CLAUDE.md         o mapa curto: onde cada coisa mora, as regras por tema e o inegociável
 demandas/         o trabalho, uma pasta por demanda, agrupada por gaveta de tipo
 diario/           a narrativa do dia, com a seção de registro escrita sozinha a partir do log
-conhecimento/     o segundo cérebro
+conhecimento/     o baú: o que se aprendeu e o que virou regra
   padroes/          a lei: SLA, DAX, visual, aplicação, prompt de agente
   modelos/          os formatos: fechamento, prontuário, reporte, template de demanda
   runbooks/         como fazer
   decisoes/         por que foi assim
   referencias/      apoio
-gerencial/        dia/ · semana/ · objetos/ · valor/ · reunioes/ · desempenho/
+gerencial/        dia/ · briefing/ · semana/ · revisao/ · objetos/ · valor/ · reunioes/ · desempenho/
 contexto/         empresa, glossário, stack, método
 entrada/          o que chega de fora e é guardado como chegou: entra uma vez e não muda
 local/            material bruto recebido e o log bruto (.log/). Fora do git: pode ser lido, nunca sai
 espelho/          cópia de leitura dos ambientes. Fora do git
 sistema/          config.json e a fronteira da ferramenta (ferramenta.json)
 GUIA.md           o que fazer em cada situação, com as rotinas do dia
+PAINEL.md         o retrato do dia, regravado a cada abertura. Fora do git
 *.cmd             instalar, verificar e atualizar, por duplo clique no Windows
 exemplos/         uma demanda completa, para ver o sistema funcionando
 ```
@@ -242,17 +243,19 @@ exemplos/         uma demanda completa, para ver o sistema funcionando
 
 O caderno é um cofre válido: basta abrir a pasta no Obsidian. A configuração vem versionada em
 `.obsidian/`, junto com um plugin próprio que só monta a barra de atalhos. O painel é o
-`PAINEL.md`, markdown gerado pelo hook de abertura, que abre igual no Obsidian, no editor ou no
-navegador do repositório, sem Dataview e sem plugin. Nenhuma skill depende do Obsidian.
+`PAINEL.md`, markdown gerado pelo hook de abertura, que abre igual no Obsidian ou em qualquer
+editor, sem Dataview e sem plugin. Ele fica fora do git, porque é regravado a cada abertura.
 
 ## Segurança
 
-Segredo, chave e dado bruto nunca entram em arquivo versionado. Extração, planilha recebida,
-export de ambiente vivem em `local/`, que o `.gitignore` cobre. A régua é sobre o que sai: o
-Claude pode ler o material para trabalhar, e a saída é que fica travada. A trava em
-`.githooks/pre-commit` barra commit com cara de segredo, a `publicar` lista e sinaliza antes de
-adicionar, e as permissões negam leitura de `.env` e chave e negam `git push --force`. Detalhe em
-[SECURITY.md](SECURITY.md) e em [`.claude/rules/seguranca.md`](.claude/rules/seguranca.md).
+Segredo, chave, dado bruto e dado pessoal de terceiro nunca entram em arquivo versionado.
+Extração, planilha recebida e export de ambiente vivem em `local/`, que o `.gitignore` cobre. O
+controle está na saída: o Claude pode ler o material para trabalhar, e o que fica travado é o
+caminho dele até o git. A barreira de escrita segura segredo e dado pessoal antes de o arquivo ser
+gravado em pasta versionada, a trava em `.githooks/pre-commit` barra o commit com cara de segredo,
+a `publicar` lista e sinaliza antes de adicionar, e as permissões negam leitura de `.env` e de
+chave e negam `git push --force`. Detalhe em [SECURITY.md](SECURITY.md) e em
+[`.claude/rules/seguranca.md`](.claude/rules/seguranca.md).
 
 ## Projetos relacionados
 
