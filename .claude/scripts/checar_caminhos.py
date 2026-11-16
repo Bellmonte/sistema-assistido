@@ -20,7 +20,9 @@ import os
 import re
 import sys
 
-RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+# CADERNO_RAIZ existe para a bateria de teste e a revisao semanal rodarem contra outro caderno
+RAIZ = os.path.abspath(os.environ.get("CADERNO_RAIZ")
+                       or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PREFIXOS = ("contexto/", "conhecimento/", "demandas/", "diario/", "gerencial/", "sistema/",
             "exemplos/", ".claude/", ".githooks/")
 CAMINHO = re.compile(r"`((?:%s)[^`*<>{}|\s]+)`" % "|".join(re.escape(p) for p in PREFIXOS))

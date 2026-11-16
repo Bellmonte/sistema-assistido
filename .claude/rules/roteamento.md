@@ -26,6 +26,7 @@ que ficou sem linha aqui.
 | "monta a grade da próxima semana" (opcional, `ritmo.grade_semanal`) | `planejar-semana` | `gerencial/semana/` |
 | "fecha o dia" (só por comando) | `fechar-dia` | `diario/AAAA-MM-DD.md` |
 | "publica", "sobe isso", "commita" (só por comando) | `publicar` | repositório alvo |
+| "faz a revisão do caderno", "revisa o sistema" (só por comando) | `revisar-sistema` | `gerencial/revisao/AAAA-MM-DD.md` |
 | modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
 | medida, KPI, cálculo, DAX | `medidas-dax` | repositório de trabalho |
 | visual, layout, página do painel | `montar-visuais` | repositório de trabalho |
@@ -36,7 +37,9 @@ que ficou sem linha aqui.
 
 Pedido sobre onde uma demanda parou ("onde parei na X", "o que falta na X") não tem skill: a sessão
 principal roda `python .claude/scripts/estado_demanda.py <CODIGO>` e segue a
-`.claude/rules/estado-da-demanda.md`.
+`.claude/rules/estado-da-demanda.md`. A revisão semanal agendada também não tem skill: é o
+`python .claude/scripts/revisao_semanal.py`, que só lê e grava o relatório, pela
+`.claude/rules/ritmo.md`.
 
 ## Pedido para agente
 
@@ -77,6 +80,8 @@ A sessão principal não espera ser mandada para a etapa seguinte quando ela é 
 - `publicar` chama o `seguranca` antes de tornar um repositório público ou de subir uma leva grande.
 - Mudança na estrutura do caderno termina com o `curador`, recebendo a saída do
   `checar_caminhos.py` e do `checar_metodo.py`.
+- `revisar-sistema` chama o `curador`, passa a tabela dele pela contagem do
+  `achados_curador.py` e para no portão antes de corrigir qualquer coisa.
 
 ## Quando parar e perguntar
 

@@ -451,6 +451,106 @@ def testes_plano_e_briefing():
         shutil.rmtree(raiz, ignore_errors=True)
 
 
+# --- manutencao: achados_curador.py e revisao_semanal.py -----------------------------------------
+
+PARECER = ("O caderno está quase em ordem.\n\n| Achado | Onde | Classe | Gravidade | Correção |\n"
+           "|---|---|---|---|---|\n%s\n")
+LINHA_VINCULO = "| wikilink sem destino | `conhecimento/runbooks/carga.md:12` | vinculo | quebra | apontar para a nota certa |"
+LINHA_NOME = "| nome fora do padrão | `conhecimento/referencias/Nota Solta.md` | nome | dívida | renomear em kebab-case |"
+
+
+def contagem_curador(raiz):
+    caminho = os.path.join(raiz, ".claude", "agent-memory", "curador", "achados-recorrentes.md")
+    return io.open(caminho, encoding="utf-8").read() if os.path.isfile(caminho) else ""
+
+
+def testes_curador_e_revisao():
+    raiz = caderno()
+    try:
+        d1, d2, d3 = "2026-03-02", "2026-03-09", "2026-03-16"
+        dois = (PARECER % "\n".join([LINHA_VINCULO, LINHA_NOME])).encode("utf-8")
+        codigo, saida, _ = script("achados_curador.py", ["registrar", d1], raiz, dois)
+        caso("curador: tabela com classe registra a contagem na memória do curador",
+             codigo == 0 and "| vinculo | conhecimento/runbooks/carga.md | wikilink sem destino | 1 |"
+             in contagem_curador(raiz), saida + contagem_curador(raiz))
+        script("achados_curador.py", ["registrar", d1], raiz, dois)
+        caso("curador: registrar a mesma revisão de novo não soma",
+             "| 1 | %s | %s |" % (d1, d1) in contagem_curador(raiz) and "| 2 |" not in contagem_curador(raiz),
+             contagem_curador(raiz))
+        script("achados_curador.py", ["registrar", d2], raiz, dois)
+        codigo, saida, _ = script("achados_curador.py", ["registrar", d3], raiz,
+                                  (PARECER % LINHA_VINCULO).encode("utf-8"))
+        caso("curador: achado repetido três revisões seguidas vira decisão",
+             "Viram decisão" in saida and "vinculo em `conhecimento/runbooks/carga.md`" in saida
+             and "conhecimento/decisoes/" in saida, saida)
+        caso("curador: achado que não volta saiu da contagem (foi corrigido)",
+             "## Saíram" in saida and "nome em `conhecimento/referencias/Nota Solta.md`" in saida
+             and "Nota Solta" not in contagem_curador(raiz), saida)
+        antes = contagem_curador(raiz)
+        codigo, saida, _ = script("achados_curador.py", ["registrar", "2026-03-23"], raiz,
+                                  (PARECER % "| x | `conhecimento/a.md` | bagunça | ruído | y |").encode("utf-8"))
+        caso("curador: classe fora da lista é recusada e nada é gravado",
+             codigo == 2 and "Classe fora da lista" in saida and contagem_curador(raiz) == antes, saida)
+
+        outra = caderno()
+        try:
+            config(outra, {"revisao": {"repeticoes_para_decisao": 2}})
+            script("achados_curador.py", ["registrar", d1], outra, dois)
+            _, saida, _ = script("achados_curador.py", ["registrar", d2], outra, dois)
+            caso("curador: revisao.repeticoes_para_decisao do config muda o limite",
+                 "Viram decisão (2 revisões" in saida, saida)
+        finally:
+            shutil.rmtree(outra, ignore_errors=True)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    raiz = caderno()
+    try:
+        escrever(raiz, "CLAUDE.md", "# Teste\n")
+        escrever(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-40_carga/solicitacao.md", "# TSK-40 | carga\n")
+        envelhecer(raiz, "demandas/TSK_tasks-sprint/DEM_TSK-40_carga", 9)
+        escrever(raiz, "conhecimento/runbooks/carga.md",
+                 "---\nstatus: pendente\ncapturado: 2026-03-02\n---\n\n# Carga\n\nVer [[nota-que-sumiu]].\n")
+        escrever(raiz, "gerencial/dia/%s.md" % HOJE, "## Hoje\n1. **TSK-40 carga.** Motivo.\n")
+        escrever(raiz, "diario/%s.md" % HOJE, "# Dia\n\nNarrativa.\n")
+        escrever(raiz, "gerencial/revisao/2026-01-05-semanal.md",
+                 "# Antiga\n\n<!-- numeros: {\"abertas\": 7, \"fila\": 0} -->\n")
+
+        def retrato():
+            fotos = {}
+            for atual, _, arquivos in os.walk(raiz):
+                for arq in arquivos:
+                    caminho = os.path.join(atual, arq)
+                    with io.open(caminho, "rb") as fh:
+                        fotos[os.path.relpath(caminho, raiz).replace("\\", "/")] = (
+                            os.path.getmtime(caminho), fh.read())
+            return fotos
+
+        antes = retrato()
+        codigo, saida, erro = script("revisao_semanal.py", [HOJE], raiz)
+        depois = retrato()
+        relatorio = "gerencial/revisao/%s-semanal.md" % HOJE
+        novos = sorted(set(depois) - set(antes))
+        mudados = sorted(k for k in antes if k in depois and depois[k] != antes[k])
+        sumidos = sorted(set(antes) - set(depois))
+        caso("revisão semanal: grava só o relatório e não altera, move nem apaga nenhum outro arquivo",
+             codigo == 0 and novos == [relatorio] and not mudados and not sumidos,
+             "novos=%s mudados=%s sumidos=%s %s" % (novos, mudados, sumidos, erro[-300:]))
+        texto = depois.get(relatorio, (0, b""))[1].decode("utf-8", "replace")
+        caso("revisão semanal: compara com o relatório anterior e conta o que a abertura conta",
+             "Em 05-01-2026" in texto and "| Demandas abertas | 1 | 7 |" in texto
+             and "| Notas do baú esperando validação | 1 | 0 |" in texto, texto[:900])
+        caso("revisão semanal: wikilink quebrado e decisões com opção e recomendação entram no relatório",
+             "nota-que-sumiu" in texto and "## Decisões para o usuário" in texto and "Recomendação:" in texto,
+             texto[-900:])
+        config(raiz, {"revisao": {"pasta": "gerencial/manutencao"}})
+        script("revisao_semanal.py", [HOJE], raiz)
+        caso("revisão semanal: revisao.pasta do config muda o destino",
+             os.path.isfile(os.path.join(raiz, "gerencial", "manutencao", HOJE + "-semanal.md")))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 # --- guarda_instrucao.py ---------------------------------------------------------------------
 
 def transcript(raiz, texto):
@@ -1110,7 +1210,7 @@ def testes_metodo():
 
 
 def main():
-    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_guarda_instrucao,
+    for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_curador_e_revisao, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
                   testes_settings_e_config, testes_metodo):

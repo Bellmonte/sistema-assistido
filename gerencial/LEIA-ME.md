@@ -12,6 +12,9 @@ atravessa demandas e o que é comunicado para fora.
   seguinte.
 - `briefing/<AAAA-MM-DD>.md`: o contexto de abertura do dia, gravado pela `briefing`, sem
   prioridade.
+- `revisao/`: a manutenção do caderno. `<AAAA-MM-DD>.md` é a rodada da `revisar-sistema`, com o
+  que foi corrigido, e `<AAAA-MM-DD>-semanal.md` é o relatório da revisão semanal agendada, que
+  só lê.
 - `semana/<AAAA-Www>/`: uma pasta por semana ISO (ex.: `2026-W28/`), gravada pela
   `reporte-semana` na sexta, última hora:
   - `resumo.md`: a fonte da verdade em markdown, lida pela semanal seguinte para dar continuidade.

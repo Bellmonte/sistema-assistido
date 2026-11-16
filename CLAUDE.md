@@ -13,7 +13,7 @@
 | `demandas/<TIPO>/DEM_<COD>_<slug>/` | o trabalho, uma pasta por demanda |
 | `diario/` | a narrativa do dia, com a seção "Registro automático" escrita sozinha; o log bruto fica em `local/.log/` (fora do git) |
 | `conhecimento/` | o segundo cérebro: `padroes/` (a lei) · `modelos/` (formatos) · `runbooks/` (como fazer) · `decisoes/` (por quê) · `referencias/` (apoio) |
-| `gerencial/` | `dia/` (plano e daily) · `briefing/` · `semana/` · `objetos/` (prontuário por objeto) · `valor/` · `reunioes/` · `desempenho/` |
+| `gerencial/` | `dia/` (plano e daily) · `briefing/` · `revisao/` · `semana/` · `objetos/` (prontuário por objeto) · `valor/` · `reunioes/` · `desempenho/` |
 | `contexto/` | empresa, glossário, stack, método |
 | `entrada/` | o que chega de fora e vale guardar como chegou, com nome datado. Arquivo novo entra; o que entrou não é editado, apagado nem movido |
 | `local/` | **material bruto recebido** (planilha, extração, print, PDF). Fora do git; pode ser lido para trabalhar, e nunca sai |
@@ -30,7 +30,7 @@
 | `.claude/rules/conduta.md` | a instrução do usuário é soberana, o peso da resposta, pedido atendido não se repete, não inventar para preencher |
 | `.claude/rules/estado-da-demanda.md` | descobrir nas fontes onde a demanda está, em vez de perguntar; o caderno se lê antes de concluir |
 | `.claude/rules/registro.md` | os hooks que registram sozinhos e a régua de leitura do log |
-| `.claude/rules/ritmo.md` | o dia em três tempos (abertura, briefing, plano de três prioridades), o contador do que escorregou, o gate assíncrono da captura, a sonda de demanda parada e o painel sem dependência |
+| `.claude/rules/ritmo.md` | o dia em três tempos (abertura, briefing, plano de três prioridades), o contador do que escorregou, o gate assíncrono da captura, a sonda de demanda parada, o painel sem dependência, as classes do curador e a revisão semanal que só lê |
 | `.claude/rules/documento-que-sai.md` | o texto que chega em outra pessoa: negócio, tom neutro, densidade pelo leitor, reunião só pelas anotações do dia |
 | `.claude/rules/trabalho-de-dados.md` | a definição de pronto de análise, previsão e modelo |
 | `.claude/rules/primitivas.md` | conversa, skill, agente, hook ou nada, e por que skill nasce quando é usada |

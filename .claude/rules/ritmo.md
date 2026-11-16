@@ -1,8 +1,9 @@
 # Ritmo e manutenção
 
 O que mantém o caderno andando de um dia para o outro sem depender de alguém lembrar: como o dia
-abre e é planejado, como o estado de uma nota é guardado e o que avisa quando uma demanda parou.
-Os parâmetros ficam em `sistema/config.json`, nas seções `abertura` e `ritmo`.
+abre e é planejado, como o estado de uma nota é guardado, o que avisa quando uma demanda parou e
+como o próprio caderno é revisado.
+Os parâmetros ficam em `sistema/config.json`, nas seções `abertura`, `ritmo` e `revisao`.
 
 ## O dia em três tempos
 
@@ -62,3 +63,23 @@ O `PAINEL.md` é markdown gerado pelo `abrir_dia.py` a cada abertura de sessão.
 Obsidian, no editor ou no navegador do repositório, e nenhuma parte dele pede Dataview ou plugin.
 O Obsidian é opcional de verdade: o cofre continua válido para quem usa, e quem não usa não perde
 nada.
+
+## Manutenção: curador, revisar-sistema e revisão semanal
+
+Três peças com papéis separados. O `curador` aponta e não conserta, e todo achado dele leva uma
+classe só: `estrutura`, `vinculo`, `nome`, `duplicidade` ou `desatualizado`, com a gravidade (quebra,
+dívida ou ruído) ao lado. A `revisar-sistema`, disparada só pelo usuário, roda as conferências,
+aciona o curador, passa a tabela pelo `.claude/scripts/achados_curador.py`, que conta quantas
+revisões seguidas cada achado apareceu, e só corrige o que for aprovado.
+
+Achado repetido vira decisão. Quando a contagem chega em `revisao.repeticoes_para_decisao`
+revisões seguidas (três, por padrão), o achado sai da fila e volta como pergunta: ou se corrige
+agora, ou a regra muda, e a escolha fica registrada em `conhecimento/decisoes/`. Achado corrigido
+some da contagem na revisão seguinte. A contagem mora na memória do curador, em
+`.claude/agent-memory/curador/achados-recorrentes.md`, e viaja com o git.
+
+A revisão semanal agendada, `.claude/scripts/revisao_semanal.py`, roda fora de qualquer sessão,
+pelo Agendador de Tarefas do Windows ou pelo cron, como o `GUIA.md` mostra. Ela só lê: roda as
+conferências, conta o que a abertura conta, compara com o relatório da semana anterior e grava um
+único arquivo em `revisao.pasta`, com o que mudou e as decisões com opção e recomendação. Nunca
+move, apaga, corrige, commita nem faz pull. O que ela aponta vai para a próxima `revisar-sistema`.
