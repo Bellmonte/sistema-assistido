@@ -25,6 +25,9 @@ que ficou sem linha aqui.
 | "monta o reporte da semana" | `reporte-semana` | `gerencial/semana/` |
 | "monta a grade da próxima semana" (opcional, `ritmo.grade_semanal`) | `planejar-semana` | `gerencial/semana/` |
 | "fecha o dia" (só por comando) | `fechar-dia` | `diario/AAAA-MM-DD.md` |
+| "tive uma ideia", "anota essa ideia", "vamos idealizar" (módulo `iniciativas`) | `capturar-ideia` | linha no `IDEIAS.md`; página em `modulos.iniciativas.pasta_paginas` só ao idealizar |
+| "vamos começar a iniciativa X", "retoma a X" (módulo `iniciativas`) | `abrir-iniciativa` | status no `IDEIAS.md`; sem vaga, fica como ideia e a resposta diz |
+| "essa iniciativa acabou", "pausa a X" (só por comando, módulo fechamento_iniciativa) | `fechar-iniciativa` | seção Fechamento da página e status no `IDEIAS.md` |
 | "publica", "sobe isso", "commita" (só por comando) | `publicar` | repositório alvo |
 | "faz a revisão do caderno", "revisa o sistema" (só por comando) | `revisar-sistema` | `gerencial/revisao/AAAA-MM-DD.md` |
 | modelo, tabela, relacionamento, Power Query | `modelagem-dados` | repositório de trabalho |
@@ -64,6 +67,8 @@ A sessão principal não espera ser mandada para a etapa seguinte quando ela é 
 - `abrir-demanda` oferece `analisar-especificacao` no trilho curto e no longo, e vai direto para
   `fechar-demanda` no trilho direto. Com o módulo `prazos` ligado, roda o `prazos.py` com o código
   e avisa quando o prazo já nasce dentro da antecedência.
+- Pedido para abrir iniciativa sem vaga no WIP vira ideia no índice, e a resposta diz isso na hora,
+  pela `abrir-iniciativa`. `fechar-iniciativa` chama o `qa` antes de concluir.
 - Demanda de previsão, inferência ou experimento, com o módulo `cientista` ligado, passa pelo
   `cientista` antes do GATE 1, para a linha de base entrar no critério.
 - `analisar-especificacao` para no GATE 1. Trabalho de dados sai dali com o critério escrito pela

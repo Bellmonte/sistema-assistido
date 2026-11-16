@@ -22,7 +22,8 @@ próxima validação, pela `.claude/rules/agentes.md`.
 
 ## Antes de testar, leia
 
-O critério de aceite e a definição de pronto, no `contexto.md` ou no `plano.md` da demanda. Se o
+O critério de aceite e a definição de pronto, no `contexto.md` ou no `plano.md` da demanda, ou na
+seção Definição de pronto da página da iniciativa, quando o pedido vem da `fechar-iniciativa`. Se o
 critério está escrito de um jeito que não dá para verificar, esse é o primeiro achado do parecer, e
 ele volta para quem escreveu antes de você inventar um critério no lugar.
 

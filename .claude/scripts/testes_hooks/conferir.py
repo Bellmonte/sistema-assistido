@@ -1335,12 +1335,110 @@ def testes_modulo_prazos():
         shutil.rmtree(raiz, ignore_errors=True)
 
 
+
+def testes_modulo_iniciativas():
+    raiz = caderno()
+    try:
+        config(raiz, {"abertura": {"git_pull": False}})
+        codigo, saida, _ = script("iniciativas.py", ["ideia", "painel-de-filas"], raiz)
+        caso("iniciativas: módulo desligado não age e não cria o índice",
+             codigo == 0 and "desligado" in saida and not os.path.exists(os.path.join(raiz, "IDEIAS.md")), saida)
+        codigo, saida, _ = hook("avisos_modulos.py", {"cwd": raiz}, raiz)
+        caso("iniciativas: abertura calada com o módulo desligado", "Iniciativas" not in saida, saida)
+
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"iniciativas": {"ligado": True, "limite_wip": 1}}})
+        script("iniciativas.py", ["ideia", "painel-de-filas", "--titulo", "Painel de filas"], raiz)
+        with io.open(os.path.join(raiz, "IDEIAS.md"), encoding="utf-8") as fh:
+            indice = fh.read()
+        caso("iniciativas: ideia é uma linha no índice, sem página nem pasta",
+             "| painel-de-filas | Painel de filas | ideia |" in indice
+             and not os.path.isdir(os.path.join(raiz, "gerencial", "iniciativas")), indice)
+        codigo, saida, _ = script("iniciativas.py", ["abrir", "painel-de-filas"], raiz)
+        caso("iniciativas: ideia não abre sem ser idealizada (sai 4)", codigo == 4, saida)
+        script("iniciativas.py", ["idealizar", "painel-de-filas"], raiz)
+        pagina = os.path.join(raiz, "gerencial", "iniciativas", "painel-de-filas.md")
+        caso("iniciativas: idealizar cria a página com definição de pronto e liga no índice",
+             os.path.isfile(pagina) and "## Definição de pronto" in io.open(pagina, encoding="utf-8").read()
+             and "[[painel-de-filas]]" in io.open(os.path.join(raiz, "IDEIAS.md"), encoding="utf-8").read())
+        codigo, saida, _ = script("iniciativas.py", ["abrir", "painel-de-filas"], raiz)
+        caso("iniciativas: idealizada com vaga abre", codigo == 0 and "aberta" in saida, saida)
+
+        codigo, saida, _ = script("iniciativas.py", ["abrir", "relatorio-automatico"], raiz)
+        with io.open(os.path.join(raiz, "IDEIAS.md"), encoding="utf-8") as fh:
+            indice = fh.read()
+        caso("iniciativas: WIP cheio vira ideia no índice e o sistema diz isso (sai 3)",
+             codigo == 3 and "Sem vaga no WIP" in saida and "painel-de-filas" in saida
+             and "entrou como ideia" in saida and "| relatorio-automatico | relatorio-automatico | ideia |" in indice,
+             saida + indice)
+        codigo, saida, _ = hook("avisos_modulos.py", {"cwd": raiz}, raiz)
+        caso("iniciativas: a abertura mostra a vaga e que pedido novo vira ideia",
+             "1 de 1 ativa" in contexto_de(saida) and "vira ideia" in contexto_de(saida), saida)
+
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "painel-de-filas", "--desfecho", "pausada",
+                                                     "--motivo", "a", "--volta", "b"], raiz)
+        caso("iniciativas: sem o módulo de fechamento, o desfecho pausada é recusado com o motivo",
+             codigo == 2 and "fechamento_iniciativa" in saida, saida)
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "painel-de-filas", "--desfecho", "arquivada"], raiz)
+        caso("iniciativas: arquivar sem motivo é recusado", codigo == 2 and "motivo" in saida, saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def testes_modulo_fechamento_iniciativa():
+    raiz = caderno()
+    try:
+        config(raiz, {"abertura": {"git_pull": False},
+                      "modulos": {"iniciativas": {"ligado": True, "limite_wip": 1}, "fechamento_iniciativa": True}})
+        for slug in ("base-de-precos", "guia-de-boas-vindas"):
+            script("iniciativas.py", ["idealizar", slug], raiz)
+        script("iniciativas.py", ["abrir", "base-de-precos"], raiz)
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "base-de-precos", "--desfecho", "pausada"], raiz)
+        caso("fechamento: pausa sem motivo e condição de volta é recusada", codigo == 2 and "--volta" in saida, saida)
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "base-de-precos", "--desfecho", "pausada",
+                                                     "--motivo", "esperando a tabela nova",
+                                                     "--volta", "quando a tabela chegar"], raiz)
+        pagina = io.open(os.path.join(raiz, "gerencial", "iniciativas", "base-de-precos.md"), encoding="utf-8").read()
+        indice = io.open(os.path.join(raiz, "IDEIAS.md"), encoding="utf-8").read()
+        caso("fechamento: desfecho pausada grava motivo e volta, e libera a vaga",
+             codigo == 0 and "status: pausada" in pagina and "**Volta quando:** quando a tabela chegar" in pagina
+             and "| base-de-precos | base-de-precos | pausada |" in indice and "0 de 1 ativa" in saida, saida + pagina)
+        codigo, saida, _ = script("iniciativas.py", ["abrir", "guia-de-boas-vindas"], raiz)
+        caso("fechamento: a vaga liberada pela pausa recebe outra iniciativa", codigo == 0, saida)
+        codigo, saida, _ = script("iniciativas.py", ["abrir", "base-de-precos"], raiz)
+        caso("fechamento: retomar a pausada também respeita o WIP", codigo == 3, saida)
+
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "guia-de-boas-vindas", "--desfecho", "concluida"], raiz)
+        caso("fechamento: concluída sem o veredito do qa na página é recusada",
+             codigo == 2 and "Veredito do qa" in saida, saida)
+        caminho = os.path.join(raiz, "gerencial", "iniciativas", "guia-de-boas-vindas.md")
+        with io.open(caminho, "a", encoding="utf-8") as fh:
+            fh.write("\n## Veredito do qa\n\nNão passa: falta o critério 2.\n")
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "guia-de-boas-vindas", "--desfecho", "concluida"], raiz)
+        caso("fechamento: veredito não passa segura a conclusão", codigo == 2, saida)
+        texto = io.open(caminho, encoding="utf-8").read().replace("Não passa: falta o critério 2.",
+                                                                 "Passa com ressalva: critério 3 fica para a v2.")
+        escrever(raiz, "gerencial/iniciativas/guia-de-boas-vindas.md", texto)
+        codigo, saida, _ = script("iniciativas.py", ["fechar", "guia-de-boas-vindas", "--desfecho", "concluida"], raiz)
+        pagina = io.open(caminho, encoding="utf-8").read()
+        caso("fechamento: com o veredito passa, conclui e registra o veredito no fechamento",
+             codigo == 0 and "status: concluida" in pagina and "**Veredito do qa:** passa com ressalva" in pagina,
+             saida + pagina)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    with io.open(os.path.join(RAIZ, ".claude", "skills", "fechar-iniciativa", "SKILL.md"), encoding="utf-8") as fh:
+        skill = fh.read()
+    caso("fechamento: a fechar-iniciativa só roda por comando e chama o qa",
+         "disable-model-invocation: true" in skill and "`qa`" in skill)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_curador_e_revisao, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
                   testes_settings_e_config, testes_metodo,
-                  testes_modulos_mecanismo, testes_modulo_prazos):
+                  testes_modulos_mecanismo, testes_modulo_prazos,
+                  testes_modulo_iniciativas, testes_modulo_fechamento_iniciativa):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros

@@ -24,12 +24,35 @@ quem está ligado. Ele roda ao lado do `abrir_dia.py` e não mexe no painel.
 
 | Módulo | Padrão | O que faz | Por onde se usa |
 |---|---|---|---|
+| `iniciativas` | desligado | ideias num índice de uma linha cada, página só ao idealizar, limite de WIP | `capturar-ideia`, `abrir-iniciativa` e `.claude/scripts/iniciativas.py` |
+| `fechamento_iniciativa` | desligado | fecha a iniciativa como concluída, pausada ou arquivada, com veredito do `qa` | `fechar-iniciativa`, só por comando |
 | `prazos` | ligado | avisa da demanda com prazo dentro da antecedência ou vencido | abertura da sessão, `abrir-demanda` e `briefing`, pelo `.claude/scripts/prazos.py` |
 | `cientista` | desligado | agente de estatística, ML, série temporal e experimento | agente `cientista`, com memória em `.claude/agent-memory/cientista/` |
 
 **Por que o padrão é esse.** O `prazos` só lê o que a demanda já tem escrito e serve a qualquer
 pessoa com prazo, então nasce ligado. O resto muda o jeito de trabalhar, pede dependência ou só faz
 sentido para parte das pessoas, e nasce desligado.
+
+### iniciativas
+
+Iniciativa é o trabalho que nasce de dentro, como uma melhoria, uma ferramenta ou um projeto
+paralelo, e não de um chamado. O funil é ideia, idealizada, ativa e o fim em concluída, pausada ou
+arquivada. A ideia é só uma linha no índice (`modulos.iniciativas.indice`, o `IDEIAS.md` da raiz),
+sem pasta e sem página, para anotar não custar nada. A página própria nasce na idealização, com
+problema, resultado esperado, definição de pronto e o que fica de fora.
+
+Ativa ocupa vaga, e o limite é `modulos.iniciativas.limite_wip`. Pedido para abrir sem vaga deixa a
+iniciativa no índice (como ideia, se ainda não estava lá) e a resposta diz isso na hora, com as
+ativas que ocupam a vaga. Pausada e arquivada não ocupam vaga. A abertura da sessão mostra a vaga
+quando o índice existe. O painel continua sendo o `PAINEL.md`, e o índice é markdown puro, que abre
+igual com ou sem Obsidian.
+
+### fechamento_iniciativa
+
+Depende do `iniciativas`. Acrescenta o desfecho pausada, que exige motivo e condição de volta e
+libera a vaga, e o veredito do `qa` contra a definição de pronto da página antes de concluir, com
+`exigir_veredito_qa`. Arquivar exige motivo nos dois casos. Sem este módulo, a iniciativa fecha
+como concluída ou arquivada direto pelo script, sem a pausa e sem o veredito.
 
 ### prazos
 
