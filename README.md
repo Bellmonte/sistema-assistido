@@ -163,6 +163,18 @@ e o guia de uso pelo terminal em
 | `reporte-semana` | a one-page da semana em PDF, com o e-mail para o gestor |
 | `planejar-semana` | o calendário da próxima semana, equilibrando as frentes |
 
+**Agentes do núcleo.** Cada um roda em contexto isolado, aponta e não conserta, e guarda o que
+aprendeu na própria memória em `.claude/agent-memory/`, versionada:
+
+| Agente | Para |
+|---|---|
+| `redator` | o texto que sai para outra pessoa, na régua de escrita e no tom do leitor |
+| `seguranca` | segredo, dado pessoal e terceiro antes de qualquer coisa sair |
+| `qa` | o veredito de pronto contra o critério escrito, item a item |
+| `curador` | organização do caderno, caminho quebrado e regra fora do lugar |
+| `kaizen` | o atrito do próprio sistema, com a primitiva certa e a contagem que a justifica |
+| `auditor-valor` | as alegações de valor antes de entrarem no consolidado |
+
 **Frentes opcionais.** Quem não trabalha com elas apaga as pastas, e o núcleo segue igual:
 
 | Frente | Skills | Auditor |
@@ -181,7 +193,9 @@ uma skill por etapa, um auditor somente leitura e um padrão.
 
 ```
 .claude/          skills, agentes, hooks, scripts e settings, versionados
-CLAUDE.md         as regras do sistema: trilhos, esteira, convenções, segurança
+  rules/            as regras por tema: esteira, roteamento, conduta, documento que sai, dados...
+  agent-memory/     o que cada agente aprendeu, um índice por agente
+CLAUDE.md         o mapa curto: onde cada coisa mora, as regras por tema e o inegociável
 demandas/         o trabalho, uma pasta por demanda, agrupada por gaveta de tipo
 diario/           a narrativa do dia, com a seção de registro escrita sozinha a partir do log
 conhecimento/     o segundo cérebro
@@ -214,7 +228,7 @@ export de ambiente vivem em `local/`, que o `.gitignore` cobre. A régua é sobr
 Claude pode ler o material para trabalhar, e a saída é que fica travada. A trava em
 `.githooks/pre-commit` barra commit com cara de segredo, a `publicar` lista e sinaliza antes de
 adicionar, e as permissões negam leitura de `.env` e chave e negam `git push --force`. Detalhe em
-[SECURITY.md](SECURITY.md) e no [CLAUDE.md](CLAUDE.md).
+[SECURITY.md](SECURITY.md) e em [`.claude/rules/seguranca.md`](.claude/rules/seguranca.md).
 
 ## Projetos relacionados
 

@@ -44,6 +44,13 @@ Diga "analisa a demanda" ou use `/analisar-especificacao`. Ela confronta o pedid
 de fato e para no primeiro portão com uma de três saídas: o plano viável, o impedimento
 documentado ou a pergunta que falta responder. Nada é construído antes do seu OK.
 
+## Não lembro onde parei numa demanda
+
+Diga "onde parei na TSK-1042" ou "o que falta na TSK-1042". O Claude roda o
+`.claude/scripts/estado_demanda.py`, que junta os documentos da pasta, os marcadores, as caixas
+marcadas, o log do dia e os commits, e responde pelas fontes, sem pedir que você conte. Ele só
+pergunta o que nenhuma fonte responde.
+
 ## Terminei, quero validar e fechar
 
 Valide no ambiente real (o segundo portão) e diga "fecha a demanda". A `fechar-demanda` escreve o
@@ -75,6 +82,15 @@ Travou em outra pessoa: diga "marca a demanda X como aguardando fulano desde hoj
 o `AGUARDANDO.md`, e a demanda sai da conta de esquecidas. Parou por decisão: diga "arquiva a
 demanda X". O `ARQUIVADO.md` tira a demanda da cobrança sem apagar nada, e remover o marcador
 devolve tudo ao painel.
+
+## Quero uma segunda opinião
+
+Cada agente revisa em contexto isolado, aponta e não conserta. "Revisa esse texto antes de eu
+mandar" chama o `redator`. "Posso subir isso?" chama o `seguranca`. "Isso está pronto?" chama o
+`qa`, que confere o critério item a item. "Revisa o caderno" chama o `curador`. "Isso dá trabalho
+toda vez" chama o `kaizen`, que propõe skill, agente, hook, regra ou nada, sempre com a contagem
+de vezes que o atrito apareceu. Cada um guarda o que aprendeu em `.claude/agent-memory/`, que viaja
+com o git. Quem decide o que entra é você.
 
 ## Fim da semana
 
@@ -165,6 +181,9 @@ o que falta".
 | "fecha o dia" | `fechar-dia`, só por comando |
 | "monta o reporte da semana" | `reporte-semana`, com `planejar-semana` |
 | "publica" | `publicar`, só por comando |
+| "onde parei na X" | `estado_demanda.py` |
+| "revisa esse texto", "posso subir isso?", "isso está pronto?" | agentes `redator`, `seguranca`, `qa` |
+| "revisa o caderno", "isso dá trabalho toda vez" | agentes `curador`, `kaizen` |
 | duplo clique | `instalar.cmd`, `verificar.cmd`, `atualizar.cmd` |
 
 ### Um dia comum
@@ -194,4 +213,4 @@ o que falta".
 | `contexto/` | empresa, glossário, stack e método |
 | `local/` | material bruto recebido, fora do git |
 | `sistema/` | configuração, a fronteira da ferramenta e o painel do Obsidian |
-| `.claude/` | skills, agentes, hooks e scripts |
+| `.claude/` | skills, agentes, regras por tema, hooks, scripts e a memória dos agentes |
