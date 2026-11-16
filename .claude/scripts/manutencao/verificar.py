@@ -115,8 +115,8 @@ def passo_ferramenta(manifesto):
 
     conhecidos = set(_manifesto.todos_os_itens(manifesto))
     soltos = []
-    for pasta, filtro in ((".claude/skills", None), (".claude/agents", ".md"), (".claude/hooks", ".py"),
-                          (".claude/scripts", None)):
+    for pasta, filtro in ((".claude/skills", None), (".claude/agents", ".md"), (".claude/rules", ".md"),
+                          (".claude/hooks", ".py"), (".claude/scripts", None)):
         base = os.path.join(RAIZ, pasta)
         if not os.path.isdir(base):
             continue
@@ -215,6 +215,23 @@ def passo_caminhos():
         print("          " + l.strip())
 
 
+def passo_metodo():
+    titulo("Método: CLAUDE.md, regras, agentes e roteamento")
+    codigo, saida, _ = rodar([sys.executable, "-B", os.path.join(RAIZ, ".claude", "scripts",
+                                                                 "checar_metodo.py")], 120)
+    if codigo == 0:
+        ok("CLAUDE.md no teto, regras alcançáveis, agentes com memória e roteamento em dia")
+        return
+    linhas = [l.strip() for l in saida.splitlines() if l.strip() and not l.strip().endswith("achado(s).")]
+    dica = "Peça ao Claude: \"roda o checar_metodo e corrige o que ele apontar\"."
+    if os.path.isfile(os.path.join(RAIZ, "CLAUDE.md.novo")):
+        dica = ("Você acabou de atualizar e o seu CLAUDE.md ficou como estava. Peça ao Claude: "
+                "\"compara o CLAUDE.md com o CLAUDE.md.novo e traz as regras novas\".")
+    falta("%d ponto(s) do método fora do lugar." % len(linhas), dica)
+    for l in linhas[:6]:
+        print("          " + l)
+
+
 def passo_erros_hooks():
     """Hook com defeito libera a chamada em vez de derrubar a sessao, e anota o erro. Este
     passo e quem le essa anotacao, para o defeito nao ficar invisivel."""
@@ -266,6 +283,7 @@ def main(argv):
     passo_bateria()
     passo_lint()
     passo_caminhos()
+    passo_metodo()
     passo_erros_hooks()
 
     print("\n  ------------------------------------------------------------")

@@ -71,6 +71,12 @@
     "aplicacao": true
   },
 
+  "metodo": {
+    "_leia_me": "O que a conferência do método (.claude/scripts/checar_metodo.py, rodada pelo verificar.cmd) cobra. teto_linhas_claude_md é o tamanho máximo do CLAUDE.md da raiz: passando disso, o detalhe vai para uma regra em .claude/rules/. teto_linhas_memoria é o tamanho máximo do índice MEMORY.md de cada agente em .claude/agent-memory/, porque só o começo dele é carregado quando o agente abre.",
+    "teto_linhas_claude_md": 120,
+    "teto_linhas_memoria": 200
+  },
+
   "atualizacao": {
     "_leia_me": "De onde o atualizar.cmd busca a versão nova da ferramenta. Se existir um remoto git com o nome de remoto_git, ele é usado; senão, o zip da branch é baixado do GitHub em repositorio_github. Quem mantém um fork próprio troca o repositório aqui.",
     "repositorio_github": "Bellmonte/sistema-assistido",

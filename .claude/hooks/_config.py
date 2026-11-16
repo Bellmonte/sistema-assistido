@@ -77,6 +77,10 @@ PADRAO = {
         "powerbi": True,
         "aplicacao": True,
     },
+    "metodo": {
+        "teto_linhas_claude_md": 120,
+        "teto_linhas_memoria": 200,
+    },
     "atualizacao": {
         "repositorio_github": "Bellmonte/sistema-assistido",
         "branch": "main",

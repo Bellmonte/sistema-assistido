@@ -18,9 +18,21 @@
       ".claude/hooks/log_acao.py",
       ".claude/hooks/log_pedido.py",
       ".claude/hooks/registrar_dia.py",
+      ".claude/rules/agentes.md",
+      ".claude/rules/conduta.md",
+      ".claude/rules/documento-que-sai.md",
+      ".claude/rules/esteira.md",
+      ".claude/rules/estado-da-demanda.md",
+      ".claude/rules/manutencao.md",
+      ".claude/rules/primitivas.md",
+      ".claude/rules/registro.md",
+      ".claude/rules/roteamento.md",
       ".claude/rules/seguranca.md",
+      ".claude/rules/trabalho-de-dados.md",
       ".claude/scripts/checar_caminhos.py",
+      ".claude/scripts/checar_metodo.py",
       ".claude/scripts/checar_staging.py",
+      ".claude/scripts/estado_demanda.py",
       ".claude/scripts/fechar_dia.py",
       ".claude/scripts/mascarar.py",
       ".claude/scripts/pacote_local.py",
@@ -29,6 +41,11 @@
       ".claude/scripts/manutencao",
       ".claude/scripts/testes_hooks",
       ".claude/agents/auditor-valor.md",
+      ".claude/agents/curador.md",
+      ".claude/agents/kaizen.md",
+      ".claude/agents/qa.md",
+      ".claude/agents/redator.md",
+      ".claude/agents/seguranca.md",
       ".claude/skills/abrir-demanda",
       ".claude/skills/analisar-especificacao",
       ".claude/skills/ata-reuniao",
@@ -88,6 +105,13 @@
     "pastas": [
       "conhecimento/modelos",
       "conhecimento/padroes"
+    ]
+  },
+
+  "semear": {
+    "_leia_me": "Pastas em que o modelo só traz o arquivo que você ainda não tem, e nunca compara nem deixa .novo ao lado, porque ali o arquivo muda com o uso. É o caso da memória dos agentes: o índice vazio de um agente novo chega na atualização, e o que um agente já aprendeu nunca é tocado.",
+    "pastas": [
+      ".claude/agent-memory"
     ]
   },
 

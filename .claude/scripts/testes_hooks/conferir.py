@@ -818,11 +818,142 @@ def testes_fechamento_e_mascara():
         shutil.rmtree(raiz, ignore_errors=True)
 
 
+# --- metodo: checar_metodo.py, estado_demanda.py e semear do atualizar ---------------------------
+
+AGENTE_OK = ("---\nname: %s\ndescription: Use quando precisar de teste.\ntools: Read\nmodel: sonnet\n"
+             "effort: low\nmemory: project\n---\n\nCorpo.\n")
+
+
+def manifesto_de_teste(raiz, agentes, skills, semear=None):
+    dados = {"versao": "teste",
+             "ferramenta": {"nucleo": ["sistema/ferramenta.json"]
+                            + [".claude/agents/%s.md" % a for a in agentes]
+                            + [".claude/skills/%s" % s for s in skills]},
+             "conteudo": {"pastas": ["demandas"]}}
+    if semear:
+        dados["semear"] = {"pastas": semear}
+    escrever(raiz, "sistema/ferramenta.json", json.dumps(dados))
+
+
+def caderno_de_metodo(raiz):
+    """Um caderno minimo com o metodo em ordem: uma regra citada, um agente completo, uma skill e
+    o roteamento cobrindo os dois."""
+    escrever(raiz, "CLAUDE.md", "# Teste\n\nRegra em `.claude/rules/roteamento.md`.\n")
+    escrever(raiz, ".claude/rules/roteamento.md", "| pedido | `skill-um` |\n| assunto | `agente-um` |\n")
+    escrever(raiz, ".claude/agents/agente-um.md", AGENTE_OK % "agente-um")
+    escrever(raiz, ".claude/agent-memory/agente-um/MEMORY.md", "# Memória\n")
+    escrever(raiz, ".claude/skills/skill-um/SKILL.md", "---\nname: skill-um\n---\n")
+    manifesto_de_teste(raiz, ["agente-um"], ["skill-um"])
+
+
+def testes_metodo():
+    codigo, saida, _ = script("checar_metodo.py", [], RAIZ)
+    caso("checar_metodo: o método do caderno de verdade está em ordem", codigo == 0, saida[-400:])
+
+    raiz = caderno()
+    try:
+        caderno_de_metodo(raiz)
+        codigo, saida, _ = script("checar_metodo.py", [], raiz)
+        caso("checar_metodo: caderno em ordem sai 0", codigo == 0, saida)
+
+        escrever(raiz, "CLAUDE.md", "# Teste\n\n`.claude/rules/roteamento.md` e `.claude/rules/sumida.md`\n"
+                 + "linha\n" * 10)
+        escrever(raiz, ".claude/rules/orfa.md", "# Órfã\n")
+        config(raiz, {"metodo": {"teto_linhas_claude_md": 5}})
+        codigo, saida, _ = script("checar_metodo.py", [], raiz)
+        caso("checar_metodo: CLAUDE.md acima do teto do config é acusado",
+             codigo == 1 and "acima do teto de 5" in saida, saida)
+        caso("checar_metodo: regra citada que não existe é acusada", "sumida.md, que não existe" in saida, saida)
+        caso("checar_metodo: regra que o CLAUDE.md não cita é acusada",
+             "orfa.md  regra que o CLAUDE.md não cita" in saida, saida)
+
+        raiz2 = caderno()
+        try:
+            caderno_de_metodo(raiz2)
+            escrever(raiz2, ".claude/agents/agente-dois.md", "---\nname: outro\ndescription: x\ntools: Read\n---\n")
+            escrever(raiz2, ".claude/skills/skill-dois/SKILL.md", "---\nname: skill-dois\n---\n")
+            manifesto_de_teste(raiz2, ["agente-um", "agente-dois", "agente-tres"], ["skill-um", "skill-dois"])
+            escrever(raiz2, ".claude/rules/roteamento.md",
+                     "| pedido | `skill-um` |\n| assunto | `agente-um` e `skill-fantasma` |\n")
+            codigo, saida, _ = script("checar_metodo.py", [], raiz2)
+            caso("checar_metodo: agente sem model, effort e memory é acusado",
+                 "agente-dois.md  frontmatter sem model, effort, memory" in saida, saida)
+            caso("checar_metodo: name diferente do arquivo é acusado", "name 'outro' diferente" in saida, saida)
+            caso("checar_metodo: agente sem índice de memória é acusado",
+                 "falta o índice de memória .claude/agent-memory/agente-dois/MEMORY.md" in saida, saida)
+            caso("checar_metodo: agente do manifesto ausente do disco é acusado",
+                 "agente-tres.md  agente da ferramenta que não está no disco" in saida, saida)
+            caso("checar_metodo: roteamento citando o que não existe é acusado",
+                 "`skill-fantasma`, que não é skill nem agente" in saida, saida)
+            caso("checar_metodo: skill e agente sem linha no roteamento são acusados",
+                 "skill `skill-dois` não tem linha" in saida and "agente `agente-dois` não tem linha" in saida,
+                 saida)
+        finally:
+            shutil.rmtree(raiz2, ignore_errors=True)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    raiz = caderno()
+    try:
+        pasta = "demandas/TSK_tasks-sprint/DEM_TSK-7001_ajuste-de-teste"
+        escrever(raiz, pasta + "/solicitacao.md", "# TSK-7001\n")
+        escrever(raiz, pasta + "/contexto.md", "- [x] premissa conferida\n- [ ] caixa esquecida\n")
+        escrever(raiz, pasta + "/entrega.md", "# Entrega\n")
+        escrever(raiz, pasta + "/AGUARDANDO.md", "---\nquem: área de exemplo\ndesde: 2026-01-05\n---\n")
+        escrever(raiz, "local/.log/%s.jsonl" % HOJE, json.dumps(
+            {"hora": "10:00", "acao": "Write", "arquivo": pasta + "/entrega.md",
+             "demanda": "DEM_TSK-7001_ajuste-de-teste", "etapa": "entrega"}) + "\n")
+        escrever(raiz, "local/.log/%s-pedidos.jsonl" % HOJE, json.dumps(
+            {"hora": "09:58", "trecho": "termina a TSK-7001", "demanda": "TSK-7001"}) + "\n")
+        codigo, saida, _ = script("estado_demanda.py", ["TSK-7001"], raiz)
+        caso("estado_demanda: a etapa sai da ordem dos documentos",
+             codigo == 0 and "entregue para validação" in saida, saida[:400])
+        caso("estado_demanda: conta caixas e mostra a aberta",
+             "1 marcadas, 1 abertas" in saida and "caixa esquecida" in saida, saida[:600])
+        caso("estado_demanda: lê o marcador de espera",
+             "esperando área de exemplo desde 2026-01-05" in saida, saida)
+        caso("estado_demanda: cruza o log de escrita e o de pedidos",
+             "1 escritas em 1 dia(s)" in saida and "1 pedido(s) citando TSK-7001" in saida, saida)
+        codigo, saida, _ = script("estado_demanda.py", ["TSK-9999"], raiz)
+        caso("estado_demanda: código sem pasta sai 1 e diz onde procurou",
+             codigo == 1 and "demandas/" in saida, saida)
+        escrever(raiz, pasta + "/fechamento.md", "**Entrega:** 10-01-2026\n")
+        codigo, saida, _ = script("estado_demanda.py", ["TSK-7001"], raiz)
+        caso("estado_demanda: com fechamento, a caixa aberta não vira pendência",
+             "fechada" in saida and "10-01-2026" in saida and "só vira pendência se outra fonte" in saida,
+             saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    atual, novo = caderno(), caderno()
+    try:
+        for raiz in (atual, novo):
+            manifesto_de_teste(raiz, [], [], semear=[".claude/agent-memory"])
+        escrever(atual, ".claude/agent-memory/agente-um/MEMORY.md", "# Memória\n- lição aprendida\n")
+        escrever(novo, ".claude/agent-memory/agente-um/MEMORY.md", "# Memória\n")
+        escrever(novo, ".claude/agent-memory/agente-novo/MEMORY.md", "# Memória\n")
+        programa = ("import json, sys; sys.path.insert(0, %r); import atualizar; atualizar.RAIZ = %r; "
+                    "p = atualizar.montar_plano(%r); print(json.dumps([p['copiar'], p['lado_a_lado']]))"
+                    % (os.path.join(RAIZ, ".claude", "scripts", "manutencao"), atual, novo))
+        r = subprocess.run([sys.executable, "-B", "-c", programa], capture_output=True, timeout=60,
+                           env=ambiente(atual))
+        try:
+            copiar, lado = json.loads(r.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
+        except Exception:
+            copiar, lado = None, None
+        caso("atualizar: semear traz a memória de agente novo e não toca a que já aprendeu",
+             copiar == [".claude/agent-memory/agente-novo/MEMORY.md"] and lado == [],
+             r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")[-300:])
+    finally:
+        shutil.rmtree(atual, ignore_errors=True)
+        shutil.rmtree(novo, ignore_errors=True)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
-                  testes_settings_e_config):
+                  testes_settings_e_config, testes_metodo):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros
