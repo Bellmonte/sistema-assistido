@@ -1,36 +1,62 @@
 #!/usr/bin/env bash
-# Trava de segredo: bloqueia o commit se encontrar padroes sensiveis nos arquivos staged.
-# Funciona com o Git Bash (Windows) sem instalar nada extra.
+# Trava de commit: a ultima barreira, do lado do git. Funciona com o Git Bash (Windows).
 #
-# Regra: as palavras-chave (secret/token/senha/...) so
-# bloqueiam quando atribuidas a um literal entre aspas com valor alfanumerico.  allowlist-secret
-# Leitura legitima de cofre (secret = client.get_secret(...), dbutils.secrets.get(...)) e
-# referencia a scope (secret_scope = "x") NAO sao segredo e passam. Placeholder da casa
-# (secret = "<SECRET>", Password=<SENHA>) tambem passa. Padroes fortes (chave privada, AWS
-# access key, Password= de connection string com valor) bloqueiam sempre.
+# Com Python na maquina, quem confere e o .claude/scripts/checar_staging.py, que usa os mesmos
+# detectores da barreira de escrita e recusa o commit quando ve, no staging:
+#   - tipo de arquivo sensivel (chave, certificado, .env, credencial, .bak, midia pesada);
+#   - area local que escapou do .gitignore (local/, espelho/, log bruto);
+#   - segredo com valor literal nas linhas adicionadas;
+#   - dado pessoal de terceiro (CPF, e-mail, telefone e o que o config ligar).
 #
-# EXCECAO POR MARCADOR: uma linha que contenha o token `allowlist-secret` e ignorada pela trava.
-# Serve para documentacao/exemplo (este proprio hook, o redator, o runbook), onde a linha PRECISA
-# mostrar o padrao de segredo. Use so em exemplo, nunca para liberar segredo de verdade.
-set -euo pipefail
+# Sem Python, ou se a conferencia falhar, vale a trava de segredo abaixo, so com grep, para o
+# commit nunca passar sem nenhuma checagem.
+#
+# Regra do segredo: as palavras-chave (secret/token/senha/...) so bloqueiam quando atribuidas a
+# um literal entre aspas com valor alfanumerico.  allowlist-secret
+# Leitura legitima de cofre (secret = client.get_secret(...)) e placeholder da casa
+# (secret = "<SECRET>", Password=<SENHA>) passam.
+#
+# EXCECAO POR MARCADOR: linha com `allowlist-secret` (segredo) ou `allowlist-pessoal` (dado
+# pessoal) e ignorada. Serve para documentacao e exemplo. Nunca para liberar dado de verdade.
+set -uo pipefail
+
+aqui="$(cd "$(dirname "$0")" && pwd)"
+script="$aqui/../.claude/scripts/checar_staging.py"
+
+py=""
+for cand in python python3 py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import sys" >/dev/null 2>&1; then
+    py="$cand"; break
+  fi
+done
+
+if [ -n "$py" ] && [ -f "$script" ]; then
+  PYTHONDONTWRITEBYTECODE=1 PYTHONIOENCODING=utf-8 "$py" "$script"
+  codigo=$?
+  if [ "$codigo" -eq 0 ]; then
+    exit 0
+  fi
+  if [ "$codigo" -eq 1 ]; then
+    echo ""
+    echo "Commit bloqueado pela trava do caderno (.githooks/pre-commit)."
+    echo "Segredo: troque por <TOKEN> ou <SECRET>, ou leia de cofre. Dado pessoal: tire, troque por"
+    echo "exemplo ficticio ou passe por python .claude/scripts/mascarar.py. Material bruto mora em local/."
+    echo "Se for falso positivo e voce tem certeza: git commit --no-verify"
+    exit 1
+  fi
+  # qualquer outro codigo e defeito da conferencia: cai para a trava de segredo por grep
+else
+  echo "  [AVISO] sem Python, a trava confere so segredo; tipo sensivel e dado pessoal ficam de fora."
+fi
 
 # Classe de aspas (dupla ou simples), montada fora do padrao para nao brigar com o quoting.
 q="[\"']"
-# Palavras-chave que so viram segredo quando atribuidas a literal entre aspas.
 kw="(password|passwd|senha|secret|client_secret|token|access_token|api[_-]?key)"
-
-# Bloqueia:
-#  - bloco de chave privada PEM
-#  - AWS access key id
-#  - <palavra-chave> [:=] "valor"  (valor comeca com alfanumerico: segredo real e base64/hex/guid;
-#    isso libera placeholder "<...>", f-string "{var}" e rotulo de log "...token:")
-#  - Password=valor de connection string (mesma regra; libera Password=<...>)  allowlist-secret
 patterns="(-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|${kw}${q}?[[:space:]]*[:=][[:space:]]*${q}[A-Za-z0-9]|Password=[A-Za-z0-9])"
 
 files=$(git diff --cached --name-only --diff-filter=ACM || true)
 hit=0
 for f in $files; do
-  # linhas adicionadas que casam o padrao, menos as marcadas como exemplo (allowlist-secret)
   hits=$(git diff --cached -U0 -- "$f" | grep -nEi "$patterns" | grep -viE 'allowlist-secret' || true)
   if [ -n "$hits" ]; then
     echo "  [BLOQUEADO] possivel segredo (literal entre aspas) em: $f"

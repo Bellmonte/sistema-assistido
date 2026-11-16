@@ -23,6 +23,9 @@ import re
 import sys
 from datetime import datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _comum  # noqa: E402
+
 # cabecalho da tabela de instrucao da casa: "| # | Passo | Onde | ... |"
 CABECALHO = re.compile(r"^\s*\|.*\bpasso\b.*\|", re.IGNORECASE)
 LINHA_TABELA = re.compile(r"^\s*\|")
@@ -179,7 +182,7 @@ def main():
     projeto = busca[0]
     sessao = (payload.get("session_id") or "")[:8]
     assinatura = hashlib.md5("|".join(sorted(alvos)).encode("utf-8")).hexdigest()[:10]
-    pasta_flag = os.path.join(projeto, "diario", ".log")
+    pasta_flag = _comum.dir_log(projeto)
     flag = os.path.join(pasta_flag, ".instrucao-%s-%s" % (sessao, assinatura))
     if os.path.exists(flag):
         return 0
@@ -204,4 +207,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _comum.executar(main)

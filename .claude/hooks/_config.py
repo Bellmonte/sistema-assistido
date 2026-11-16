@@ -16,6 +16,7 @@ aponta o defeito e o verificar.cmd, pela funcao `problemas`.
 import copy
 import json
 import os
+import re
 
 PADRAO = {
     "abertura": {
@@ -36,11 +37,41 @@ PADRAO = {
         "repo_trabalho": "",
         "extensoes": [".md", ".py", ".html", ".json", ".tmdl", ".dax", ".sql", ".yml", ".yaml"],
         "janela_confirmacao_seg": 90,
+        "varrer_apos_comando": True,
+        "areas_varridas": ["demandas", "conhecimento", "gerencial", "diario", "contexto",
+                           "entrada", "sistema", ".claude"],
+        "teto_varredura_seg": 2,
+        "log_interacao": True,
+        "trecho_do_pedido_caracteres": 90,
+        "diario_automatico": True,
+        "diario_teto_arquivos": 12,
     },
     "cobranca_diario": {
         "ligada": True,
         "minimo_de_escritas": 3,
         "areas": ["demandas", "conhecimento", "gerencial", ".claude"],
+    },
+    "barreira": {
+        "ligada": True,
+        "fora_do_git": ["local/", "espelho/"],
+        "usar_gitignore": True,
+        "areas_imutaveis": ["entrada/"],
+        "fontes_imutaveis": [],
+        "dados_pessoais": {
+            "ligado": True,
+            "cpf": True,
+            "cnpj": False,
+            "email": True,
+            "telefone": True,
+            "saude": False,
+            "emails_permitidos": ["@exemplo.com", "@exemplo.com.br", "@example.com",
+                                  "@example.org", "@example.net", "@users.noreply.github.com"],
+            "padroes_extras": [],
+        },
+    },
+    "fechamento": {
+        "plano_do_dia": "gerencial/dia/{data}.md",
+        "secao_do_plano": "Hoje",
     },
     "frentes": {
         "powerbi": True,
@@ -138,4 +169,13 @@ def problemas(raiz):
                              % (nome, chave))
             elif isinstance(PADRAO[chave], dict) and not isinstance(valor, dict):
                 saida.append("sistema/%s: a seção '%s' devia ser um objeto entre chaves" % (nome, chave))
+        pessoais = (dados.get("barreira") or {}).get("dados_pessoais") if isinstance(dados.get("barreira"), dict) else None
+        if isinstance(pessoais, dict):
+            for item in pessoais.get("padroes_extras") or []:
+                try:
+                    re.compile(item["regex"])
+                except Exception:
+                    saida.append("sistema/%s: o padrão extra %s em barreira.dados_pessoais não é uma "
+                                 "expressão regular válida, e a barreira vai ignorá-lo"
+                                 % (nome, json.dumps(item, ensure_ascii=False)[:80]))
     return saida

@@ -237,4 +237,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import _comum
+    _comum.executar(main)
