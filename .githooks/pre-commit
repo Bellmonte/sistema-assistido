@@ -41,7 +41,7 @@ if [ -n "$py" ] && [ -f "$script" ]; then
     echo "Commit bloqueado pela trava do caderno (.githooks/pre-commit)."
     echo "Segredo: troque por <TOKEN> ou <SECRET>, ou leia de cofre. Dado pessoal: tire, troque por"
     echo "exemplo ficticio ou passe por python .claude/scripts/mascarar.py. Material bruto mora em local/."
-    echo "Se for falso positivo e voce tem certeza: git commit --no-verify"
+    echo "Se for exemplo de documentacao, marque a linha com allowlist-secret ou allowlist-pessoal (ver GUIA.md)."
     exit 1
   fi
   # qualquer outro codigo e defeito da conferencia: cai para a trava de segredo por grep
@@ -68,7 +68,7 @@ if [ "$hit" -ne 0 ]; then
   echo ""
   echo "Commit bloqueado pela trava de segredo (.githooks/pre-commit)."
   echo "Troque o valor por um placeholder (<SECRET>/<TOKEN>), leia de cofre, ou mova para local/ (fora do git)."
-  echo "Se for falso positivo e voce tem certeza: git commit --no-verify"
+  echo "Se for exemplo de documentacao, marque a linha com allowlist-secret ou allowlist-pessoal (ver GUIA.md)."
   exit 1
 fi
 exit 0

@@ -11,4 +11,4 @@ Para qualquer pessoa que use este repositório.
 7. Segredo que já foi commitado uma vez continua no histórico. Troque o segredo, considerando-o comprometido, e limpe o histórico.
 8. O caderno guarda o seu trabalho. Mantenha o seu repositório privado, mesmo que este modelo seja público.
 
-Encontrou uma falha no próprio sistema (um hook que deixa segredo passar, por exemplo)? Abra uma issue sem colar o segredo.
+Se você encontrar uma falha no próprio sistema, como um hook que deixa segredo passar, reporte pelo canal privado do GitHub em Security, opção "Report a vulnerability", e não por issue pública, para o desvio não ficar exposto antes da correção. Nunca cole o segredo no relato.

@@ -17,7 +17,7 @@ Start próprio: NÃO passa pelo analisar-especificacao. É uma demanda formal de
 `DEM_INC-NNN` — sequencial curto. Conte só as pastas `DEM_INC-*` existentes e use o próximo número. Prefixo `DEM_` sempre, subgrupo `INC`.
 
 ## Entrada — variada
-O material bruto pode chegar em qualquer forma: **e-mail exportado (.eml)**, print, trecho de log, mensagem, ou relato verbal do usuário. Transcreva o que importa para o `solicitacao.md`, SEM interpretar ainda.
+O material bruto pode chegar em qualquer forma: **e-mail exportado (.eml)**, print, trecho de log, mensagem, ou relato verbal do usuário. Registre o que importa para o `solicitacao.md`, SEM interpretar ainda.
 - **E-mail .eml grande:** leia só o necessário (cabeçalho From/To/CC/Subject/Date + corpo `text/plain`); não despeje HTML/anexos base64 no registro.
 - **Segurança (DURO):** nada de segredo/token/connection string nem dado corporativo bruto no registro. Anonimize dado pessoal de terceiros (LGPD). Nomes de objeto sem acento (ASCII).
 - Se faltar algo essencial (o que quebrou, o impacto, o encaminhamento), PERGUNTE antes de seguir.
@@ -58,7 +58,7 @@ O incidente NÃO fecha quando você registra — fecha quando o **ambiente estab
 Atualize o campo `Status` no solicitacao.md e registre a virada no diário do dia.
 
 ## Fluxo
-1. Identifique a forma de entrada e transcreva o relato bruto -> `solicitacao.md` (Status ABERTO).
+1. Identifique a forma de entrada e registre o relato bruto -> `solicitacao.md` (Status ABERTO).
 2. Diagnostique -> `contexto.md` (detecção, impacto, causa raiz, acordo violado, encaminhamento, comunicação).
 3. Registre uma linha no diário do dia (`diario/AAAA-MM-DD.md`): `## Incidente | <objeto/título>` com impacto e encaminhamento. (Se o usuário já tem entrada do dia, acrescente; não duplique.)
 4. **Capture conhecimento** se houver lição reaproveitável: o incidente quase sempre vira uma **decisão** no baú (não runbook) — "por que não se faz X" / "qual o limite do ambiente". Chame `capturar-conhecimento` ou registre a decisão + linha no INDICE. Avalie linha nova na matriz de roteamento só se for novidade.
