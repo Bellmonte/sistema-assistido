@@ -192,6 +192,26 @@ dela em `conhecimento/padroes/` e os hooks `valida_pbir.py` e `valida_formatacao
 `.claude/settings.json`. Frente nova (SQL, automação, engenharia de dados) segue o mesmo desenho:
 uma skill por etapa, um auditor somente leitura e um padrão.
 
+## Módulos opcionais
+
+O que serve só a parte das pessoas vem como módulo, ligado na seção `modulos` do
+`sistema/config.json`. Para ligar, troque `ligado` para `true` no módulo (ou escreva só
+`"horas": true`) e rode o `verificar.cmd`. Desligado, o módulo não age, e o verificador e o
+atualizador deixam os arquivos dele de lado.
+
+| Módulo | Padrão | Para | Por onde |
+|---|---|---|---|
+| `prazos` | ligado | avisar da demanda com prazo perto ou vencido, na abertura, ao abrir a demanda e no briefing | `prazos.py` |
+| `iniciativas` | desligado | ideias num `IDEIAS.md` de uma linha cada, página só ao idealizar e limite de iniciativas ativas | `capturar-ideia`, `abrir-iniciativa` |
+| `fechamento_iniciativa` | desligado | fechar a iniciativa como concluída, pausada ou arquivada, com o veredito do `qa` | `fechar-iniciativa` |
+| `horas` | desligado | reporte do mês por demanda, pelo log local e pelo apontamento manual | `reporte-horas` |
+| `bpmn` | desligado | arquivo `.bpmn` a partir da descrição do processo | `processo-bpmn` |
+| `pdf` | desligado | markdown para `.docx` e PDF, com capa e sumário (pede `python-docx`, e Word ou LibreOffice para o PDF) | `documento-pdf` |
+| `infografico` | desligado | peça de uma página com paleta neutra, em HTML e PNG | `infografico` |
+| `cientista` | desligado | agente de estatística, previsão e experimento, com linha de base e faixa | agente `cientista` |
+
+O detalhe de cada um está em [`.claude/rules/modulos.md`](.claude/rules/modulos.md).
+
 ## Estrutura
 
 ```

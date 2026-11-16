@@ -178,6 +178,16 @@ uma demanda contar como esquecida, os nomes das gavetas, se a abertura faz pull,
 Power BI está ligada. O que é só desta máquina, como o caminho do repositório de código, vai em
 `sistema/config.local.json`, que fica fora do git. Depois de mexer, rode o `verificar.cmd`.
 
+## Quero ligar um módulo opcional
+
+Alguns recursos vêm desligados porque servem só a parte das pessoas: iniciativas com limite de
+trabalho em andamento e o fechamento delas com pausa, reporte de horas do mês, BPMN, conversão para
+PDF, infográfico e o agente `cientista`. O alerta de prazo já vem ligado. Para ligar um deles, abra
+o `sistema/config.json`, ache o módulo na seção `modulos` e troque `ligado` para `true`. Depois rode
+o `verificar.cmd`, que confirma o que ficou ligado e avisa se faltar arquivo ou dependência. A partir
+daí, é só pedir em linguagem natural: "tive uma ideia", "fecha as horas do mês", "desenha esse
+processo", "gera o PDF". O que cada módulo faz está em `.claude/rules/modulos.md`.
+
 ## Alguma coisa deu errado e não sei o quê
 
 Rode o `verificar.cmd`. Ele só lê e devolve, item a item, OK ou FALTA com o comando de correção.
@@ -191,6 +201,7 @@ o que falta".
 | Quando | O que acontece | Quem faz |
 |---|---|---|
 | ao abrir a sessão | pull do remoto, demandas abertas, esperas, paradas e fila do baú na mesa, `PAINEL.md` regravado | `abrir_dia.py` |
+| ao abrir a sessão | o aviso de cada módulo ligado: prazo perto ou vencido, vaga de iniciativas | `avisos_modulos.py` |
 | toda semana, se agendado | confere o caderno e grava o relatório, sem alterar conteúdo | `revisao_semanal.py` |
 | a cada pedido | a hora e um trecho curto já mascarado no log de pedidos | `log_pedido.py` |
 | antes de cada escrita | barra segredo e dado pessoal indo para o git, e protege `entrada/` e o dia fechado | `guarda_escrita.py` |
