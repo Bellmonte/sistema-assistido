@@ -7,9 +7,10 @@ cita o que existe. Este script confere isso contra o disco:
 - o CLAUDE.md fica abaixo de metodo.teto_linhas_claude_md (sistema/config.json);
 - toda regra `.claude/rules/<tema>.md` citada no CLAUDE.md existe, e toda regra da pasta e citada
   nele, para nenhuma ficar orfa;
-- todo agente da ferramenta (sistema/ferramenta.json, frentes ligadas) existe, tem frontmatter com
+- todo agente da ferramenta (sistema/ferramenta.json) que esta no disco tem frontmatter com
   name igual ao arquivo, description, tools, model, effort e memory: project, e tem o indice de
-  memoria em .claude/agent-memory/<agente>/MEMORY.md abaixo de metodo.teto_linhas_memoria;
+  memoria em .claude/agent-memory/<agente>/MEMORY.md abaixo de metodo.teto_linhas_memoria; agente
+  de frente ou modulo ligado que falta no disco e acusado, e o de grupo desligado pode faltar;
 - a .claude/rules/roteamento.md so cita, entre crases, skill ou agente que existe, e cita toda
   skill e todo agente da ferramenta.
 
@@ -91,11 +92,13 @@ def conferir_claude_md(cfg, achados):
 
 def conferir_agentes(cfg, manifesto, achados):
     teto = int(_config.secao(cfg, "metodo").get("teto_linhas_memoria") or 200)
-    for nome in sorted(da_ferramenta(manifesto, ".claude/agents")):
+    ativos = da_ferramenta(manifesto, ".claude/agents")
+    for nome in sorted(da_ferramenta(manifesto, ".claude/agents", False)):
         rel = ".claude/agents/%s.md" % nome
         caminho = os.path.join(RAIZ, rel)
         if not os.path.isfile(caminho):
-            achados.append((rel, "agente da ferramenta que não está no disco"))
+            if nome in ativos:
+                achados.append((rel, "agente da ferramenta que não está no disco"))
             continue
         campos = _comum.frontmatter(caminho)
         if not campos:
@@ -127,6 +130,8 @@ def conferir_roteamento(manifesto, achados):
     agentes = nomes_no_disco(".claude/agents", ".md")
     # skill ou agente de frente desligada pode ter sido apagado de proposito, e a citacao fica
     tolerados = da_ferramenta(manifesto, ".claude/skills", False) | da_ferramenta(manifesto, ".claude/agents", False)
+    # o nome de um modulo ou de uma frente tambem pode aparecer entre crases
+    tolerados |= set(_manifesto.GRUPOS_DE_MODULO) | set(_manifesto.GRUPOS_DE_FRENTE)
     citados = set()
     for n, linha in enumerate(texto.splitlines(), 1):
         for m in NOME_ENTRE_CRASES.finditer(linha):

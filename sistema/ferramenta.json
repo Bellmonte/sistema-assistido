@@ -4,7 +4,7 @@
   "versao": "2026-11-16",
 
   "ferramenta": {
-    "_leia_me": "Trocado por inteiro na atualização, depois de um backup datado em local/backup-ferramenta/. O que sai do modelo numa versão nova sai daqui também, e fica só no backup. Skill, agente, hook ou script que você mesmo criou e não está nesta lista nunca é tocado. Os grupos powerbi e aplicacao só são verificados e atualizados quando a frente está ligada em sistema/config.json.",
+    "_leia_me": "Trocado por inteiro na atualização, depois de um backup datado em local/backup-ferramenta/. O que sai do modelo numa versão nova sai daqui também, e fica só no backup. Skill, agente, hook ou script que você mesmo criou e não está nesta lista nunca é tocado. Os grupos powerbi e aplicacao só são verificados e atualizados quando a frente está ligada em sistema/config.json, e cada grupo com nome de módulo (prazos, cientista e os demais da seção modulos) só quando o módulo está ligado ali.",
     "nucleo": [
       ".claude/settings.json",
       ".claude/hooks/_comum.py",
@@ -13,6 +13,7 @@
       ".claude/hooks/_diario.py",
       ".claude/hooks/_ritmo.py",
       ".claude/hooks/abrir_dia.py",
+      ".claude/hooks/avisos_modulos.py",
       ".claude/hooks/cobrar_diario.py",
       ".claude/hooks/guarda_escrita.py",
       ".claude/hooks/guarda_instrucao.py",
@@ -25,6 +26,7 @@
       ".claude/rules/esteira.md",
       ".claude/rules/estado-da-demanda.md",
       ".claude/rules/manutencao.md",
+      ".claude/rules/modulos.md",
       ".claude/rules/primitivas.md",
       ".claude/rules/registro.md",
       ".claude/rules/ritmo.md",
@@ -97,6 +99,12 @@
       ".claude/agents/auditor-app.md",
       ".claude/skills/desenvolver-app",
       ".claude/skills/validar-tela"
+    ],
+    "prazos": [
+      ".claude/scripts/prazos.py"
+    ],
+    "cientista": [
+      ".claude/agents/cientista.md"
     ]
   },
 

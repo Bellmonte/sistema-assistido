@@ -166,7 +166,7 @@ def montar_plano(novo_raiz):
     except _manifesto.ManifestoInvalido:
         antigo = None  # caderno anterior ao manifesto: so a versao nova manda
     novo = _manifesto.carregar(novo_raiz)
-    ligadas = _manifesto.frentes_ligadas(RAIZ)
+    ligadas = _manifesto.grupos_ligados(RAIZ)
 
     def ativos(manifesto):
         saida = []

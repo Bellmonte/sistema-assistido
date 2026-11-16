@@ -91,6 +91,11 @@
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/abrir_dia.py\"",
             "timeout": 40
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/avisos_modulos.py\"",
+            "timeout": 20
           }
         ]
       }

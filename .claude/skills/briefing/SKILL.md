@@ -42,6 +42,7 @@ prioridade é da `planejar-dia`, com o OK do usuário.
 | Seção | De onde vem |
 |---|---|
 | Prazo | campo `**Prazo:**` da `solicitacao.md`, ou o fim da sprint pelo `conhecimento/padroes/PADRAO_SLA.md` |
+| Alerta de prazo | o módulo `prazos`, quando ligado: o recorte de `modulos.prazos.antecedencia_dias`, no topo |
 | Onde paramos | a seção `### Amanhã` do último fechamento no `diario/` |
 | Demandas abertas | a pasta de cada demanda (etapa pela ordem dos documentos, como no `estado_demanda.py`) |
 | Paradas | a sonda da `.claude/rules/ritmo.md`, pelo log e pela data dos arquivos |

@@ -17,6 +17,8 @@ import _config  # noqa: E402
 
 CAMINHO = os.path.join("sistema", "ferramenta.json")
 GRUPOS_DE_FRENTE = ("powerbi", "aplicacao")
+# modulo opcional: grupo de mesmo nome no manifesto, ligado em modulos.<nome>.ligado do config
+GRUPOS_DE_MODULO = tuple(_config.PADRAO["modulos"])
 
 
 class ManifestoInvalido(Exception):
@@ -91,9 +93,21 @@ def frentes_ligadas(raiz=RAIZ):
     return {g: bool(frentes.get(g, True)) for g in GRUPOS_DE_FRENTE}
 
 
+def modulos_ligados(raiz=RAIZ):
+    cfg = _config.carregar(raiz)
+    return {g: _config.modulo_ligado(cfg, g) for g in GRUPOS_DE_MODULO}
+
+
+def grupos_ligados(raiz=RAIZ):
+    """Frentes e modulos, cada um com True ou False. Grupo fora dos dois (o nucleo) sempre vale."""
+    saida = frentes_ligadas(raiz)
+    saida.update(modulos_ligados(raiz))
+    return saida
+
+
 def itens_ativos(manifesto, raiz=RAIZ):
-    """Os caminhos de ferramenta que valem nesta maquina: o nucleo e as frentes ligadas."""
-    ligadas = frentes_ligadas(raiz)
+    """Os caminhos de ferramenta que valem nesta maquina: o nucleo, as frentes e os modulos ligados."""
+    ligadas = grupos_ligados(raiz)
     saida = []
     for grupo, itens in manifesto["grupos"].items():
         if grupo in ligadas and not ligadas[grupo]:

@@ -1,0 +1,48 @@
+# Módulos opcionais
+
+O núcleo do caderno serve a qualquer pessoa que vive de demanda e fica sempre ligado. O que serve só
+a uma parte das pessoas entra como módulo opcional, ligado na seção `modulos` do
+`sistema/config.json`, no mesmo desenho das frentes: cada módulo tem a chave `ligado`, os próprios
+parâmetros e um `_leia_me`, e os arquivos dele formam um grupo de mesmo nome em
+`sistema/ferramenta.json`.
+
+## O que ligar e desligar muda
+
+Desligado, o módulo não age. O hook e o script dele saem sem ler nada, a skill diz que o módulo está
+desligado e para, e o agente não é chamado. O `verificar.cmd` deixa de cobrar os arquivos do grupo,
+o `checar_metodo.py` deixa de exigir a linha dele no roteamento, e o `atualizar.cmd` deixa de trocar
+o que é dele. Os arquivos continuam no disco, então ligar de novo é só trocar o `ligado`.
+
+Para ligar, ponha `"ligado": true` no módulo (ou a forma curta `"horas": true`, que usa os parâmetros
+padrão) e rode o `verificar.cmd`. Se ele disser que falta arquivo do módulo, rode o `atualizar.cmd`,
+que traz o que estiver ligado. Parâmetro que só vale nesta máquina vai no `sistema/config.local.json`.
+
+Os avisos de abertura dos módulos saem pelo hook `avisos_modulos.py`, no SessionStart, que só chama
+quem está ligado. Ele roda ao lado do `abrir_dia.py` e não mexe no painel.
+
+## Os módulos
+
+| Módulo | Padrão | O que faz | Por onde se usa |
+|---|---|---|---|
+| `prazos` | ligado | avisa da demanda com prazo dentro da antecedência ou vencido | abertura da sessão, `abrir-demanda` e `briefing`, pelo `.claude/scripts/prazos.py` |
+| `cientista` | desligado | agente de estatística, ML, série temporal e experimento | agente `cientista`, com memória em `.claude/agent-memory/cientista/` |
+
+**Por que o padrão é esse.** O `prazos` só lê o que a demanda já tem escrito e serve a qualquer
+pessoa com prazo, então nasce ligado. O resto muda o jeito de trabalhar, pede dependência ou só faz
+sentido para parte das pessoas, e nasce desligado.
+
+### prazos
+
+Lê o campo `**Prazo:**` da `solicitacao.md`, ou o fim da sprint pela régua do PADRAO_SLA, de toda
+demanda aberta, e avisa quando faltam `antecedencia_dias` dias ou menos, e também quando o prazo já
+venceu. O aviso sai em três momentos: na abertura da sessão, pelo hook; ao abrir a demanda, quando a
+`abrir-demanda` roda `python .claude/scripts/prazos.py <CODIGO>`; e no topo do briefing do dia. A
+seção Prazo do briefing continua mostrando a janela maior de `ritmo.janela_prazo_dias`, e o alerta é
+o recorte curto do que pede atenção hoje.
+
+### cientista
+
+Agente para a demanda com forma de inferência, previsão, classificação, segmentação ou teste A/B.
+Declara a linha de base antes de modelar, valida respeitando o tempo e entrega faixa, e não só
+ponto, pela `.claude/rules/trabalho-de-dados.md`. Recomenda, e quem grava o registro da demanda é a
+sessão principal.

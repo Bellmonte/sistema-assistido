@@ -109,7 +109,7 @@ def passo_ferramenta(manifesto):
     if faltando:
         falta("%d item(ns) da ferramenta não estão no disco: %s" % (len(faltando), ", ".join(faltando[:8])
               + (" e mais %d" % (len(faltando) - 8) if len(faltando) > 8 else "")),
-              "Reponha com o atualizar.cmd, ou desligue a frente em sistema/config.json se a tirou de propósito.")
+              "Reponha com o atualizar.cmd, ou desligue a frente ou o módulo em sistema/config.json se o tirou de propósito.")
     else:
         ok("%d itens no lugar" % len(ativos))
 
@@ -154,9 +154,21 @@ def passo_config():
     if not os.path.isfile(os.path.join(RAIZ, "sistema", "config.local.json")):
         aviso("Ainda não existe a configuração desta máquina. Sem ela valem os padrões, o que é normal.",
               "Para criar:  copie sistema/config.local.exemplo.json para sistema/config.local.json")
+    modulos = [m for m, v in _manifesto.modulos_ligados(RAIZ).items() if v]
+    if "fechamento_iniciativa" in modulos and "iniciativas" not in modulos:
+        aviso("O módulo fechamento_iniciativa está ligado e o iniciativas não. Sem o índice de "
+              "iniciativas não há o que fechar.",
+              "Ligue modulos.iniciativas.ligado em sistema/config.json, ou desligue o fechamento_iniciativa.")
+    if "pdf" in modulos:
+        import importlib.util
+        if importlib.util.find_spec("docx") is None:
+            aviso("O módulo pdf está ligado e o pacote python-docx não está instalado. A conversão "
+                  "vai parar com essa mesma mensagem.",
+                  "Instale com:  python -m pip install python-docx")
     if not problemas and (not repo or os.path.isdir(repo)):
         frentes = [f for f, v in _manifesto.frentes_ligadas(RAIZ).items() if v]
-        ok("frentes ligadas: %s" % (", ".join(frentes) or "nenhuma"))
+        ok("frentes ligadas: %s; módulos ligados: %s" % (", ".join(frentes) or "nenhuma",
+                                                         ", ".join(modulos) or "nenhum"))
 
 
 def passo_persona():

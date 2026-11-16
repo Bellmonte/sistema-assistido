@@ -716,6 +716,8 @@ def testes_settings_e_config():
     caso("settings.json: barreira de escrita ligada antes de Write, Edit, MultiEdit, NotebookEdit, Bash e PowerShell",
          ligado("PreToolUse", "guarda_escrita.py",
                 ("Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell")))
+    caso("settings.json: avisos dos módulos ligados no SessionStart, ao lado da abertura",
+         ligado("SessionStart", "avisos_modulos.py") and ligado("SessionStart", "abrir_dia.py"))
     caso("settings.json: log de pedido no UserPromptSubmit e diário automático no Stop",
          ligado("UserPromptSubmit", "log_pedido.py") and ligado("Stop", "registrar_dia.py"))
 
@@ -1209,11 +1211,136 @@ def testes_metodo():
         shutil.rmtree(novo, ignore_errors=True)
 
 
+
+# --- modulos opcionais ---------------------------------------------------------------------------
+
+def solicitacao_com_prazo(raiz, codigo, dias):
+    quando = (datetime.now() + timedelta(days=dias)).strftime("%d-%m-%Y")
+    escrever(raiz, "demandas/TSK_tasks-sprint/DEM_%s_exemplo/solicitacao.md" % codigo,
+             "# %s | exemplo\n\n**Prazo:** %s\n" % (codigo, quando))
+
+
+def manutencao():
+    pasta = os.path.join(RAIZ, ".claude", "scripts", "manutencao")
+    if pasta not in sys.path:
+        sys.path.insert(0, pasta)
+    if HOOKS not in sys.path:
+        sys.path.insert(0, HOOKS)
+    import _manifesto
+    return _manifesto
+
+
+def testes_modulos_mecanismo():
+    sys.path.insert(0, HOOKS)
+    import _config
+    _manifesto = manutencao()
+    raiz = caderno()
+    try:
+        config(raiz, {"modulos": {"horas": True, "iniciativas": {"ligado": True, "limite_wip": 4}}})
+        cfg = _config.carregar(raiz)
+        caso("módulos: a forma curta true liga com os parâmetros padrão",
+             _config.modulo(cfg, "horas")["ligado"] is True
+             and _config.modulo(cfg, "horas")["intervalo_max_min"] == 30)
+        caso("módulos: o objeto sobrepõe só o que traz",
+             _config.modulo(cfg, "iniciativas")["limite_wip"] == 4
+             and _config.modulo(cfg, "iniciativas")["indice"] == "IDEIAS.md")
+        caso("módulos: sem config, só o prazos nasce ligado",
+             [m for m in _config.PADRAO["modulos"] if _config.modulo_ligado(_config.PADRAO, m)] == ["prazos"])
+        config(raiz, {"modulos": {"inventado": True, "horas": "sim"}})
+        problemas = " ".join(_config.problemas(raiz))
+        caso("módulos: nome que não existe e valor fora do formato são acusados pelo verificar",
+             "'inventado', que não existe" in problemas and "'horas' devia ser true, false" in problemas, problemas)
+
+        dados = {"versao": "teste", "conteudo": {"pastas": ["demandas"]},
+                 "ferramenta": {"nucleo": ["sistema/ferramenta.json"],
+                                "horas": [".claude/scripts/horas.py"],
+                                "cientista": [".claude/agents/cientista.md"]}}
+        escrever(raiz, "sistema/ferramenta.json", json.dumps(dados))
+        config(raiz, {"modulos": {"horas": False, "cientista": True}})
+        ativos = _manifesto.itens_ativos(_manifesto.carregar(raiz), raiz)
+        caso("módulos: grupo de módulo desligado sai do que o verificar e o atualizar tratam",
+             ".claude/scripts/horas.py" not in ativos and ".claude/agents/cientista.md" in ativos, str(ativos))
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    raiz = caderno()
+    try:
+        caderno_de_metodo(raiz)
+        dados = {"versao": "teste", "conteudo": {"pastas": ["demandas"]},
+                 "ferramenta": {"nucleo": ["sistema/ferramenta.json", ".claude/agents/agente-um.md",
+                                           ".claude/skills/skill-um"],
+                                "cientista": [".claude/agents/cientista.md"],
+                                "bpmn": [".claude/skills/processo-bpmn"]}}
+        escrever(raiz, "sistema/ferramenta.json", json.dumps(dados))
+        escrever(raiz, ".claude/skills/processo-bpmn/SKILL.md", "---\nname: processo-bpmn\n---\n")
+        config(raiz, {"modulos": {"cientista": False, "bpmn": False}})
+        codigo, saida, _ = script("checar_metodo.py", [], raiz)
+        caso("checar_metodo: módulo desligado não é cobrado (agente ausente, skill sem roteamento)",
+             codigo == 0, saida)
+        config(raiz, {"modulos": {"cientista": True, "bpmn": True}})
+        codigo, saida, _ = script("checar_metodo.py", [], raiz)
+        caso("checar_metodo: módulo ligado é cobrado como o núcleo",
+             codigo == 1 and "cientista.md  agente da ferramenta que não está no disco" in saida
+             and "skill `processo-bpmn` não tem linha" in saida, saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+    import _comum
+    campos = _comum.frontmatter(os.path.join(RAIZ, ".claude", "agents", "cientista.md")) or {}
+    caso("cientista: o agente tem frontmatter completo, memória project e índice de memória próprio",
+         all(campos.get(c) for c in ("name", "description", "tools", "model", "effort", "memory"))
+         and campos.get("name") == "cientista" and campos.get("memory") == "project"
+         and os.path.isfile(os.path.join(RAIZ, ".claude", "agent-memory", "cientista", "MEMORY.md")),
+         str(campos))
+    with io.open(os.path.join(RAIZ, ".claude", "agents", "cientista.md"), encoding="utf-8") as fh:
+        corpo = fh.read()
+    caso("cientista: declara linha de base antes de modelar e faixa, pela regra de dados",
+         "linha de base" in corpo and "faixa" in corpo and "trabalho-de-dados.md" in corpo)
+
+
+def testes_modulo_prazos():
+    raiz = caderno()
+    try:
+        solicitacao_com_prazo(raiz, "TSK-501", 2)
+        solicitacao_com_prazo(raiz, "TSK-502", 10)
+        solicitacao_com_prazo(raiz, "TSK-503", -1)
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"prazos": False}})
+        codigo, saida, _ = hook("avisos_modulos.py", {"cwd": raiz}, raiz)
+        caso("prazos: módulo desligado não age (a abertura fica calada)", codigo == 0 and not saida.strip(), saida)
+        codigo, saida, _ = script("prazos.py", [], raiz)
+        caso("prazos: o script com o módulo desligado diz isso e não lê nada",
+             codigo == 0 and "desligado" in saida and "TSK-501" not in saida, saida)
+        _, saida, _ = script("briefing.py", [HOJE], raiz)
+        caso("prazos: briefing sem o módulo não traz o alerta", "Alerta de prazo" not in saida, saida[:400])
+
+        config(raiz, {"abertura": {"git_pull": False},
+                      "modulos": {"prazos": {"ligado": True, "antecedencia_dias": 3}}})
+        codigo, saida, _ = hook("avisos_modulos.py", {"cwd": raiz}, raiz)
+        ctx = contexto_de(saida)
+        caso("prazos: dentro da janela e vencido avisam na abertura, fora da janela não",
+             codigo == 0 and "TSK-501" in ctx and "TSK-503" in ctx and "TSK-502" not in ctx, saida)
+        _, saida, _ = script("prazos.py", ["TSK-502"], raiz)
+        caso("prazos: a demanda pedida fora da janela é dita fora da antecedência",
+             "Fora da antecedência de 3" in saida, saida)
+        _, saida, _ = script("prazos.py", ["TSK-501"], raiz)
+        caso("prazos: a demanda pedida dentro da janela pede o aviso na resposta",
+             "Dentro da antecedência de 3" in saida and "faltam 2 dias" in saida, saida)
+        _, saida, _ = script("briefing.py", [HOJE], raiz)
+        caso("prazos: o briefing traz o alerta no topo com a antecedência do config",
+             "Alerta de prazo** (antecedência de 3" in saida and "TSK-501" in saida.split("## ")[0], saida[:600])
+        config(raiz, {"abertura": {"git_pull": False}, "modulos": {"prazos": {"antecedencia_dias": 12}}})
+        codigo, saida, _ = hook("avisos_modulos.py", {"cwd": raiz}, raiz)
+        caso("prazos: a antecedência vem do config", "TSK-502" in contexto_de(saida), saida)
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 def main():
     for bloco in (testes_log_acao, testes_cobrar_diario, testes_abrir_dia, testes_sonda_e_fila, testes_plano_e_briefing, testes_curador_e_revisao, testes_guarda_instrucao,
                   testes_valida_pbir, testes_guarda_escrita, testes_executar, testes_registro,
                   testes_diario_automatico, testes_fechamento_e_mascara, testes_pre_commit,
-                  testes_settings_e_config, testes_metodo):
+                  testes_settings_e_config, testes_metodo,
+                  testes_modulos_mecanismo, testes_modulo_prazos):
         try:
             bloco()
         except Exception as erro:  # um bloco quebrado nao esconde os outros

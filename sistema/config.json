@@ -89,6 +89,60 @@
     "aplicacao": true
   },
 
+  "modulos": {
+    "_leia_me": "Módulos opcionais, cada um com a chave ligado. Desligado, o módulo não age (o hook e o script dele saem sem fazer nada) e o verificar e o atualizar deixam de cobrar e de trocar os arquivos dele, pelo grupo de mesmo nome em sistema/ferramenta.json. Para ligar, troque ligado para true e rode o verificar.cmd; se ele disser que falta arquivo do módulo, rode o atualizar.cmd. A forma curta \"horas\": true também vale e liga com os parâmetros padrão. O que cada módulo faz e como usar está em .claude/rules/modulos.md.",
+    "iniciativas": {
+      "_leia_me": "Iniciativas com limite de trabalho em andamento. O índice (indice) tem uma linha por ideia; a página própria só nasce quando a ideia é idealizada, em pasta_paginas. limite_wip é quantas iniciativas podem estar ativas ao mesmo tempo, e pedido para abrir sem vaga vira ideia no índice. Pausada e arquivada não ocupam vaga.",
+      "ligado": false,
+      "limite_wip": 2,
+      "indice": "IDEIAS.md",
+      "pasta_paginas": "gerencial/iniciativas"
+    },
+    "fechamento_iniciativa": {
+      "_leia_me": "Fechamento de iniciativa com três desfechos (concluída, pausada e arquivada) e veredito do agente qa contra a definição de pronto. Depende do módulo iniciativas ligado. exigir_veredito_qa faz o script recusar concluída sem o veredito gravado na página.",
+      "ligado": false,
+      "exigir_veredito_qa": true
+    },
+    "horas": {
+      "_leia_me": "Motor de horas, sem integração externa. Lê o log local de escrita (local/.log/) e o apontamento manual em apontamento (CSV com data;demanda;horas;nota, ou o mesmo caminho em .md com uma tabela), e gera o reporte do mês por demanda em pasta. intervalo_max_min é a pausa máxima entre duas escritas para elas contarem como o mesmo bloco de trabalho, e minimo_por_bloco_min é o tempo que cada bloco ganha pelo trabalho antes da primeira escrita. O medido é piso, e o apontamento soma ao medido.",
+      "ligado": false,
+      "intervalo_max_min": 30,
+      "minimo_por_bloco_min": 15,
+      "apontamento": "gerencial/horas/apontamento.csv",
+      "pasta": "gerencial/horas"
+    },
+    "bpmn": {
+      "_leia_me": "Gerador de BPMN: transforma a descrição estruturada de um processo (JSON) num arquivo .bpmn válido, com o desenho posicionado sozinho, que abre em qualquer modelador. pasta_saida é o destino padrão quando a chamada não diz outro. Versão nova vira arquivo novo, nunca sobrescreve.",
+      "ligado": false,
+      "pasta_saida": "gerencial/processos"
+    },
+    "pdf": {
+      "_leia_me": "Conversor de documento: markdown para .docx e, com --pdf, para PDF. Precisa do pacote python-docx (pip install python-docx). O PDF sai pelo Word, no Windows, ou pelo LibreOffice, em qualquer sistema; sem nenhum dos dois, o .docx é entregue e o motivo é dito. autor, cargo e classificacao vão na capa e no rodapé quando preenchidos.",
+      "ligado": false,
+      "autor": "",
+      "cargo": "",
+      "classificacao": "Uso interno",
+      "fonte": "Calibri",
+      "capa": true,
+      "sumario": true
+    },
+    "infografico": {
+      "_leia_me": "Infográfico de uma página com paleta neutra, sem marca de ninguém, montado a partir de um JSON com título, números e blocos. Sai em HTML, e em PNG quando houver Edge ou Chrome na máquina. largura_px é a largura da peça e escala é a densidade do PNG.",
+      "ligado": false,
+      "largura_px": 1080,
+      "escala": 2
+    },
+    "prazos": {
+      "_leia_me": "Alerta de prazo. Lê o campo Prazo da solicitação (ou o fim da sprint) de cada demanda aberta e avisa na abertura da sessão, ao abrir a demanda e no briefing quando faltam antecedencia_dias dias ou menos, e também quando já venceu. Ligado por padrão porque só lê e serve a qualquer pessoa que trabalha com prazo.",
+      "ligado": true,
+      "antecedencia_dias": 3
+    },
+    "cientista": {
+      "_leia_me": "Agente cientista, para estatística, machine learning, série temporal e desenho de experimento, com memória própria em .claude/agent-memory/cientista/. Segue a .claude/rules/trabalho-de-dados.md: linha de base antes de modelar e faixa, e não só o ponto.",
+      "ligado": false
+    }
+  },
+
   "metodo": {
     "_leia_me": "O que a conferência do método (.claude/scripts/checar_metodo.py, rodada pelo verificar.cmd) cobra. teto_linhas_claude_md é o tamanho máximo do CLAUDE.md da raiz: passando disso, o detalhe vai para uma regra em .claude/rules/. teto_linhas_memoria é o tamanho máximo do índice MEMORY.md de cada agente em .claude/agent-memory/, porque só o começo dele é carregado quando o agente abre.",
     "teto_linhas_claude_md": 120,

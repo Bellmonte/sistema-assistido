@@ -109,4 +109,8 @@ Planilha, export, print, PDF do solicitante: nada disso entra na pasta da demand
 
 ## Fim
 
+Com o módulo `prazos` ligado em `sistema/config.json`, rode
+`python .claude/scripts/prazos.py <COD>` depois de gravar a solicitação. Se o prazo cair dentro da
+antecedência, ou já tiver vencido, diga isso na mesma resposta, numa linha.
+
 Confirme a pasta criada e o trilho decidido. Pare. Análise é outro comando.

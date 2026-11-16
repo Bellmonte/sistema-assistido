@@ -91,6 +91,19 @@ PADRAO = {
         "powerbi": True,
         "aplicacao": True,
     },
+    "modulos": {
+        "iniciativas": {"ligado": False, "limite_wip": 2, "indice": "IDEIAS.md",
+                        "pasta_paginas": "gerencial/iniciativas"},
+        "fechamento_iniciativa": {"ligado": False, "exigir_veredito_qa": True},
+        "horas": {"ligado": False, "intervalo_max_min": 30, "minimo_por_bloco_min": 15,
+                  "apontamento": "gerencial/horas/apontamento.csv", "pasta": "gerencial/horas"},
+        "bpmn": {"ligado": False, "pasta_saida": "gerencial/processos"},
+        "pdf": {"ligado": False, "autor": "", "cargo": "", "classificacao": "Uso interno",
+                "fonte": "Calibri", "capa": True, "sumario": True},
+        "infografico": {"ligado": False, "largura_px": 1080, "escala": 2},
+        "prazos": {"ligado": True, "antecedencia_dias": 3},
+        "cientista": {"ligado": False},
+    },
     "metodo": {
         "teto_linhas_claude_md": 120,
         "teto_linhas_memoria": 200,
@@ -151,6 +164,25 @@ def secao(cfg, nome):
     return {k: v for k, v in (cfg.get(nome) or {}).items() if not str(k).startswith("_")}
 
 
+def modulo(cfg, nome):
+    """Parametros de um modulo opcional, ja com o padrao, e com `ligado` sempre presente.
+
+    Aceita a forma curta `"horas": true` no config, que liga o modulo com os parametros padrao.
+    """
+    saida = copy.deepcopy(PADRAO["modulos"].get(nome) or {"ligado": False})
+    valor = (cfg.get("modulos") or {}).get(nome)
+    if isinstance(valor, bool):
+        saida["ligado"] = valor
+    elif isinstance(valor, dict):
+        saida.update({k: v for k, v in valor.items() if not str(k).startswith("_")})
+    saida["ligado"] = bool(saida.get("ligado"))
+    return saida
+
+
+def modulo_ligado(cfg, nome):
+    return modulo(cfg, nome)["ligado"]
+
+
 def repo_trabalho(cfg):
     """Caminho do repositorio de codigo coberto pelo log, se houver.
 
@@ -187,6 +219,16 @@ def problemas(raiz):
                              % (nome, chave))
             elif isinstance(PADRAO[chave], dict) and not isinstance(valor, dict):
                 saida.append("sistema/%s: a seção '%s' devia ser um objeto entre chaves" % (nome, chave))
+        modulos = dados.get("modulos")
+        for nome_mod, valor in (modulos.items() if isinstance(modulos, dict) else ()):
+            if str(nome_mod).startswith("_"):
+                continue
+            if nome_mod not in PADRAO["modulos"]:
+                saida.append("sistema/%s tem o módulo '%s', que não existe (os módulos são: %s)"
+                             % (nome, nome_mod, ", ".join(PADRAO["modulos"])))
+            elif not isinstance(valor, (bool, dict)):
+                saida.append("sistema/%s: o módulo '%s' devia ser true, false ou um objeto entre chaves"
+                             % (nome, nome_mod))
         pessoais = (dados.get("barreira") or {}).get("dados_pessoais") if isinstance(dados.get("barreira"), dict) else None
         if isinstance(pessoais, dict):
             for item in pessoais.get("padroes_extras") or []:

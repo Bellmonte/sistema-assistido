@@ -39,7 +39,9 @@ Pedido sobre onde uma demanda parou ("onde parei na X", "o que falta na X") não
 principal roda `python .claude/scripts/estado_demanda.py <CODIGO>` e segue a
 `.claude/rules/estado-da-demanda.md`. A revisão semanal agendada também não tem skill: é o
 `python .claude/scripts/revisao_semanal.py`, que só lê e grava o relatório, pela
-`.claude/rules/ritmo.md`.
+`.claude/rules/ritmo.md`. "O que vence?" com o módulo `prazos` ligado é o
+`python .claude/scripts/prazos.py`. Pedido para skill ou agente de módulo desligado não roda: a
+sessão diz que o módulo está desligado e como ligar, pela `.claude/rules/modulos.md`.
 
 ## Pedido para agente
 
@@ -53,13 +55,17 @@ principal roda `python .claude/scripts/estado_demanda.py <CODIGO>` e segue a
 | revisão de entrega da frente Power BI | `auditor-pbi` |
 | revisão de entrega da frente de aplicação | `auditor-app` |
 | conferência das alegações de valor | `auditor-valor` |
+| estatística, previsão, série temporal, teste A/B, "o dado sustenta isso?" (módulo `cientista`) | `cientista` |
 
 ## Encadeamentos automáticos
 
 A sessão principal não espera ser mandada para a etapa seguinte quando ela é obrigatória.
 
 - `abrir-demanda` oferece `analisar-especificacao` no trilho curto e no longo, e vai direto para
-  `fechar-demanda` no trilho direto.
+  `fechar-demanda` no trilho direto. Com o módulo `prazos` ligado, roda o `prazos.py` com o código
+  e avisa quando o prazo já nasce dentro da antecedência.
+- Demanda de previsão, inferência ou experimento, com o módulo `cientista` ligado, passa pelo
+  `cientista` antes do GATE 1, para a linha de base entrar no critério.
 - `analisar-especificacao` para no GATE 1. Trabalho de dados sai dali com o critério escrito pela
   `.claude/rules/trabalho-de-dados.md`.
 - O desenvolvimento numa frente termina no auditor dela (`auditor-pbi` ou `auditor-app`), e no

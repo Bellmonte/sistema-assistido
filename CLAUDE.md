@@ -36,6 +36,7 @@
 | `.claude/rules/primitivas.md` | conversa, skill, agente, hook ou nada, e por que skill nasce quando é usada |
 | `.claude/rules/agentes.md` | a sessão principal orquestra, o frontmatter de cada agente e a memória por agente |
 | `.claude/rules/seguranca.md` | o que nunca sai, as camadas que garantem isso e como escrever para a barreira enxergar |
+| `.claude/rules/modulos.md` | os módulos opcionais ligados em `sistema/config.json`, o que cada um faz e como se liga |
 | `.claude/rules/manutencao.md` | instalar, conferir e atualizar, a fronteira da ferramenta e as conferências de caminho e de método |
 
 ## O inegociável, em uma tela

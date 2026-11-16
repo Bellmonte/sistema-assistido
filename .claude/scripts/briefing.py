@@ -5,7 +5,8 @@
     python .claude/scripts/briefing.py [AAAA-MM-DD] --gravar   grava em ritmo.pasta_briefing
 
 Tudo o que entra ja esta escrito em algum lugar do caderno: o prazo duro (campo **Prazo:** da
-solicitacao ou o fim da sprint, pelo PADRAO_SLA), o proximo passo deixado no ultimo fechamento do
+solicitacao ou o fim da sprint, pelo PADRAO_SLA, com o alerta do modulo prazos no topo quando
+ligado), o proximo passo deixado no ultimo fechamento do
 dia, as demandas abertas com a etapa e os dias sem escrita, o que a sonda achou parado, o que
 escorregou de plano em plano, a fila de validacao do bau e o que esta sem commit. Fonte vazia sai
 em silencio. A unica ordem e a de urgencia objetiva: prazo vem antes do resto. Ordenar o que
@@ -158,6 +159,17 @@ def montar(r, dia):
     if fila:
         resumo.append("%d nota(s) do baú esperando validação" % len(fila))
     p += [", ".join(resumo) + ". Este briefing só descreve; a ordem do dia é da planejar-dia.", ""]
+
+    # modulo opcional prazos: o alerta vem antes de tudo, com a antecedencia do config
+    if _config.modulo_ligado(cfg, "prazos"):
+        try:
+            import prazos as _prazos
+            alerta = _prazos.alertas(r, agora, cfg)
+        except Exception:
+            alerta = []
+        if alerta:
+            p += ["> **Alerta de prazo** (antecedência de %d dia(s)): %s." % (
+                _prazos.antecedencia(cfg), "; ".join(_prazos.linha(x) for x in alerta)), ""]
 
     if prazos:
         p += ["## Prazo", "", "| Demanda | Prazo | Situação | Fonte |", "|---|---|---|---|"]
