@@ -58,6 +58,9 @@ técnico. O técnico fica nos arquivos internos da demanda.
 (os hooks são scripts Python). Opcional: [Obsidian](https://obsidian.md), para navegar o caderno
 como cofre; nada depende dele nem de plugin.
 
+**Custo:** o sistema é gratuito. O Claude Code precisa de um plano pago do Claude ou de acesso pela
+API, e o plano gratuito não serve.
+
 **Crie o seu repositório a partir deste.** Use o botão **Use this template** no GitHub, ou clone e
 aponte para um repositório seu, de preferência privado, porque é ali que o seu trabalho vai morar:
 
